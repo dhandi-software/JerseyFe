@@ -45,6 +45,7 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
     // Modal states
     const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
     const [adjustItem, setAdjustItem] = useState<any | null>(null);
+    const [adjustStatus, setAdjustStatus] = useState<string>("Tersedia");
     const [adjustAction, setAdjustAction] = useState<GudangAdjustAction>("TAMBAH");
     const [adjustAmount, setAdjustAmount] = useState<number>(0);
     const [adjustNote, setAdjustNote] = useState("");
@@ -176,9 +177,10 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         fetchData();
     }, []);
 
-    // Quick stock adjustment handler
+    // Quick stock status adjustment handler
     const handleOpenAdjust = (item: any) => {
         setAdjustItem(item);
+        setAdjustStatus(item.status || "Tersedia");
         setAdjustAmount(0);
         setAdjustNote("");
         setAdjustAction("TAMBAH");
@@ -187,29 +189,19 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
 
     const handleAdjustSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!adjustItem || adjustAmount <= 0) return;
+        if (!adjustItem) return;
 
         setAdjustLoading(true);
         try {
-            const currentKuantitas = adjustItem.kuantitasKg || 0;
-            const change = adjustAction === "TAMBAH" ? adjustAmount : -adjustAmount;
-            const newKuantitas = Math.max(0, currentKuantitas + change);
-
             const formData = new FormData();
             formData.append("nama", adjustItem.nama);
             formData.append("deskripsi", adjustItem.deskripsi || "");
-            formData.append("kuantitasKg", newKuantitas.toString());
-            formData.append(
-                "rasioKonversi",
-                (adjustItem.rasioKonversi || 2.5).toString(),
-            );
+            formData.append("status", adjustStatus);
             formData.append("harga", (adjustItem.harga || 0).toString());
             formData.append(
                 "keterangan_ubah",
                 adjustNote ||
-                    (adjustAction === "TAMBAH"
-                        ? "Penambahan ketersediaan bahan"
-                        : "Pengurangan ketersediaan bahan"),
+                    `Perubahan status ketersediaan bahan menjadi ${adjustStatus}`,
             );
             formData.append(
                 "actor",
@@ -221,14 +213,14 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
             const res = await adminApi.updateBahanBaju(adjustItem.id, formData);
             if (res.status === "success") {
                 setToast({
-                    title: `Berhasil menyesuaikan ketersediaan ${adjustItem.nama}`,
+                    title: `Status ketersediaan ${adjustItem.nama} diperbarui menjadi ${adjustStatus}`,
                     variant: "success",
                 });
                 setIsAdjustModalOpen(false);
                 fetchData();
             } else {
                 setToast({
-                    title: "Gagal menyimpan penyesuaian ketersediaan",
+                    title: "Gagal menyimpan status ketersediaan",
                     variant: "destructive",
                 });
             }
@@ -390,10 +382,9 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         let matchesStock = true;
         if (stockFilter === "low") {
             matchesStock =
-                item.status === "Tersedia" &&
-                item.kuantitasKg * (item.rasioKonversi || 2.5) <= 20;
+                item.status === "Menipis" || item.status === "Tipis";
         } else if (stockFilter === "empty") {
-            matchesStock = item.status === "Habis" || item.kuantitasKg <= 0;
+            matchesStock = item.status === "Habis";
         }
 
         return matchesSearch && matchesStock;
@@ -402,6 +393,16 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
     // Sort materials
     const sortedBahan = [...filteredBahan].sort((a, b) => {
         if (!sortColumn) return 0;
+
+        if (sortColumn === "kuantitasKg") {
+            const rank = (s: string) =>
+                s === "Habis" ? 0 : s === "Menipis" || s === "Tipis" ? 1 : 2;
+            const rA = rank(a.status);
+            const rB = rank(b.status);
+            if (rA < rB) return sortDirection === "asc" ? -1 : 1;
+            if (rA > rB) return sortDirection === "asc" ? 1 : -1;
+            return 0;
+        }
 
         let valA = a[sortColumn];
         let valB = b[sortColumn];
@@ -429,21 +430,16 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
     });
 
     const totalMaterialsCount = bahanList.length;
-    const totalKetersediaanKg = bahanList.reduce(
-        (sum, item) => sum + (item.kuantitasKg || 0),
-        0,
-    );
-    const totalKetersediaanMeter = bahanList.reduce(
-        (sum, item) => sum + (item.kuantitasKg || 0) * (item.rasioKonversi || 2.5),
-        0,
-    );
+    const totalKetersediaanKg = 0;
+    const totalKetersediaanMeter = 0;
+    const availableStockCount = bahanList.filter(
+        (item) => !item.status || item.status === "Tersedia",
+    ).length;
     const lowStockCount = bahanList.filter(
-        (item) =>
-            item.status === "Tersedia" &&
-            item.kuantitasKg * (item.rasioKonversi || 2.5) <= 20,
+        (item) => item.status === "Menipis" || item.status === "Tipis",
     ).length;
     const outOfStockCount = bahanList.filter(
-        (item) => item.status === "Habis" || item.kuantitasKg <= 0,
+        (item) => item.status === "Habis",
     ).length;
 
     return {
@@ -478,6 +474,8 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         setIsAdjustModalOpen,
         adjustItem,
         setAdjustItem,
+        adjustStatus,
+        setAdjustStatus,
         adjustAction,
         setAdjustAction,
         adjustAmount,
@@ -516,6 +514,7 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         sortedBahan,
         filteredHistory,
         totalMaterialsCount,
+        availableStockCount,
         totalKetersediaanKg,
         totalKetersediaanMeter,
         lowStockCount,

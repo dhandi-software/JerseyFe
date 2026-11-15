@@ -42,8 +42,8 @@ export function BahanBajuDetailDesktop() {
     return (
         <div className="w-full min-h-screen bg-[#F8FAFC] font-geist p-8 lg:p-16">
             <header className="flex items-center justify-between mb-12">
-                <Button 
-                    variant="ghost" 
+                <Button
+                    variant="ghost"
                     onClick={() => navigate("/admin/bahan-baju")}
                     className="text-slate-500 hover:text-slate-900 rounded-2xl px-6 bg-white shadow-sm border border-slate-100 group transition-all h-14"
                 >
@@ -68,9 +68,9 @@ export function BahanBajuDetailDesktop() {
                     <div className="relative group">
                         <div className="w-full aspect-[16/10] rounded-[2.5rem] overflow-hidden bg-white shadow-2xl border-8 border-white ring-1 ring-slate-100 relative">
                             {currentBahan.imageUrl ? (
-                                <img 
-                                    src={UPLOADS_URL + currentBahan.imageUrl} 
-                                    alt={currentBahan.nama} 
+                                <img
+                                    src={UPLOADS_URL + currentBahan.imageUrl}
+                                    alt={currentBahan.nama}
                                     className="w-full h-full object-cover"
                                 />
                             ) : (
@@ -81,13 +81,13 @@ export function BahanBajuDetailDesktop() {
 
                             {/* Navigation Arrows */}
                             <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                                <Button 
+                                <Button
                                     onClick={handlePrev}
                                     className="h-16 w-16 rounded-2xl bg-slate-900/90 backdrop-blur-md text-white shadow-2xl hover:bg-slate-900 active:scale-95 transition-all pointer-events-auto border border-white/10"
                                 >
                                     <ChevronLeft className="w-8 h-8" strokeWidth={2.5} />
                                 </Button>
-                                <Button 
+                                <Button
                                     onClick={handleNext}
                                     className="h-16 w-16 rounded-2xl bg-slate-900/90 backdrop-blur-md text-white shadow-2xl hover:bg-slate-900 active:scale-95 transition-all pointer-events-auto border border-white/10"
                                 >
@@ -112,8 +112,8 @@ export function BahanBajuDetailDesktop() {
                                 onClick={() => selectBahan(idx)}
                                 className={cn(
                                     "w-32 aspect-square rounded-3xl overflow-hidden shrink-0 transition-all duration-300 border-4",
-                                    currentIndex === idx 
-                                        ? "border-slate-900 scale-105 shadow-xl ring-4 ring-slate-100" 
+                                    currentIndex === idx
+                                        ? "border-slate-900 scale-105 shadow-xl ring-4 ring-slate-100"
                                         : "border-transparent opacity-50 hover:opacity-100 hover:scale-105"
                                 )}
                             >
@@ -142,21 +142,16 @@ export function BahanBajuDetailDesktop() {
                                 <span className="text-[10px] opacity-50 uppercase tracking-widest mr-1">Modal Beli:</span>
                                 {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(currentBahan.hargaBeli || 0)}
                             </div>
-                            <div className="flex items-center gap-2.5 px-5 py-2.5 bg-teal-50 text-teal-700 rounded-2xl font-black text-xs border border-teal-100 shadow-sm">
-                                <Package className="w-5 h-5" strokeWidth={2.5} />
-                                Ketersediaan ({currentBahan.kuantitasKg} kg / {(currentBahan.kuantitasKg * (currentBahan.rasioKonversi || 2.5)).toFixed(1)} meter)
-                            </div>
-                            <div className="flex flex-col gap-0.5 px-5 py-2.5 bg-indigo-50 text-indigo-700 rounded-2xl font-black text-xs border border-indigo-100 shadow-sm">
-                                <span>Pendek S-2XL: {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 0.8333))} pcs</span>
-                                <span>Pendek 3XL+: {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 1.25))} pcs</span>
-                                <span>Panjang S-2XL: {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 1.25))} pcs</span>
-                                <span>Panjang 3XL+: {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 2.5))} pcs</span>
-                            </div>
                             <div className={cn(
                                 "flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-black text-xs border shadow-sm",
-                                currentBahan.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
+                                currentBahan.status === "Habis"
+                                    ? "bg-red-50 text-red-700 border-red-100"
+                                    : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                        ? "bg-amber-50 text-amber-700 border-amber-100"
+                                        : "bg-green-50 text-green-700 border-green-100"
                             )}>
-                                Status: {currentBahan.status}
+                                <Package className="w-4 h-4" strokeWidth={2.5} />
+                                Status Bahan: {currentBahan.status || "Tersedia"}
                             </div>
                             <div className="flex items-center gap-2.5 px-5 py-2.5 bg-slate-50 text-slate-600 rounded-2xl font-bold text-xs border border-slate-100">
                                 <Calendar className="w-5 h-5" strokeWidth={2.5} />
@@ -185,9 +180,9 @@ export function BahanBajuDetailDesktop() {
                             Dokumen Pendukung
                         </h3>
                         {currentBahan.buktiNotaUrl ? (
-                            <a 
-                                href={UPLOADS_URL + currentBahan.buktiNotaUrl} 
-                                target="_blank" 
+                            <a
+                                href={UPLOADS_URL + currentBahan.buktiNotaUrl}
+                                target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-white text-blue-600 border-2 border-blue-100 font-bold hover:bg-blue-50 hover:border-blue-200 transition-colors shadow-sm gap-2"
                             >
@@ -199,14 +194,14 @@ export function BahanBajuDetailDesktop() {
                     </div>
 
                     <div className="pt-12 flex gap-4">
-                        <Button 
+                        <Button
                             onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
                             className="h-16 flex-1 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-sm shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3"
                         >
                             <Edit3 className="w-5 h-5" />
                             Edit Spesifikasi
                         </Button>
-                        <Button 
+                        <Button
                             onClick={() => navigate("/admin/bahan-baju")}
                             variant="outline"
                             className="h-16 px-8 rounded-2xl border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 transition-all font-bold"

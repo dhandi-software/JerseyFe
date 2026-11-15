@@ -1,5 +1,6 @@
 import FooterDesktop from "./FooterDesktop";
-import FooterMobile from "././FooterMobile";
+import FooterMobile from "./FooterMobile";
+
 export default function Footer({ isMobile = false }: { isMobile?: boolean }) {
-    return isMobile ? <FooterMobile /> : <FooterDesktop />
+    return isMobile ? <FooterMobile /> : <FooterDesktop />;
 }

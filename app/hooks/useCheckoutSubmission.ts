@@ -71,6 +71,16 @@ export function useCheckoutSubmission({
     { id: 3, name: "Payment Proof", icon: CreditCard },
   ];
 
+  const ADMIN_PAYMENT_PLACEHOLDERS = [
+    "MENUNGGU_PEMBAYARAN_ADMIN",
+    "DP_TERKONFIRMASI_ADMIN",
+    "LUNAS_ADMIN",
+  ];
+  const hasValidPaymentProof =
+    Boolean(paymentProofFile) ||
+    (Boolean(existingOrder?.paymentUrl) &&
+      !ADMIN_PAYMENT_PLACEHOLDERS.includes(String(existingOrder?.paymentUrl).trim()));
+
   const isStepValid = () => {
     if (step === 1) {
       if (pdfFile) return true;
@@ -89,7 +99,11 @@ export function useCheckoutSubmission({
       return hasAddressIfCod;
     }
     if (step === 3) {
-      return !!paymentProofFile || !!existingOrder?.paymentUrl;
+      if (!hasValidPaymentProof) return false;
+      if (paymentType === "DP" && (!effectivePaidAmount || effectivePaidAmount <= 0)) {
+        return false;
+      }
+      return true;
     }
     return true;
   };
@@ -129,9 +143,14 @@ export function useCheckoutSubmission({
   const handleSubmit = async () => {
     if (!isStepValid()) {
       setShowValidation(true);
+      const msg = !hasValidPaymentProof
+        ? "Bukti pembayaran (Foto / PDF) wajib diunggah sebelum mengirim pesanan."
+        : paymentType === "DP" && (!effectivePaidAmount || effectivePaidAmount <= 0)
+          ? "Nominal DP yang ditransfer wajib diisi lebih dari Rp 0."
+          : "Mohon lengkapi seluruh data pemain dan bukti transfer.";
       setToast({
         show: true,
-        message: "Mohon lengkapi seluruh data pemain dan bukti transfer.",
+        message: msg,
         variant: "destructive",
       });
       return;

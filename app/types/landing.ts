@@ -89,6 +89,17 @@ export interface HomeCompanyHighlightCard {
     secondaryCtaHref: string;
 }
 
+export interface HomeServiceSpecItem {
+    label: string;
+    value: string;
+}
+
+export interface HomeProductionStageItem {
+    step: string;
+    title: string;
+    description: string;
+}
+
 export interface HomeCompanyProfileInfo {
     headline: string;
     tagline: string;
@@ -96,10 +107,15 @@ export interface HomeCompanyProfileInfo {
     servicesDescription: string;
     qualityCommitment: string;
     workshopAddress: string;
+    operationalHours: string;
+    whatsappDisplay: string;
+    whatsappHref: string;
     heroImage: string;
     leftCard: HomeCompanyHighlightCard;
     rightCard: HomeCompanyHighlightCard;
     serviceTags: string[];
+    serviceSpecs: HomeServiceSpecItem[];
+    productionStages: HomeProductionStageItem[];
 }
 
 export interface UseHomeCatalogReturn {
@@ -116,7 +132,6 @@ export interface UseHomeCatalogReturn {
     selectedMaterials: string[];
     onlyAvailable: boolean;
     onlyFeatured: boolean;
-    bulkOrderReady: boolean;
     searchQuery: string;
     minPriceInput: string;
     maxPriceInput: string;
@@ -127,7 +142,6 @@ export interface UseHomeCatalogReturn {
     setMaxPriceInput: React.Dispatch<React.SetStateAction<string>>;
     setOnlyAvailable: React.Dispatch<React.SetStateAction<boolean>>;
     setOnlyFeatured: React.Dispatch<React.SetStateAction<boolean>>;
-    setBulkOrderReady: React.Dispatch<React.SetStateAction<boolean>>;
     setMobileFilterOpen: React.Dispatch<React.SetStateAction<boolean>>;
     handleSelectCategoryStrip: (categoryId: string) => void;
     handleToggleCategoryCheckbox: (categoryName: string) => void;
@@ -144,6 +158,7 @@ export interface HomeHeroSectionProps {
     totalProducts: number;
     variant?: "desktop" | "mobile";
     onScrollToCatalog?: () => void;
+    onScrollToAbout?: () => void;
 }
 
 export interface HomeCategoryStripSectionProps {
@@ -168,8 +183,6 @@ export interface HomeFilterSidebarProps {
     onToggleOnlyAvailable: () => void;
     onlyFeatured: boolean;
     onToggleOnlyFeatured: () => void;
-    bulkOrderReady: boolean;
-    onToggleBulkOrderReady: () => void;
     categoryOptions: HomeFilterOption[];
     selectedCategories: string[];
     onToggleCategory: (categoryName: string) => void;
@@ -197,3 +210,43 @@ export interface HomeCompanyStorySectionProps {
     companyProfile: HomeCompanyProfileInfo;
     variant?: "desktop" | "mobile";
 }
+
+export interface HomeProductionWorkflowSectionProps {
+    stages: HomeProductionStageItem[];
+    variant?: "desktop" | "mobile";
+}
+
+export interface FooterNavLinkItem {
+    label: string;
+    to: string;
+}
+
+export interface FooterSocialItem {
+    id: "instagram" | "facebook" | "twitter";
+    name: string;
+    url: string;
+    ariaLabel: string;
+}
+
+export interface FooterContactInfo {
+    companyName: string;
+    tagline: string;
+    description: string;
+    workshopAddress: string;
+    operationalHours: string;
+    whatsappDisplay: string;
+    whatsappHref: string;
+    email: string;
+    emailHref: string;
+    copyrightText: string;
+}
+
+export interface UseFooterReturn {
+    contactInfo: FooterContactInfo;
+    pageLinks: FooterNavLinkItem[];
+    serviceLinks: FooterNavLinkItem[];
+    serviceTags: string[];
+    socialLinks: FooterSocialItem[];
+    handleFooterLinkClick: (to: string) => void;
+}
+

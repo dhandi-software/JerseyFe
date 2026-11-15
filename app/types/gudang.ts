@@ -47,6 +47,8 @@ export interface UseDashboardGudangReturn {
     setIsAdjustModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
     adjustItem: any;
     setAdjustItem: React.Dispatch<React.SetStateAction<any>>;
+    adjustStatus: string;
+    setAdjustStatus: React.Dispatch<React.SetStateAction<string>>;
     adjustAction: GudangAdjustAction;
     setAdjustAction: React.Dispatch<React.SetStateAction<GudangAdjustAction>>;
     adjustAmount: number;
@@ -87,6 +89,7 @@ export interface UseDashboardGudangReturn {
     sortedBahan: any[];
     filteredHistory: any[];
     totalMaterialsCount: number;
+    availableStockCount: number;
     totalKetersediaanKg: number;
     totalKetersediaanMeter: number;
     lowStockCount: number;

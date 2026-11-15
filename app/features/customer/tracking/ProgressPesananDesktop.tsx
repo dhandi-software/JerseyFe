@@ -41,6 +41,7 @@ export function ProgressPesananDesktop() {
         handleApproveLayout,
         handleUnapproveLayout,
         handleRevisiLayout,
+        handlePaymentAdded,
         getCurrentStageIndex,
         stages,
         getDisplayStatus,
@@ -116,6 +117,7 @@ export function ProgressPesananDesktop() {
                         order={selectedOrder}
                         isPrinting={isPrinting}
                         onPrintInvoice={handlePrintInvoice}
+                        onPaymentAdded={handlePaymentAdded}
                         variant="desktop"
                     />
 

@@ -57,11 +57,8 @@ export function DashboardGudangMobile() {
         isAdjustModalOpen,
         setIsAdjustModalOpen,
         adjustItem,
-        setAdjustItem,
-        adjustAction,
-        setAdjustAction,
-        adjustAmount,
-        setAdjustAmount,
+        adjustStatus,
+        setAdjustStatus,
         adjustNote,
         setAdjustNote,
         adjustLoading,
@@ -70,27 +67,22 @@ export function DashboardGudangMobile() {
         isEditModalOpen,
         setIsEditModalOpen,
         editItem,
-        setEditItem,
         editLoading,
         editForm,
         setEditForm,
-        parsedEditRasio,
         editImage,
         setEditImage,
         editImagePreview,
         setEditImagePreview,
-        deleteExistingImage,
         setDeleteExistingImage,
         editFileInputRef,
         isDeleteModalOpen,
         setIsDeleteModalOpen,
         deleteItem,
-        setDeleteItem,
         deleteLoading,
         filteredBahan,
         filteredHistory,
-        totalKetersediaanKg,
-        totalKetersediaanMeter,
+        availableStockCount,
         lowStockCount,
         fetchData,
         handleOpenAdjust,
@@ -130,9 +122,9 @@ export function DashboardGudangMobile() {
             {/* Metrics cards container (scrollable or stacked) */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="bg-white p-4 rounded-2xl border border-transparent shadow-sm">
-                    <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Total Ketersediaan</span>
-                    <h3 className="text-slate-900 text-sm font-black mt-1 text-blue-600">
-                        {totalKetersediaanKg.toFixed(1)} <span className="text-[10px] text-slate-400 font-normal">kg (~{totalKetersediaanMeter.toFixed(1)} m)</span>
+                    <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Bahan Tersedia</span>
+                    <h3 className="text-slate-900 text-sm font-black mt-1 text-emerald-600">
+                        {availableStockCount} <span className="text-[10px] text-slate-400 font-normal">Bahan</span>
                     </h3>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border border-transparent shadow-sm">
@@ -279,12 +271,13 @@ export function DashboardGudangMobile() {
                                                         <div className="flex items-center gap-1.5 flex-wrap">
                                                             <span className={cn(
                                                                 "px-2 py-0.5 rounded-lg text-[9px] font-black uppercase border",
-                                                                item.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
+                                                                item.status === "Habis"
+                                                                    ? "bg-red-50 text-red-700 border-red-100"
+                                                                    : item.status === "Menipis" || item.status === "Tipis"
+                                                                        ? "bg-amber-50 text-amber-700 border-amber-100"
+                                                                        : "bg-green-50 text-green-700 border-green-100"
                                                             )}>
-                                                                {item.status}
-                                                            </span>
-                                                            <span className="text-[10px] font-bold text-slate-700 block">
-                                                                {item.kuantitasKg} kg (~ {(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m)
+                                                                Status: {item.status || "Tersedia"}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -413,12 +406,13 @@ export function DashboardGudangMobile() {
                                                         <div className="flex items-center gap-1.5 flex-wrap">
                                                             <span className={cn(
                                                                 "px-2 py-0.5 rounded-lg text-[9px] font-black uppercase border",
-                                                                item.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
+                                                                item.status === "Habis"
+                                                                    ? "bg-red-50 text-red-700 border-red-100"
+                                                                    : item.status === "Menipis" || item.status === "Tipis"
+                                                                        ? "bg-amber-50 text-amber-700 border-amber-100"
+                                                                        : "bg-green-50 text-green-700 border-green-100"
                                                             )}>
-                                                                {item.status}
-                                                            </span>
-                                                            <span className="text-[10px] font-bold text-slate-700 block">
-                                                                {item.kuantitasKg} kg (~ {(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m)
+                                                                Status: {item.status || "Tersedia"}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -515,35 +509,15 @@ export function DashboardGudangMobile() {
                                                         )}
                                                     </div>
                                                 </div>
-                                                <span className={cn(
-                                                    "px-2 py-0.5 rounded-md text-[8px] font-black uppercase border",
-                                                    hist.aksi === 'TAMBAH' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
-                                                    hist.aksi === 'KURANG' ? 'bg-orange-50 text-orange-600 border-orange-100' : 
-                                                    hist.aksi === 'BUAT' ? 'bg-blue-50 text-blue-600 border-blue-100' : 
-                                                    'bg-slate-50 text-slate-650'
-                                                )}>
-                                                    {hist.aksi}
-                                                </span>
-                                            </div>
-                                            <div className="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs">
-                                                <div>
-                                                    <span className="text-slate-400 font-bold block text-[8px] uppercase tracking-wider">Perubahan</span>
-                                                    <span className="font-extrabold text-sm mt-0.5 inline-block">
-                                                        {hist.aksi === 'TAMBAH' ? <span className="text-emerald-600">+{hist.jumlah}</span> : 
-                                                         hist.aksi === 'KURANG' ? <span className="text-orange-600">-{hist.jumlah}</span> : 
-                                                         <span className="text-slate-450">{hist.jumlah}</span>}
+                                                    <span className="px-2 py-0.5 rounded-md text-[8px] font-black uppercase border bg-slate-50 text-slate-650 border-slate-200">
+                                                        {hist.aksi}
                                                     </span>
                                                 </div>
-                                                <div className="text-right">
-                                                    <span className="text-slate-400 font-bold block text-[8px] uppercase tracking-wider">Stok Akhir</span>
-                                                    <span className="font-black text-sm text-slate-800 mt-0.5 inline-block">{hist.stokAkhir}</span>
-                                                </div>
-                                            </div>
-                                            {hist.keterangan && (
-                                                <p className="text-[11px] font-semibold text-slate-500 italic leading-relaxed whitespace-pre-wrap pl-1 border-l-2 border-slate-200">
-                                                    {hist.keterangan}
-                                                </p>
-                                            )}
+                                                {hist.keterangan && (
+                                                    <p className="text-[11px] font-semibold text-slate-500 italic leading-relaxed whitespace-pre-wrap pl-1 border-l-2 border-slate-200">
+                                                        {hist.keterangan}
+                                                    </p>
+                                                )}
                                         </div>
                                     ))
                                 ) : (
@@ -730,12 +704,12 @@ export function DashboardGudangMobile() {
                 </div>
             )}
 
-            {/* ADJUST STOK DIALOG MOBILE */}
+            {/* ADJUST STOK STATUS DIALOG MOBILE */}
             {isAdjustModalOpen && adjustItem && (
                 <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
                     <div className="bg-white rounded-2xl w-[90vw] max-w-[380px] p-6 border border-slate-100 shadow-2xl space-y-4 transform animate-in zoom-in-95 duration-200">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-base font-black uppercase tracking-tight text-slate-900">Update Ketersediaan</h3>
+                            <h3 className="text-base font-black uppercase tracking-tight text-slate-900">Ubah Status Ketersediaan</h3>
                             <button onClick={() => setIsAdjustModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
                                 <X className="w-5 h-5" />
                             </button>
@@ -745,87 +719,47 @@ export function DashboardGudangMobile() {
                             <div className="min-w-0 flex-1">
                                 <h4 className="font-bold text-slate-800 leading-tight truncate">{adjustItem.nama}</h4>
                                 <p className="text-[#D25026] font-bold mt-0.5">
-                                    Ketersediaan Saat Ini: {adjustItem.kuantitasKg} kg (~ {(adjustItem.kuantitasKg * (adjustItem.rasioKonversi || 2.5)).toFixed(1)} m)
+                                    Status Saat Ini: {adjustItem.status || "Tersedia"}
                                 </p>
                             </div>
                         </div>
 
                         <form onSubmit={handleAdjustSubmit} className="space-y-3.5">
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic block">Aksi Ketersediaan</label>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setAdjustAction("TAMBAH")}
-                                        className={cn(
-                                            "h-10 rounded-xl border flex items-center justify-center gap-1.5 font-bold transition-all text-[10px]",
-                                            adjustAction === "TAMBAH" 
-                                                ? "bg-emerald-50 border-emerald-250 text-emerald-700 shadow-sm"
-                                                : "bg-white border-slate-200 text-slate-500"
-                                        )}
-                                    >
-                                        <ArrowUpRight className="w-3.5 h-3.5" />
-                                        TAMBAH
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setAdjustAction("KURANG")}
-                                        className={cn(
-                                            "h-10 rounded-xl border flex items-center justify-center gap-1.5 font-bold transition-all text-[10px]",
-                                            adjustAction === "KURANG" 
-                                                ? "bg-orange-50 border-orange-250 text-orange-700 shadow-sm"
-                                                : "bg-white border-slate-200 text-slate-500"
-                                        )}
-                                    >
-                                        <ArrowDownRight className="w-3.5 h-3.5" />
-                                        KURANG
-                                    </button>
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic block">Pilih Status Ketersediaan</label>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {(["Tersedia", "Menipis", "Habis"] as const).map((statusOption) => {
+                                        const isSelected = adjustStatus === statusOption;
+                                        return (
+                                            <button
+                                                key={statusOption}
+                                                type="button"
+                                                onClick={() => setAdjustStatus(statusOption)}
+                                                className={cn(
+                                                    "h-10 rounded-xl border flex items-center justify-center font-bold transition-all text-[10px] uppercase tracking-wider",
+                                                    isSelected
+                                                        ? statusOption === "Tersedia"
+                                                            ? "bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm"
+                                                            : statusOption === "Menipis"
+                                                                ? "bg-amber-50 border-amber-300 text-amber-700 shadow-sm"
+                                                                : "bg-red-50 border-red-300 text-red-700 shadow-sm"
+                                                        : "bg-white border-slate-200 text-slate-500"
+                                                )}
+                                            >
+                                                {statusOption === "Menipis" ? "Tipis" : statusOption}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic block">Jumlah (kg)</label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0.01"
-                                    required
-                                    value={adjustAmount === 0 ? "" : adjustAmount}
-                                    onChange={(e) => setAdjustAmount(parseFloat(e.target.value) || 0)}
-                                    placeholder="0.00"
-                                    className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-xs font-bold focus:outline-none focus:border-[#D25026] transition-colors"
-                                />
-                                {adjustAmount > 0 && (
-                                    <div className="text-[9px] text-slate-500 font-semibold space-y-0.5 mt-1 italic">
-                                        <p>
-                                            Estimasi Penyesuaian: <span className="text-[#D25026] font-bold">{(adjustAmount * (adjustItem.rasioKonversi || 2.5)).toFixed(1)} meter</span>.
-                                        </p>
-                                        <p>
-                                            Ketersediaan Akhir: <span className="text-emerald-600 font-bold">
-                                                {Math.max(0, adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount).toFixed(2)} kg
-                                            </span> (~ {Math.max(0, (adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount) * (adjustItem.rasioKonversi || 2.5)).toFixed(1)} m).
-                                        </p>
-                                        <p className="mt-1 text-slate-400">
-                                            Est. Jersey Akhir:
-                                            <span className="text-blue-600 font-bold block ml-1">
-                                                • Lengan Pendek: ~{Math.floor(Math.max(0, adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount) * ((adjustItem.rasioKonversi || 2.5) / 0.8333))} / ~{Math.floor(Math.max(0, adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount) * ((adjustItem.rasioKonversi || 2.5) / 1.25))} pcs
-                                            </span>
-                                            <span className="text-indigo-600 font-bold block ml-1">
-                                                • Lengan Panjang: ~{Math.floor(Math.max(0, adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount) * ((adjustItem.rasioKonversi || 2.5) / 1.25))} / ~{Math.floor(Math.max(0, adjustAction === "TAMBAH" ? adjustItem.kuantitasKg + adjustAmount : adjustItem.kuantitasKg - adjustAmount) * ((adjustItem.rasioKonversi || 2.5) / 2.5))} pcs
-                                            </span>
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="space-y-1">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic block">Keterangan / Alasan</label>
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest italic block">Keterangan / Alasan (Opsional)</label>
                                 <textarea
-                                    required
                                     rows={2}
                                     value={adjustNote}
                                     onChange={(e) => setAdjustNote(e.target.value)}
-                                    placeholder="Masukkan alasan penyesuaian..."
+                                    placeholder="Masukkan alasan perubahan status..."
                                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:border-[#D25026] transition-colors leading-relaxed"
                                 />
                             </div>
@@ -849,7 +783,7 @@ export function DashboardGudangMobile() {
                         </form>
                     </div>
                 </div>
-              )}
+            )}
 
             {/* DETAIL MODAL MOBILE */}
             {selectedDetailItem && (
@@ -881,11 +815,10 @@ export function DashboardGudangMobile() {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-250">
-                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest italic block">Ketersediaan</span>
+                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest italic block">Status Ketersediaan</span>
                                     <span className="font-extrabold text-[#D25026] text-[11px] mt-0.5 inline-block">
-                                        {selectedDetailItem.kuantitasKg} kg (~ {(selectedDetailItem.kuantitasKg * (selectedDetailItem.rasioKonversi || 2.5)).toFixed(1)} m)
+                                        {selectedDetailItem.status || "Tersedia"}
                                     </span>
-                                    <span className="text-[8px] font-bold text-slate-400 block mt-0.5">Status: {selectedDetailItem.status}</span>
                                 </div>
                                 <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-250">
                                     <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest italic block">Harga Jual / unit</span>
@@ -915,14 +848,6 @@ export function DashboardGudangMobile() {
                                         </div>
                                     </>
                                 )}
-
-                                <div className="col-span-2 bg-slate-50 p-2.5 rounded-xl border border-slate-250">
-                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest italic block">Estimasi Hasil Jersey</span>
-                                    <div className="text-[9px] text-slate-550 font-semibold space-y-0.5 mt-1 italic">
-                                        <p>Est. Lengan Pendek: <span className="text-blue-600 font-bold">~{Math.floor(selectedDetailItem.kuantitasKg * ((selectedDetailItem.rasioKonversi || 2.5) / 0.8333))}</span> / <span className="text-blue-600 font-bold">~{Math.floor(selectedDetailItem.kuantitasKg * ((selectedDetailItem.rasioKonversi || 2.5) / 1.25))} pcs</span></p>
-                                        <p>Est. Lengan Panjang: <span className="text-indigo-650 font-bold">~{Math.floor(selectedDetailItem.kuantitasKg * ((selectedDetailItem.rasioKonversi || 2.5) / 1.25))}</span> / <span className="text-indigo-650 font-bold">~{Math.floor(selectedDetailItem.kuantitasKg * ((selectedDetailItem.rasioKonversi || 2.5) / 2.5))} pcs</span></p>
-                                    </div>
-                                </div>
                             </div>
 
                             {selectedDetailItem.deskripsi && (
@@ -1028,19 +953,6 @@ export function DashboardGudangMobile() {
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Ketersediaan (kg)</label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        min="0"
-                                        required
-                                        value={editForm.kuantitasKg}
-                                        className="w-full h-10 bg-slate-100 border border-slate-200 rounded-xl px-3 text-xs font-bold focus:outline-none cursor-not-allowed text-slate-500"
-                                        disabled
-                                        title="Ketersediaan hanya dapat diubah melalui tombol 'Stok' di luar modal ini agar riwayat log tercatat dengan selisih yang sesuai."
-                                    />
-                                </div>
-                                <div className="space-y-1">
                                     <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Harga Jual/unit (Rp)</label>
                                     <input
                                         type="text"
@@ -1054,21 +966,8 @@ export function DashboardGudangMobile() {
                                         className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-xs font-bold focus:outline-none focus:border-[#D25026] transition-colors"
                                     />
                                 </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Rasio Konversi ({editForm.kuantitasKg || "0"} kg = {String((editForm.kuantitasKg * parsedEditRasio).toFixed(1)).replace('.', ',')} meter)</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={editForm.rasioKonversi}
-                                        onChange={(e) => setEditForm(prev => ({ ...prev, rasioKonversi: e.target.value.replace(/[^0-9,.]/g, "") }))}
-                                        className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-xs font-bold focus:outline-none focus:border-[#D25026] transition-colors"
-                                    />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Status</label>
+                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Status Ketersediaan</label>
                                     <select 
                                         required
                                         value={editForm.status}
@@ -1076,36 +975,11 @@ export function DashboardGudangMobile() {
                                         className="w-full h-10 bg-slate-50 border border-slate-200 rounded-xl px-3 text-xs font-bold focus:outline-none focus:border-[#D25026] transition-colors"
                                     >
                                         <option value="Tersedia">Tersedia</option>
+                                        <option value="Menipis">Tipis / Menipis</option>
                                         <option value="Habis">Habis</option>
                                     </select>
                                 </div>
                             </div>
-                            {editForm.kuantitasKg > 0 && (
-                                <div className="text-[9px] text-slate-500 font-semibold space-y-1 mt-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100/60">
-                                    <p className="text-slate-700">Estimasi: <span className="text-[#D25026] font-bold">{(editForm.kuantitasKg * parsedEditRasio).toFixed(1)} m</span> <span className="text-[8px] font-normal text-slate-400">(1kg = {parsedEditRasio}m)</span></p>
-                                    <div className="space-y-0.5 mt-1 not-italic text-left">
-                                        <p className="text-blue-700 text-[8.5px] font-bold">Lengan Pendek:</p>
-                                        <p className="text-slate-650 pl-1 flex justify-between">
-                                            <span>Size S-2XL:</span>
-                                            <span className="font-bold text-blue-800">~{Math.floor(editForm.kuantitasKg * (parsedEditRasio / 0.8333))} pcs <span className="text-[7.5px] text-slate-400 font-normal">({Math.floor(parsedEditRasio / 0.8333)}/kg)</span></span>
-                                        </p>
-                                        <p className="text-slate-650 pl-1 flex justify-between">
-                                            <span>Size 3XL-4XL:</span>
-                                            <span className="font-bold text-blue-800">~{Math.floor(editForm.kuantitasKg * (parsedEditRasio / 1.25))} pcs <span className="text-[7.5px] text-slate-400 font-normal">({Math.floor(parsedEditRasio / 1.25)}/kg)</span></span>
-                                        </p>
-                                        
-                                        <p className="text-indigo-700 text-[8.5px] font-bold mt-1">Lengan Panjang:</p>
-                                        <p className="text-slate-650 pl-1 flex justify-between">
-                                            <span>Size S-2XL:</span>
-                                            <span className="font-bold text-indigo-850">~{Math.floor(editForm.kuantitasKg * (parsedEditRasio / 1.25))} pcs <span className="text-[7.5px] text-slate-400 font-normal">({Math.floor(parsedEditRasio / 1.25)}/kg)</span></span>
-                                        </p>
-                                        <p className="text-slate-650 pl-1 flex justify-between">
-                                            <span>Size 3XL-4XL:</span>
-                                            <span className="font-bold text-indigo-850">~{Math.floor(editForm.kuantitasKg * (parsedEditRasio / 2.5))} pcs <span className="text-[7.5px] text-slate-400 font-normal">({Math.floor(parsedEditRasio / 2.5)}/kg)</span></span>
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
 
                             <div className="space-y-1">
                                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Spesifikasi</label>

@@ -63,7 +63,7 @@ export function HomeCatalogProductCard({
                             </h3>
                         </Link>
                         <div className="space-y-0.5 text-xs text-slate-600 font-medium">
-                            <p>Ketersediaan: {item.stockLabel}</p>
+                            <p>Status Bahan: {item.stockLabel}</p>
                             <p>Material: {item.materialGroup}</p>
                         </div>
                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed pt-0.5">
@@ -131,7 +131,7 @@ export function HomeCatalogProductCard({
 
                     <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
                         <div>
-                            <span className="text-[11px] font-semibold text-slate-600 block">
+                            <span className="text-xs font-semibold text-slate-600 block">
                                 Kode Bahan
                             </span>
                             <span className="text-sm font-extrabold text-slate-900">
@@ -139,10 +139,19 @@ export function HomeCatalogProductCard({
                             </span>
                         </div>
                         <div>
-                            <span className="text-[11px] font-semibold text-slate-600 block">
-                                Stok Gudang
+                            <span className="text-xs font-semibold text-slate-600 block">
+                                Ketersediaan Bahan
                             </span>
-                            <span className="text-sm font-extrabold text-slate-900">
+                            <span
+                                className={cn(
+                                    "text-sm font-extrabold",
+                                    !item.isAvailable
+                                        ? "text-rose-700"
+                                        : item.isLowStock
+                                          ? "text-amber-700"
+                                          : "text-emerald-700",
+                                )}
+                            >
                                 {item.stockLabel}
                             </span>
                         </div>
@@ -157,12 +166,22 @@ export function HomeCatalogProductCard({
                             <span>View Detail</span>
                         </Link>
 
-                        <Link
-                            to={`/customer/custom-jersey/detail/${item.id}`}
-                            className="min-h-[48px] px-3 rounded-xl bg-[#240B36] hover:bg-[#3B1258] text-white text-xs sm:text-sm font-bold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
-                        >
-                            Pesan Jersey
-                        </Link>
+                        {item.isAvailable ? (
+                            <Link
+                                to={`/customer/custom-jersey/detail/${item.id}`}
+                                className="min-h-[48px] px-3 rounded-xl bg-[#240B36] hover:bg-[#3B1258] text-white text-xs sm:text-sm font-bold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                            >
+                                Pesan Jersey
+                            </Link>
+                        ) : (
+                            <button
+                                type="button"
+                                disabled
+                                className="min-h-[48px] px-3 rounded-xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-bold flex items-center justify-center text-center cursor-not-allowed"
+                            >
+                                Bahan Habis
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

@@ -14,10 +14,6 @@ export function CustomMaterialModalDesktop({ form }: CustomMaterialModalDesktopP
         setNama,
         harga,
         setHarga,
-        kuantitasKg,
-        setKuantitasKg,
-        rasioKonversi,
-        setRasioKonversi,
         status,
         setStatus,
         hargaBeli,
@@ -32,8 +28,6 @@ export function CustomMaterialModalDesktop({ form }: CustomMaterialModalDesktopP
         buktiNotaType,
         handleBuktiNotaChange,
         handleRemoveBuktiNota,
-        parsedKuantitas,
-        parsedRasio,
         formatThousands,
         handleClose,
         handleSubmit
@@ -264,42 +258,8 @@ export function CustomMaterialModalDesktop({ form }: CustomMaterialModalDesktopP
                                 </div>
                             </div>
 
-                            {/* Row 2: Ketersediaan Stok, Rasio Konversi, Status */}
-                            <div className="grid grid-cols-3 gap-4">
-                                <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 block">
-                                        Ketersediaan Stok (kg) <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        required
-                                        type="text"
-                                        inputMode="decimal"
-                                        value={kuantitasKg}
-                                        onChange={(e) => setKuantitasKg(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                        placeholder="Contoh: 15,0"
-                                        className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all"
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-                                        <span>Rasio (m/kg)</span>
-                                        <span className="text-[10px] font-bold text-[#D25026] bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200/60">
-                                            {parsedKuantitas > 0 ? kuantitasKg : "1"} kg ={" "}
-                                            {String((parsedKuantitas > 0 ? parsedKuantitas * parsedRasio : parsedRasio).toFixed(1)).replace(".", ",")} m
-                                        </span>
-                                    </label>
-                                    <input
-                                        required
-                                        type="text"
-                                        inputMode="decimal"
-                                        value={rasioKonversi}
-                                        onChange={(e) => setRasioKonversi(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                        placeholder="2,5"
-                                        className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all"
-                                    />
-                                </div>
-
+                            {/* Row 2: Status & Total Harga Beli / Modal Nota */}
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-bold text-slate-700 block">
                                         Status Ketersediaan
@@ -310,74 +270,33 @@ export function CustomMaterialModalDesktop({ form }: CustomMaterialModalDesktopP
                                         className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all cursor-pointer"
                                     >
                                         <option value="Tersedia">Tersedia</option>
+                                        <option value="Menipis">Tipis / Menipis</option>
                                         <option value="Habis">Habis</option>
                                     </select>
                                 </div>
-                            </div>
 
-                            {/* Row 3: Total Harga Beli / Modal Nota */}
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-orange-700 flex items-center justify-between">
-                                    <span>Total Harga Beli / Modal Keseluruhan Sesuai Nota (Rp)</span>
-                                    <span className="text-[10px] font-semibold text-slate-400">Untuk pencatatan inventaris</span>
-                                </label>
-                                <div className="relative">
-                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-500 text-xs font-black">
-                                        Rp
-                                    </span>
-                                    <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        value={formatThousands(hargaBeli)}
-                                        onChange={(e) => {
-                                            const val = e.target.value.replace(/[^0-9]/g, "");
-                                            setHargaBeli(val === "" ? "" : Number(val));
-                                        }}
-                                        placeholder="100.000"
-                                        className="w-full h-11 pl-10 pr-4 bg-orange-50/50 border border-orange-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 focus:bg-white transition-all"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Estimasi Kapasitas Produksi Ringkas */}
-                            {parsedKuantitas > 0 && (
-                                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4">
-                                    <div className="bg-[#D25026] text-white px-4 py-2.5 rounded-xl shrink-0">
-                                        <span className="text-[9px] font-black uppercase tracking-wider block opacity-90">
-                                            Total Meter Tersedia
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-orange-700 flex items-center justify-between">
+                                        <span>Total Harga Beli / Modal Nota (Rp)</span>
+                                    </label>
+                                    <div className="relative">
+                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-500 text-xs font-black">
+                                            Rp
                                         </span>
-                                        <span className="text-lg font-black">
-                                            {(parsedKuantitas * parsedRasio).toFixed(1)} m
-                                        </span>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-2 flex-1 text-center">
-                                        <div className="bg-white p-2 rounded-xl border border-slate-100">
-                                            <span className="text-[9px] font-bold text-slate-400 block">Pendek S-2XL</span>
-                                            <span className="text-xs font-black text-blue-700">
-                                                ~{Math.floor(parsedKuantitas * (parsedRasio / 0.8333))} pcs
-                                            </span>
-                                        </div>
-                                        <div className="bg-white p-2 rounded-xl border border-slate-100">
-                                            <span className="text-[9px] font-bold text-slate-400 block">Pendek 3XL+</span>
-                                            <span className="text-xs font-black text-blue-600">
-                                                ~{Math.floor(parsedKuantitas * (parsedRasio / 1.25))} pcs
-                                            </span>
-                                        </div>
-                                        <div className="bg-white p-2 rounded-xl border border-slate-100">
-                                            <span className="text-[9px] font-bold text-slate-400 block">Panjang S-2XL</span>
-                                            <span className="text-xs font-black text-indigo-700">
-                                                ~{Math.floor(parsedKuantitas * (parsedRasio / 1.25))} pcs
-                                            </span>
-                                        </div>
-                                        <div className="bg-white p-2 rounded-xl border border-slate-100">
-                                            <span className="text-[9px] font-bold text-slate-400 block">Panjang 3XL+</span>
-                                            <span className="text-xs font-black text-indigo-600">
-                                                ~{Math.floor(parsedKuantitas * (parsedRasio / 2.5))} pcs
-                                            </span>
-                                        </div>
+                                        <input
+                                            type="text"
+                                            inputMode="numeric"
+                                            value={formatThousands(hargaBeli)}
+                                            onChange={(e) => {
+                                                const val = e.target.value.replace(/[^0-9]/g, "");
+                                                setHargaBeli(val === "" ? "" : Number(val));
+                                            }}
+                                            placeholder="100.000"
+                                            className="w-full h-11 pl-10 pr-4 bg-orange-50/50 border border-orange-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 focus:bg-white transition-all"
+                                        />
                                     </div>
                                 </div>
-                            )}
+                            </div>
 
                             {/* Row 4: Karakteristik Bahan */}
                             <div className="space-y-1.5">

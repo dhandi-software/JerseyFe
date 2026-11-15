@@ -248,18 +248,18 @@ export function ProductDetailDesktop() {
                 </p>
               </div>
 
-              {/* Admin Stock & Production Capacity Summary */}
+              {/* Status Ketersediaan & Spesifikasi Layanan */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-[#B83B14] shrink-0">
                     <Package className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-wide block">
-                      Ketersediaan Stok Kain
+                    <span className="text-xs font-bold text-zinc-600 uppercase tracking-wide block">
+                      Status Ketersediaan Bahan
                     </span>
                     <span className="text-sm font-extrabold text-zinc-900">
-                      {stockKg} kg (~{(stockKg * rasio).toFixed(1)} meter)
+                      {product.availability}
                     </span>
                   </div>
                 </div>
@@ -269,12 +269,11 @@ export function ProductDetailDesktop() {
                     <Ruler className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-bold text-zinc-600 uppercase tracking-wide block">
-                      Estimasi Kapasitas Produksi
+                    <span className="text-xs font-bold text-zinc-600 uppercase tracking-wide block">
+                      Pilihan Ukuran & Lengan
                     </span>
                     <span className="text-sm font-extrabold text-zinc-900">
-                      Pendek: {product.estimatedShortSleevePcs ?? 0} pcs / Panjang:{" "}
-                      {product.estimatedLongSleevePcs ?? 0} pcs
+                      Pendek & Panjang (S s/d 5XL)
                     </span>
                   </div>
                 </div>
@@ -358,15 +357,23 @@ export function ProductDetailDesktop() {
                 {/* Custom Jersey Direct Action */}
                 <button
                   type="button"
+                  disabled={!product.isAvailable}
                   onClick={() =>
                     navigate(
-                      `/customer/custom-jersey/detail/${product.id}?size=${encodeURIComponent(selectedSize)}&sleeve=${encodeURIComponent(selectedSleeve)}`,
+                      `/customer/custom-jersey/detail/${product.id}?size=${encodeURIComponent(selectedSize)}`,
                     )
                   }
-                  className="flex-1 min-h-[48px] px-6 bg-[#B83B14] hover:bg-zinc-900 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B14]"
+                  className={cn(
+                    "flex-1 min-h-[48px] px-6 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B14]",
+                    product.isAvailable
+                      ? "bg-[#B83B14] hover:bg-zinc-900 text-white cursor-pointer active:scale-95"
+                      : "bg-zinc-200 text-zinc-500 cursor-not-allowed",
+                  )}
                 >
                   <Shirt className="size-4" />
-                  <span>Pesan Custom Jersey Ini</span>
+                  <span>
+                    {product.isAvailable ? "Pesan Custom Jersey Ini" : "Bahan Habis"}
+                  </span>
                 </button>
 
                 {/* Back to List Category */}

@@ -41,8 +41,8 @@ export function BahanBajuDetailMobile() {
         <div className="w-full min-h-screen bg-white font-geist pb-32">
             {/* Mobile Header */}
             <div className="p-4 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-md z-30 border-b border-slate-50">
-                <Button 
-                    variant="ghost" 
+                <Button
+                    variant="ghost"
                     onClick={() => navigate("/admin/bahan-baju")}
                     className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 active:scale-90"
                 >
@@ -51,8 +51,8 @@ export function BahanBajuDetailMobile() {
                 <div className="px-4 py-1.5 rounded-full bg-slate-900 text-[10px] font-black uppercase tracking-widest text-white italic">
                     {currentIndex + 1} / {bahanList.length}
                 </div>
-                <Button 
-                    variant="ghost" 
+                <Button
+                    variant="ghost"
                     onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
                     className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 active:scale-90"
                 >
@@ -65,9 +65,9 @@ export function BahanBajuDetailMobile() {
                 <div className="relative group">
                     <div className="w-full aspect-[4/3] rounded-[2rem] overflow-hidden bg-white shadow-xl border-4 border-white ring-1 ring-slate-100 relative">
                         {currentBahan.imageUrl ? (
-                            <img 
-                                src={UPLOADS_URL + currentBahan.imageUrl} 
-                                alt={currentBahan.nama} 
+                            <img
+                                src={UPLOADS_URL + currentBahan.imageUrl}
+                                alt={currentBahan.nama}
                                 className="w-full h-full object-cover"
                             />
                         ) : (
@@ -78,13 +78,13 @@ export function BahanBajuDetailMobile() {
 
                         {/* Arrows - Fixed contrast (Dark on Light background) */}
                         <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 flex justify-between items-center pointer-events-none">
-                            <Button 
+                            <Button
                                 onClick={handlePrev}
                                 className="h-12 w-12 rounded-full bg-slate-900/90 backdrop-blur-md text-white shadow-lg pointer-events-auto active:scale-75 flex items-center justify-center"
                             >
                                 <ChevronLeft className="w-6 h-6" strokeWidth={2.5} />
                             </Button>
-                            <Button 
+                            <Button
                                 onClick={handleNext}
                                 className="h-12 w-12 rounded-full bg-slate-900/90 backdrop-blur-md text-white shadow-lg pointer-events-auto active:scale-75 flex items-center justify-center"
                             >
@@ -102,8 +102,8 @@ export function BahanBajuDetailMobile() {
                             onClick={() => selectBahan(idx)}
                             className={cn(
                                 "w-16 aspect-square rounded-2xl overflow-hidden shrink-0 transition-all border-2",
-                                currentIndex === idx 
-                                    ? "border-slate-900 shadow-lg ring-2 ring-slate-50 scale-110" 
+                                currentIndex === idx
+                                    ? "border-slate-900 shadow-lg ring-2 ring-slate-50 scale-110"
                                     : "border-transparent opacity-40"
                             )}
                         >
@@ -131,18 +131,16 @@ export function BahanBajuDetailMobile() {
                                 <span className="opacity-50 font-black">Rp</span>
                                 {new Intl.NumberFormat('id-ID').format(currentBahan.hargaBeli || 0)} (Beli)
                             </div>
-                            <div className="flex items-center gap-2 px-3 py-1.5 bg-teal-50 text-teal-700 rounded-xl font-bold text-[10px] border border-teal-100 shadow-sm">
-                                <Package className="w-4 h-4" strokeWidth={2.5} />
-                                Ketersediaan: {currentBahan.kuantitasKg} kg (~ {(currentBahan.kuantitasKg * (currentBahan.rasioKonversi || 2.5)).toFixed(1)} meter)
-                            </div>
-                            <div className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-[10px] border border-indigo-100 shadow-sm">
-                                Est. Jersey: Pdk {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 0.8333))}/{Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 1.25))} pcs | Pjg {Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 1.25))}/{Math.floor(currentBahan.kuantitasKg * ((currentBahan.rasioKonversi || 2.5) / 2.5))} pcs
-                            </div>
                             <div className={cn(
                                 "flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold text-[10px] border shadow-sm",
-                                currentBahan.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
+                                currentBahan.status === "Habis"
+                                    ? "bg-red-50 text-red-700 border-red-100"
+                                    : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                        ? "bg-amber-50 text-amber-700 border-amber-100"
+                                        : "bg-green-50 text-green-700 border-green-100"
                             )}>
-                                Status: {currentBahan.status}
+                                <Package className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                Status Bahan: {currentBahan.status || "Tersedia"}
                             </div>
                             <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-600 rounded-xl font-bold text-[10px] border border-slate-100">
                                 <Calendar className="w-4 h-4" strokeWidth={2.5} />
@@ -171,9 +169,9 @@ export function BahanBajuDetailMobile() {
                             Dokumen Pendukung
                         </h3>
                         {currentBahan.buktiNotaUrl ? (
-                            <a 
-                                href={UPLOADS_URL + currentBahan.buktiNotaUrl} 
-                                target="_blank" 
+                            <a
+                                href={UPLOADS_URL + currentBahan.buktiNotaUrl}
+                                target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center justify-center w-full py-3 rounded-xl bg-white text-blue-600 border-2 border-blue-100 font-bold hover:bg-blue-50 hover:border-blue-200 transition-colors shadow-sm gap-2 text-xs"
                             >
@@ -188,7 +186,7 @@ export function BahanBajuDetailMobile() {
 
             {/* Bottom Actions */}
             <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-xl border-t border-slate-100 z-30">
-                <Button 
+                <Button
                     onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
                     className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-sm shadow-xl active:scale-95"
                 >

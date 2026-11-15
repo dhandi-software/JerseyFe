@@ -49,6 +49,15 @@ export function PaymentProofSection({
 }: PaymentProofSectionProps) {
   const showBankAndMethod = displayMode === "all" || displayMode === "bank-and-method";
   const showUploadOnly = displayMode === "all" || displayMode === "upload-only";
+  const ADMIN_PAYMENT_PLACEHOLDERS = [
+    "MENUNGGU_PEMBAYARAN_ADMIN",
+    "DP_TERKONFIRMASI_ADMIN",
+    "LUNAS_ADMIN",
+  ];
+  const hasSavedProofUrl =
+    Boolean(existingOrder?.paymentUrl) &&
+    !ADMIN_PAYMENT_PLACEHOLDERS.includes(String(existingOrder?.paymentUrl).trim());
+  const hasValidProof = Boolean(paymentProofFile) || hasSavedProofUrl;
 
   const renderBankDetails = () => (
     <div className="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-neutral-100 p-6 md:p-8 shadow-sm ring-1 ring-black/5 space-y-5 relative overflow-hidden group">
@@ -198,7 +207,7 @@ export function PaymentProofSection({
         <div className="p-4 bg-amber-50/60 rounded-2xl border border-amber-200/60 space-y-3 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-amber-900">
-              Nominal DP yang Ditransfer
+              Nominal DP yang Ditransfer <span className="text-rose-500">*</span>
             </label>
             <button
               type="button"
@@ -230,9 +239,17 @@ export function PaymentProofSection({
                 setDpAmountInput(val);
               }}
               placeholder={`Contoh: ${Math.round(totalCalculated * 0.5).toLocaleString("id-ID")}`}
-              className="w-full pl-11 pr-4 py-2.5 bg-white border border-amber-300/80 rounded-xl text-sm font-bold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/30"
+              className={cn(
+                "w-full pl-11 pr-4 py-2.5 bg-white border border-amber-300/80 rounded-xl text-sm font-bold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/30",
+                showValidation && step === 3 && (!dpAmountInput || dpAmountInput <= 0) && "border-red-500 ring-1 ring-red-500"
+              )}
             />
           </div>
+          {showValidation && step === 3 && (!dpAmountInput || dpAmountInput <= 0) && (
+            <p className="text-[11px] font-bold text-red-600">
+              Nominal DP wajib diisi lebih dari Rp 0.
+            </p>
+          )}
           <div className="flex items-center justify-between text-xs pt-2 border-t border-amber-200/40">
             <span className="text-amber-800 font-medium">
               Sisa Tagihan Nanti:
@@ -248,20 +265,24 @@ export function PaymentProofSection({
 
   const renderUploadDropzone = () => (
     <div className="space-y-3">
-      <Label className="text-[11px] font-black uppercase tracking-widest italic text-neutral-900">
-        Upload Bukti Transfer
-      </Label>
+      <div className="flex items-center justify-between">
+        <Label className="text-[11px] font-black uppercase tracking-widest italic text-neutral-900">
+          Upload Bukti Transfer <span className="text-rose-500">*</span>
+        </Label>
+        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+          Wajib Diunggah
+        </span>
+      </div>
       <div
         className={cn(
           "h-[20rem] md:h-[25rem] border-2 border-dashed border-neutral-200 rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 flex flex-col items-center justify-center gap-4 bg-white hover:bg-neutral-50 hover:border-[#D25026]/30 transition-all cursor-pointer group relative overflow-hidden shadow-sm ring-1 ring-black/5",
           showValidation &&
             step === 3 &&
-            !paymentProofFile &&
-            !existingOrder?.paymentUrl &&
+            !hasValidProof &&
             "border-red-500 bg-red-50/10",
         )}
       >
-        {paymentProofFile || existingOrder?.paymentUrl ? (
+        {hasValidProof ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white p-4">
             {paymentProofFile ? (
               paymentProofFile.type.includes("pdf") ||
@@ -346,6 +367,12 @@ export function PaymentProofSection({
           }}
         />
       </div>
+      {showValidation && step === 3 && !hasValidProof && (
+        <p className="text-xs font-bold text-red-600 flex items-center gap-1.5 px-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          Bukti transfer (Foto / PDF) wajib diunggah sebelum mengirim pesanan.
+        </p>
+      )}
     </div>
   );
 

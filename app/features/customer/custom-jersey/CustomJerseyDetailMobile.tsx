@@ -245,7 +245,7 @@ export function CustomJerseyDetailMobile() {
                                     <option value="" disabled>Pilih Ukuran</option>
                                     {["S", "M", "L", "XL", "2XL", "3XL", "4XL"].map((size) => (
                                         <option key={size} value={size}>
-                                            Ukuran {size}{getSizeSurcharge(size) > 0 ? ` — +${new Intl.NumberFormat('id-ID').format(getSizeSurcharge(size))}` : " — Harga Normal"}
+                                            Ukuran {size}{getSizeSurcharge(size) > 0 ? ` (+Rp ${new Intl.NumberFormat('id-ID').format(getSizeSurcharge(size))})` : " (Harga Normal)"}
                                         </option>
                                     ))}
                                 </select>
@@ -253,37 +253,31 @@ export function CustomJerseyDetailMobile() {
                         </div>
                         
                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-col gap-2 shadow-sm">
-                                    <div className="flex justify-between items-center">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Stok Bahan Tersedia</span>
-                                        <span className="text-sm font-black text-slate-600">
-                                            {currentBahan.kuantitasKg} kg ~ {(currentBahan.kuantitasKg * (currentBahan.rasioKonversi || 2.5)).toFixed(1)} m
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between items-center border-t border-slate-100/50 pt-2">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Harga Satuan Varian</span>
-                                        <span className="text-base font-black text-[#D25026]">
-                                            {formatRupiah((currentBahan.harga || 150000) + getSizeSurcharge(selectedSize))}
-                                        </span>
-                                    </div>
-                                    {selectedSize && (
-                                        <div className="flex justify-between items-center border-t border-slate-100/50 pt-2">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Maks. Pesanan ({selectedSize})</span>
-                                            <span className="text-lg font-black text-slate-900 italic uppercase">
-                                                {getMaxOrderPcs(currentBahan.kuantitasKg || 0, selectedSize, selectedSleeve)} pcs
-                                            </span>
-                                        </div>
-                                    )}
-                                    {!selectedSize && (
-                                        <div className="border-t border-slate-100/50 pt-2 text-center">
-                                            <span className="text-[10px] font-bold text-slate-400 italic">Pilih ukuran untuk estimasi pesanan</span>
-                                        </div>
-                                    )}
-                                    {getSizeSurcharge(selectedSize) > 0 && (
-                                        <div className="flex justify-between items-center border-t border-slate-100/50 pt-2">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Biaya Tambahan Ukuran</span>
-                                            <span className="text-sm font-black text-amber-600">+ {formatRupiah(getSizeSurcharge(selectedSize))}</span>
-                                        </div>
-                                    )}
+                            <div className="flex justify-between items-center">
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Status Bahan</span>
+                                <span className={cn(
+                                    "text-sm font-black uppercase",
+                                    currentBahan.status === "Habis"
+                                        ? "text-red-600"
+                                        : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                          ? "text-amber-600"
+                                          : "text-emerald-600"
+                                )}>
+                                    {currentBahan.status || "Tersedia"}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center border-t border-slate-100/50 pt-2">
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Harga Satuan Varian</span>
+                                <span className="text-base font-black text-[#D25026]">
+                                    {formatRupiah((currentBahan.harga || 150000) + getSizeSurcharge(selectedSize))}
+                                </span>
+                            </div>
+                            {getSizeSurcharge(selectedSize) > 0 && (
+                                <div className="flex justify-between items-center border-t border-slate-100/50 pt-2">
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Biaya Tambahan Ukuran</span>
+                                    <span className="text-sm font-black text-amber-600">+ {formatRupiah(getSizeSurcharge(selectedSize))}</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

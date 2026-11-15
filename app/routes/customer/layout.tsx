@@ -168,7 +168,7 @@ export default function CustomerLayout() {
   const isMobile = rootData?.isMobile ?? false;
   return (
     <ProtectedRoute>
-      <RoleGuard allowedRoles={["customer"]}>
+      <RoleGuard allowedRoles={["customer", "admin"]}>
         <SidebarProvider isMobile={isMobile}>
           <div className="flex w-full h-screen overflow-hidden bg-neutral-50">
             <AppSidebar />

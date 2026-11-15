@@ -14,8 +14,6 @@ export function HomeCatalogFilterSidebar({
     onToggleOnlyAvailable,
     onlyFeatured,
     onToggleOnlyFeatured,
-    bulkOrderReady,
-    onToggleBulkOrderReady,
     categoryOptions,
     selectedCategories,
     onToggleCategory,
@@ -191,34 +189,6 @@ export function HomeCatalogFilterSidebar({
                         </div>
                     </>
                 )}
-
-                <div className="h-px bg-slate-200/80" />
-
-                <div className="flex items-center justify-between gap-2 py-1">
-                    <span className="text-xs font-medium text-slate-800">
-                        Stok Partai Besar (min. 10 kg)
-                    </span>
-                    <button
-                        type="button"
-                        role="switch"
-                        aria-checked={bulkOrderReady}
-                        aria-label="Filter Stok Partai Besar"
-                        onClick={onToggleBulkOrderReady}
-                        className={cn(
-                            "w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]",
-                            bulkOrderReady ? "bg-[#5B1D99]" : "bg-slate-300",
-                        )}
-                    >
-                        <span
-                            className={cn(
-                                "w-5 h-5 rounded-full bg-white shadow-xs transition-transform",
-                                bulkOrderReady
-                                    ? "translate-x-5"
-                                    : "translate-x-0",
-                            )}
-                        />
-                    </button>
-                </div>
 
                 <div className="h-px bg-slate-200/80" />
 

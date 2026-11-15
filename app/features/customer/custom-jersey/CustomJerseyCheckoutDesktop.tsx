@@ -233,12 +233,7 @@ export function CustomJerseyCheckoutDesktop({ title }: { title: string }) {
                   type="button"
                   onClick={() => (step === 3 ? handleSubmit() : handleNextStep())}
                   className="h-[52px] px-8 rounded-xl bg-[#D25026] hover:bg-[#B34320] text-white text-[12px] font-black uppercase tracking-widest italic shadow-lg active:scale-95 transition-all flex gap-3 shrink-0 cursor-pointer"
-                  disabled={
-                    isUploading ||
-                    (step === 3 &&
-                      !paymentProofFile &&
-                      !existingOrder?.paymentUrl)
-                  }
+                  disabled={isUploading}
                 >
                   {isUploading ? (
                     <>

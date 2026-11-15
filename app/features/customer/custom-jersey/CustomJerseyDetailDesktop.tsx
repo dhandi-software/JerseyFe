@@ -146,7 +146,7 @@ export function CustomJerseyDetailDesktop() {
                         <div className="space-y-12">
                             <div className="space-y-6">
                                 <div className="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-orange-50 text-[#D25026] text-[10px] font-black uppercase tracking-[0.2em] border border-orange-100 shadow-sm">
-                                    <div className="w-2 h-2 rounded-full bg-[#D25026] animate-pulse"></div>
+                                    <div className="w-2 h-2 rounded-full bg-[#D25026]"></div>
                                     Ready for Customization
                                 </div>
                                 <h1 className="text-7xl font-black text-slate-900 tracking-tighter leading-[0.9] italic uppercase">{currentBahan.nama}</h1>
@@ -165,9 +165,17 @@ export function CustomJerseyDetailDesktop() {
                                             <Package className="w-5 h-5 text-[#D25026]" strokeWidth={2.5} />
                                             <span className={cn(
                                                 "text-xl font-bold uppercase tracking-wider",
-                                                currentBahan.status === "Habis" ? "text-red-500" : "text-emerald-600"
+                                                currentBahan.status === "Habis"
+                                                    ? "text-red-500"
+                                                    : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                                      ? "text-amber-600"
+                                                      : "text-emerald-600"
                                             )}>
-                                                {currentBahan.status === "Habis" ? "Tidak Tersedia / Habis" : "Tersedia"}
+                                                {currentBahan.status === "Habis"
+                                                    ? "Habis"
+                                                    : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                                      ? "Stok Tipis"
+                                                      : "Tersedia"}
                                             </span>
                                         </div>
                                     </div>
@@ -258,7 +266,7 @@ export function CustomJerseyDetailDesktop() {
                                             <option value="" disabled>Pilih Ukuran</option>
                                             {["S", "M", "L", "XL", "2XL", "3XL", "4XL"].map((size) => (
                                                 <option key={size} value={size}>
-                                                    Ukuran {size}{getSizeSurcharge(size) > 0 ? ` — + ${new Intl.NumberFormat('id-ID').format(getSizeSurcharge(size))}` : " — Harga Normal"}
+                                                    Ukuran {size}{getSizeSurcharge(size) > 0 ? ` (+Rp ${new Intl.NumberFormat('id-ID').format(getSizeSurcharge(size))})` : " (Harga Normal)"}
                                                 </option>
                                             ))}
                                         </select>
@@ -268,37 +276,29 @@ export function CustomJerseyDetailDesktop() {
                                 <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 shadow-sm space-y-3">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Stok Bahan Tersedia</span>
-                                            <span className="text-sm font-black text-slate-600">
-                                                {currentBahan.kuantitasKg} kg ~ {(currentBahan.kuantitasKg * (currentBahan.rasioKonversi || 2.5)).toFixed(1)} meter
+                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Status Ketersediaan Bahan</span>
+                                            <span className={cn(
+                                                "text-sm font-black uppercase",
+                                                currentBahan.status === "Habis"
+                                                    ? "text-red-600"
+                                                    : currentBahan.status === "Menipis" || currentBahan.status === "Tipis"
+                                                      ? "text-amber-600"
+                                                      : "text-emerald-600"
+                                            )}>
+                                                {currentBahan.status || "Tersedia"}
                                             </span>
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Harga Satuan Varian</span>
+                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Harga Satuan Varian</span>
                                             <span className="text-xl font-black text-[#D25026]">
                                                 {formatRupiah((currentBahan.harga || 150000) + getSizeSurcharge(selectedSize))}
                                             </span>
                                         </div>
                                     </div>
-                                    {selectedSize && (
+                                    {selectedSize && getSizeSurcharge(selectedSize) > 0 && (
                                         <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-                                            <div>
-                                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Maks. Pesanan ({selectedSleeve}, {selectedSize})</span>
-                                                <span className="text-2xl font-black text-slate-900 italic uppercase">
-                                                    {getMaxOrderPcs(currentBahan.kuantitasKg || 0, selectedSize, selectedSleeve)} pcs
-                                                </span>
-                                            </div>
-                                            {getSizeSurcharge(selectedSize) > 0 && (
-                                                <div className="text-right">
-                                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Biaya Tambahan Ukuran</span>
-                                                    <span className="text-sm font-black text-amber-600">+ {formatRupiah(getSizeSurcharge(selectedSize))}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    {!selectedSize && (
-                                        <div className="border-t border-slate-100 pt-3 text-center">
-                                            <span className="text-[10px] font-bold text-slate-400 italic">← Pilih tipe lengan & ukuran untuk melihat estimasi ketersediaan pesanan</span>
+                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Biaya Tambahan Ukuran ({selectedSize})</span>
+                                            <span className="text-sm font-black text-amber-600">+ {formatRupiah(getSizeSurcharge(selectedSize))}</span>
                                         </div>
                                     )}
                                 </div>

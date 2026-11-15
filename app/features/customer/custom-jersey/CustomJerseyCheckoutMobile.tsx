@@ -184,12 +184,7 @@ export function CustomJerseyCheckoutMobile({ title }: { title: string }) {
           <Button
             type="button"
             onClick={() => (step === 3 ? handleSubmit() : handleNextStep())}
-            disabled={
-              isUploading ||
-              (step === 3 &&
-                !paymentProofFile &&
-                !existingOrder?.paymentUrl)
-            }
+            disabled={isUploading}
             className="flex-[2] h-12 rounded-xl bg-[#D25026] hover:bg-[#B34320] text-white text-xs font-black uppercase italic shadow-lg shadow-[#D25026]/20 cursor-pointer"
           >
             {isUploading ? (

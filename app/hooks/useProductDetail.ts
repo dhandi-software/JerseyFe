@@ -16,18 +16,16 @@ const DEFAULT_SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];
 
 function buildDetailFromApiProduct(p: any): ProductDetailData {
   const rawPrice = Number(p.price) || 0;
-  const stockKg = typeof p.stock === "number" ? p.stock : 0;
-  const rasioKonversi = Number(p.rasioKonversi) || 2.5;
   const statusStr = String(p.status || "Tersedia").toLowerCase().trim();
-  const isAvailable = statusStr !== "habis" && stockKg > 0 && p.is_active !== false;
+  const isAvailable = statusStr !== "habis" && p.is_active !== false;
 
   let availability = "Tersedia";
   if (!isAvailable) {
-    availability = "Stok Habis";
-  } else if (statusStr === "menipis" || stockKg <= 20) {
-    availability = `Stok Menipis (${stockKg} kg)`;
+    availability = "Habis";
+  } else if (statusStr === "menipis" || statusStr === "tipis") {
+    availability = "Tipis";
   } else {
-    availability = `Tersedia (${stockKg} kg)`;
+    availability = "Tersedia";
   }
 
   const primaryImage = p.image || "/images/mockup-jersey.jpg";
@@ -40,9 +38,6 @@ function buildDetailFromApiProduct(p: any): ProductDetailData {
     p.description ||
     p.short_description ||
     "Bahan kain jersey pilihan konveksi FCSV Apparel. Memiliki serat sirkulasi udara mikro yang sejuk, daya serap keringat tinggi, dan nyaman digunakan untuk seragam olahraga.";
-
-  const estimatedShortSleevePcs = Math.floor(stockKg * (rasioKonversi / 0.8333));
-  const estimatedLongSleevePcs = Math.floor(stockKg * (rasioKonversi / 1.25));
 
   return {
     id: String(p.uuid || p.id),
@@ -59,10 +54,6 @@ function buildDetailFromApiProduct(p: any): ProductDetailData {
     sku: p.sku || `BAHAN-${String(p.uuid || p.id).slice(0, 8).toUpperCase()}`,
     description: desc,
     shortDescription: p.short_description || desc,
-    stockKg,
-    rasioKonversi,
-    estimatedShortSleevePcs,
-    estimatedLongSleevePcs,
     features: [
       "Serat mikro berpori lembut dengan sirkulasi udara optimal",
       "Cepat kering (Quick Dry) dan menyerap keringat dengan baik",
@@ -77,14 +68,13 @@ function buildDetailFromApiProduct(p: any): ProductDetailData {
       "Nama Bahan": title,
       "Kategori": p.category || "Jersey",
       "Status Ketersediaan": availability,
-      "Stok Gudang": `${stockKg} kg (~${(stockKg * rasioKonversi).toFixed(1)} meter)`,
-      "Rasio Konversi": `${rasioKonversi} meter / kg`,
-      "Estimasi Produksi Lengan Pendek (S-2XL)": `${estimatedShortSleevePcs} pcs`,
-      "Estimasi Produksi Lengan Panjang (S-2XL)": `${estimatedLongSleevePcs} pcs`,
+      "Teknik Cetak": "Sublimasi Full Print & Polyflex DTF",
+      "Model Lengan": "Lengan Pendek & Lengan Panjang",
+      "Rentang Ukuran": "S, M, L, XL, 2XL, 3XL, 4XL, 5XL",
     },
     additionalInfo: {
-      weight: `${stockKg} kg (Gudang FCSV)`,
-      dimensions: `Rasio konversi ${rasioKonversi} meter per kg`,
+      weight: availability,
+      dimensions: "Lengan Pendek & Lengan Panjang (S s/d 5XL)",
       colorOptions: "Dapat dicustom warna dan desain sublimasi sesuai permintaan tim",
       warranty: "Garansi retur bila terdapat cacat kain atau cacat produksi sablon",
       modelNumber: p.sku || `BAHAN-${p.id}`,

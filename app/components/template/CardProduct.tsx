@@ -41,20 +41,17 @@ export function CardProduct({
     }, [product.image]);
 
     const getStatusConfig = () => {
-        const statusLower = (product.status || "").toLowerCase().trim();
-        if (
-            statusLower === "habis" ||
-            (product.kuantitasKg !== undefined && product.kuantitasKg <= 0)
-        ) {
+        const statusLower = (product.status || "Tersedia").toLowerCase().trim();
+        if (statusLower === "habis") {
             return {
                 label: "HABIS",
                 isOutOfStock: true,
                 badgeClass: "text-red-800 bg-red-50 border-red-200",
             };
         }
-        if (statusLower === "menipis") {
+        if (statusLower === "menipis" || statusLower === "tipis") {
             return {
-                label: "MENIPIS",
+                label: "TIPIS",
                 isOutOfStock: false,
                 badgeClass: "text-amber-900 bg-amber-50 border-amber-200",
             };
@@ -86,16 +83,11 @@ export function CardProduct({
                 {/* Status Badge */}
                 <div
                     className={cn(
-                        "absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2 py-1 sm:px-2.5 sm:py-1 rounded-lg text-[9px] sm:text-[10px] font-bold border flex items-center gap-1",
+                        "absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2 py-1 sm:px-2.5 sm:py-1 rounded-lg text-[10px] font-bold border flex items-center gap-1",
                         statusConfig.badgeClass,
                     )}
                 >
                     <span>{statusConfig.label}</span>
-                    {product.kuantitasKg !== undefined && (
-                        <span className="font-semibold hidden sm:inline">
-                            ({product.kuantitasKg} kg)
-                        </span>
-                    )}
                 </div>
 
                 {/* Overlay on Hover for Quick View */}

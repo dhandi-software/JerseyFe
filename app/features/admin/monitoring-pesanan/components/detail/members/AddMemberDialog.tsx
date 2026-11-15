@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { Plus, Receipt, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/components/ui/dialog";
-import type { MonitoringOrder, AddOrderMemberInput } from "~/types";
+import type { MonitoringOrder, DesainOrderItem, AddOrderMemberInput } from "~/types";
 
 interface AddMemberDialogProps {
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
-    order: MonitoringOrder;
+    order: MonitoringOrder | DesainOrderItem;
     onAddMember: (data: AddOrderMemberInput) => Promise<any>;
     unitPrice: number;
 }

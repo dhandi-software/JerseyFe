@@ -41,6 +41,7 @@ export function ProgressPesananMobile() {
         handleApproveLayout,
         handleUnapproveLayout,
         handleRevisiLayout,
+        handlePaymentAdded,
         getCurrentStageIndex,
         stages,
         getDisplayStatus,
@@ -134,6 +135,7 @@ export function ProgressPesananMobile() {
                         order={selectedOrder}
                         isPrinting={isPrinting}
                         onPrintInvoice={handlePrintInvoice}
+                        onPaymentAdded={handlePaymentAdded}
                         variant="mobile"
                     />
 

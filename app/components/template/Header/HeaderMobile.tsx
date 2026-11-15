@@ -58,7 +58,6 @@ export default function HeaderMobile() {
         { label: "Beranda", href: "/", icon: Home },
         { label: "Koleksi Jersey", href: "/category", icon: Shirt },
         { label: "Lacak Pesanan", href: "/tracking", icon: Compass },
-        { label: "Tentang Kami", href: "/about", icon: Info },
         { label: "Visi & Misi", href: "/visi-misi", icon: Compass },
         { label: "Bantuan & FAQ", href: "/faq", icon: HelpCircle },
         { label: "Hubungi Kami", href: "/contact", icon: PhoneCall },

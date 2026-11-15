@@ -64,6 +64,8 @@ export function PaymentVerificationSection({
     variant = "desktop"
 }: PaymentVerificationSectionProps) {
     const isMobile = variant === "mobile";
+    const numericOrderId = (order as any).rawId ?? (typeof order.id === "number" ? order.id : Number(order.id));
+    const displayOrderCode = String((order as any).orderId || order.id || "").replace(/^#/, "");
 
     // Consume usePaymentInstallments hook
     const {
@@ -84,12 +86,12 @@ export function PaymentVerificationSection({
         initialPayments: order.payments,
         totalAmount: Number(order.totalAmount) || 0,
         initialPaidAmount: Number(order.paidAmount) || 0,
-        orderId: order.rawId,
+        orderId: numericOrderId,
         onPaymentAdded: (updatedOrder) => {
             if (onPaymentAdded) {
                 onPaymentAdded(updatedOrder);
-            } else if (onUpdatePayment && order.rawId) {
-                onUpdatePayment(order.rawId, {
+            } else if (onUpdatePayment && numericOrderId) {
+                onUpdatePayment(numericOrderId, {
                     paidAmount: updatedOrder.paidAmount,
                     remainingAmount: updatedOrder.remainingAmount,
                     paymentType: updatedOrder.paymentType,
@@ -209,17 +211,22 @@ export function PaymentVerificationSection({
             return;
         }
 
+        if (!formProofUrl || !formProofUrl.trim()) {
+            setFormError("Bukti pembayaran (Foto / PDF) wajib diunggah sebelum menyimpan pembayaran");
+            return;
+        }
+
         setFormError(null);
         try {
             const payload: AddPaymentPayload = {
                 amount: formNominal,
                 stage: formStage,
                 paymentMethod: formMethod,
-                proofUrl: formProofUrl || null,
+                proofUrl: formProofUrl.trim(),
                 notes: formNotes ? formNotes.trim() : null
             };
 
-            await recordPayment(order.rawId, payload);
+            await recordPayment(numericOrderId, payload);
             handleCloseAddModal();
         } catch {
             // Error managed by hook and set into formError
@@ -521,7 +528,7 @@ export function PaymentVerificationSection({
                                     Catat Angsuran DP Baru
                                 </h4>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
-                                    Angsuran ke-{payments.length + 1} untuk pesanan #{order.id}
+                                    Angsuran ke-{payments.length + 1} untuk pesanan #{displayOrderCode}
                                 </p>
                             </div>
                             <button
@@ -657,12 +664,20 @@ export function PaymentVerificationSection({
 
                             {/* Proof Upload */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-slate-800 block">
-                                    Bukti Pembayaran (Foto / PDF)
-                                </label>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold text-slate-800 block">
+                                        Bukti Pembayaran (Foto / PDF) <span className="text-rose-500">*</span>
+                                    </label>
+                                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200">
+                                        Wajib
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3">
                                     <label className={cn(
-                                        "inline-flex items-center gap-2 min-h-11 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer shadow-2xs",
+                                        "inline-flex items-center gap-2 min-h-11 px-4 py-2.5 rounded-xl border bg-white text-xs font-bold transition-colors cursor-pointer shadow-2xs",
+                                        formProofUrl
+                                            ? "border-emerald-200 text-emerald-800 hover:bg-emerald-50/50"
+                                            : "border-slate-200 text-slate-700 hover:bg-slate-50",
                                         isUploadingFile && "opacity-50 pointer-events-none"
                                     )}>
                                         {isUploadingFile ? (
@@ -670,7 +685,7 @@ export function PaymentVerificationSection({
                                         ) : (
                                             <Upload size={15} className="text-[#D25026]" />
                                         )}
-                                        <span>{formProofUrl ? "Ganti File Bukti" : "Pilih File Bukti"}</span>
+                                        <span>{formProofUrl ? "Ganti File Bukti" : "Pilih File Bukti *"}</span>
                                         <input
                                             ref={fileInputRef}
                                             type="file"
@@ -680,10 +695,14 @@ export function PaymentVerificationSection({
                                             className="sr-only"
                                         />
                                     </label>
-                                    {formProofUrl && (
+                                    {formProofUrl ? (
                                         <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
                                             <CheckCircle2 size={13} />
                                             Bukti terunggah
+                                        </span>
+                                    ) : (
+                                        <span className="text-[11px] text-slate-500 font-medium">
+                                            Wajib unggah foto struk/transfer atau PDF
                                         </span>
                                     )}
                                 </div>
@@ -700,7 +719,7 @@ export function PaymentVerificationSection({
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={isSubmittingPayment || formNominal <= 0 || formNominal > summary.remainingAmount}
+                                    disabled={isSubmittingPayment || isUploadingFile || formNominal <= 0 || formNominal > summary.remainingAmount || !formProofUrl}
                                     className="inline-flex items-center gap-2 min-h-11 px-5 py-2.5 rounded-xl bg-[#D25026] text-white text-xs font-black uppercase tracking-wider hover:bg-[#B34320] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#D25026]/40 transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isSubmittingPayment ? (

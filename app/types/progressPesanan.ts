@@ -23,6 +23,14 @@ export interface UseProgressPesananReturn
     handleApproveLayout: () => Promise<void>;
     handleUnapproveLayout: () => Promise<void>;
     handleRevisiLayout: () => Promise<void>;
+    handlePaymentAdded: (updatedOrderData: {
+        id?: number;
+        rawId?: number;
+        paidAmount: number;
+        remainingAmount: number;
+        paymentType: string;
+        paymentUrl?: string;
+    }) => void;
     getCurrentStageIndex: (status?: string) => number;
     stages: ProgressStage[];
 }

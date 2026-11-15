@@ -7,6 +7,7 @@ export function HomeHeroBannerSection({
     totalProducts,
     variant = "desktop",
     onScrollToCatalog,
+    onScrollToAbout,
 }: HomeHeroSectionProps) {
     const isMobile = variant === "mobile";
 
@@ -76,13 +77,14 @@ export function HomeHeroBannerSection({
                                 >
                                     {companyProfile.leftCard.primaryCtaLabel}
                                 </Link>
-                                <Link
-                                    to={companyProfile.leftCard.secondaryCtaHref}
-                                    className="min-h-[48px] px-4 rounded-xl border border-white/30 bg-white/5 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-center transition-colors"
+                                <button
+                                    type="button"
+                                    onClick={onScrollToAbout}
+                                    className="min-h-[48px] px-4 rounded-xl border border-white/30 bg-white/5 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
                                 >
                                     <Info className="w-4 h-4 shrink-0 text-white/85" />
                                     <span>{companyProfile.leftCard.secondaryCtaLabel}</span>
-                                </Link>
+                                </button>
                             </div>
                         </div>
 

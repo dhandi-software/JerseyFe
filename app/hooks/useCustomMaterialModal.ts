@@ -115,10 +115,6 @@ export function useCustomMaterialModal({
             setErrorMsg("Harga satuan bahan wajib diisi dan lebih dari Rp 0.");
             return;
         }
-        if (kuantitasKg.trim() === "" || parsedKuantitas < 0) {
-            setErrorMsg("Ketersediaan stok awal (kg) wajib diisi.");
-            return;
-        }
         if (!buktiNota) {
             setErrorMsg("Mohon unggah bukti nota pembelian bahan (JPG, PNG, atau PDF).");
             return;

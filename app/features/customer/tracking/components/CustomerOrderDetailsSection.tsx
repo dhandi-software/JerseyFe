@@ -14,11 +14,18 @@ import {
     resolveCustomerUploadUrl,
     useCustomerAlternativeFabric,
 } from "~/hooks";
+import { PaymentVerificationSection } from "~/features/admin/monitoring-pesanan/components/detail/PaymentVerificationSection";
 import type {
     CustomerAlternativeFabricBannerProps,
     CustomerProgressMediaAndInfoSectionProps,
     CustomerTrackingSummaryGridProps,
 } from "~/types";
+
+const ADMIN_PAYMENT_PLACEHOLDERS = [
+    "MENUNGGU_PEMBAYARAN_ADMIN",
+    "DP_TERKONFIRMASI_ADMIN",
+    "LUNAS_ADMIN",
+];
 
 export function CustomerAlternativeFabricBanner({
     order,
@@ -162,8 +169,13 @@ export function CustomerProgressMediaAndInfoSection({
     order,
     isPrinting,
     onPrintInvoice,
+    onPaymentAdded,
     variant = "desktop",
 }: CustomerProgressMediaAndInfoSectionProps) {
+    const hasRealPaymentUrl =
+        Boolean(order.paymentUrl) &&
+        !ADMIN_PAYMENT_PLACEHOLDERS.includes(String(order.paymentUrl).trim());
+
     if (variant === "mobile") {
         return (
             <>
@@ -217,7 +229,7 @@ export function CustomerProgressMediaAndInfoSection({
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
+                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm space-y-5">
                     <div className="flex justify-between items-center">
                         <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 flex items-center gap-2 italic">
                             <Package className="text-[#D25026]" size={16} /> Info Pembayaran
@@ -237,34 +249,34 @@ export function CustomerProgressMediaAndInfoSection({
                             </button>
                         )}
                     </div>
-                    {order.paymentUrl ? (
+                    {hasRealPaymentUrl && order.paymentUrl && (
                         <div className="w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-100">
-                            <img
-                                src={resolveCustomerUploadUrl(order.paymentUrl)}
-                                alt="Payment Proof"
-                                className="w-full h-auto max-h-[250px] object-contain mx-auto"
-                            />
-                        </div>
-                    ) : (
-                        <div className="w-full h-16 bg-slate-50 rounded-2xl flex items-center justify-center border border-dashed border-slate-200">
-                            <p className="text-xs font-bold text-slate-400 italic uppercase">
-                                Belum ada bukti bayar
-                            </p>
+                            {order.paymentUrl.toLowerCase().endsWith(".pdf") ? (
+                                <div className="flex flex-col items-center justify-center p-6 bg-white gap-3">
+                                    <FileText className="text-red-500" size={28} />
+                                    <a
+                                        href={resolveCustomerUploadUrl(order.paymentUrl)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-700 transition-all flex items-center gap-1.5 italic"
+                                    >
+                                        <Eye size={13} /> Lihat PDF Bukti Bayar
+                                    </a>
+                                </div>
+                            ) : (
+                                <img
+                                    src={resolveCustomerUploadUrl(order.paymentUrl)}
+                                    alt="Payment Proof"
+                                    className="w-full h-auto max-h-[250px] object-contain mx-auto"
+                                />
+                            )}
                         </div>
                     )}
-                    <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex justify-between items-center">
-                        <div>
-                            <p className="text-xs font-black text-emerald-600 uppercase tracking-widest italic">
-                                Total:
-                            </p>
-                            <p className="text-sm font-black text-emerald-800 italic uppercase">
-                                Paid
-                            </p>
-                        </div>
-                        <p className="text-xl font-black text-emerald-700 italic">
-                            Rp {order.totalAmount?.toLocaleString("id-ID")}
-                        </p>
-                    </div>
+                    <PaymentVerificationSection
+                        order={order as any}
+                        onPaymentAdded={onPaymentAdded}
+                        variant="mobile"
+                    />
                 </div>
 
                 {order.printUrl && (
@@ -472,7 +484,7 @@ export function CustomerProgressMediaAndInfoSection({
                             <button
                                 onClick={onPrintInvoice}
                                 disabled={isPrinting}
-                                className="bg-[#D25026] hover:bg-[#B34320] text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic flex items-center gap-2 transition-all shadow-md disabled:opacity-50"
+                                className="bg-[#D25026] hover:bg-[#B34320] text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic flex items-center gap-2 transition-all shadow-md disabled:opacity-50 cursor-pointer"
                             >
                                 {isPrinting ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -484,34 +496,34 @@ export function CustomerProgressMediaAndInfoSection({
                         )}
                     </div>
                     <div className="bg-slate-50 rounded-[2rem] p-8 border border-slate-100 space-y-6">
-                        {order.paymentUrl ? (
+                        {hasRealPaymentUrl && order.paymentUrl && (
                             <div className="w-full bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-                                <img
-                                    src={resolveCustomerUploadUrl(order.paymentUrl)}
-                                    alt="Payment Proof"
-                                    className="w-full h-auto max-h-[300px] object-contain mx-auto"
-                                />
-                            </div>
-                        ) : (
-                            <div className="w-full h-32 bg-white rounded-2xl flex items-center justify-center border-2 border-dashed border-slate-200">
-                                <p className="text-xs font-bold text-slate-400 italic uppercase">
-                                    Belum ada bukti bayar
-                                </p>
+                                {order.paymentUrl.toLowerCase().endsWith(".pdf") ? (
+                                    <div className="flex flex-col items-center justify-center p-10 bg-slate-50 gap-4">
+                                        <FileText className="text-red-500" size={36} />
+                                        <a
+                                            href={resolveCustomerUploadUrl(order.paymentUrl)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="px-5 py-2.5 bg-red-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-600 transition-all flex items-center gap-2 italic"
+                                        >
+                                            <Eye size={14} /> Lihat PDF Bukti Bayar
+                                        </a>
+                                    </div>
+                                ) : (
+                                    <img
+                                        src={resolveCustomerUploadUrl(order.paymentUrl)}
+                                        alt="Payment Proof"
+                                        className="w-full h-auto max-h-[300px] object-contain mx-auto"
+                                    />
+                                )}
                             </div>
                         )}
-                        <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100">
-                            <div className="flex justify-between items-center mb-1">
-                                <p className="text-xs font-black text-emerald-600 uppercase tracking-widest italic">
-                                    Total Pembayaran:
-                                </p>
-                                <p className="text-sm font-black text-emerald-700 uppercase italic">
-                                    Paid
-                                </p>
-                            </div>
-                            <p className="text-2xl font-black text-emerald-800 tracking-tighter italic">
-                                Rp {order.totalAmount?.toLocaleString("id-ID")}
-                            </p>
-                        </div>
+                        <PaymentVerificationSection
+                            order={order as any}
+                            onPaymentAdded={onPaymentAdded}
+                            variant="desktop"
+                        />
                     </div>
                 </div>
             </div>

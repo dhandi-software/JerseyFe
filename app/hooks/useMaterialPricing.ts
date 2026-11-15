@@ -75,9 +75,7 @@ export function useMaterialPricing({
         return sum + getJerseyKgRequirement(item.size, item.sleeve, activeProduct?.rasioKonversi || 2.5);
     }, 0);
 
-    const isOverLimit = isCustomMaterial
-        ? false
-        : !!(activeProduct && activeProduct.status !== "Habis" && totalRequiredKg > availableKg);
+    const isOverLimit = false;
 
     const subtotalCalculated = (playerRows || []).reduce((acc, d) => {
         return acc + effectiveBasePrice + getSizeSurcharge(d.size);

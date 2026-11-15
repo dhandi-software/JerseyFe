@@ -36,6 +36,9 @@ export const FCSV_COMPANY_PROFILE: HomeCompanyProfileInfo = {
         "Dengan mengutamakan kualitas bahan dryfit pilihan, detail cetak sublimasi beresolusi tinggi, serta ketepatan waktu produksi, setiap pesanan dapat dipantau langsung mulai dari tahap verifikasi, mockup desain, pola layout, cetak kain, hingga jahit finishing.",
     workshopAddress:
         "Jalan Raya Cikande Kopo, Kp. Padaharan, Ds. Rancasumur RT 001/RW 001, Kec. Kopo, Kab. Serang, Banten 42178",
+    operationalHours: "Senin - Sabtu: 08.00 - 17.00 WIB",
+    whatsappDisplay: "+62 812-1047-9380",
+    whatsappHref: "https://wa.me/6281210479380",
     heroImage: "/images/FCSV_Brand.png",
     leftCard: {
         eyebrowLeft: "Profil Perusahaan:",
@@ -45,8 +48,8 @@ export const FCSV_COMPANY_PROFILE: HomeCompanyProfileInfo = {
             "Konveksi spesialis jersey olahraga custom dengan bahan dryfit breathable, warna sublimasi tajam, dan jahitan presisi untuk tim, sekolah, maupun korporasi.",
         primaryCtaLabel: "Pesan Custom Jersey",
         primaryCtaHref: "/customer/custom-jersey",
-        secondaryCtaLabel: "Profil Lengkap",
-        secondaryCtaHref: "/about",
+        secondaryCtaLabel: "Tentang Kami",
+        secondaryCtaHref: "#tentang-kami",
     },
     rightCard: {
         eyebrowLeft: "Transparansi Produksi:",
@@ -65,6 +68,56 @@ export const FCSV_COMPANY_PROFILE: HomeCompanyProfileInfo = {
         "Badminton & Running",
         "Esport & Komunitas",
         "Sublimasi Full Print",
+    ],
+    serviceSpecs: [
+        {
+            label: "Cabang Olahraga",
+            value: "Sepak Bola, Futsal, Basket, Voli, Badminton, Running, Esport",
+        },
+        {
+            label: "Kebutuhan Pesanan",
+            value: "Tim Komunitas, Sekolah, Kampus, Turnamen, dan Instansi",
+        },
+        {
+            label: "Teknik Produksi",
+            value: "Sublimasi Full Print, Jahit Overdeck & Obras Rapi",
+        },
+        {
+            label: "Rentang Ukuran",
+            value: "Reguler (XS s/d 2XL) dan Big Size (3XL s/d 5XL), Lengan Pendek & Panjang",
+        },
+    ],
+    productionStages: [
+        {
+            step: "01",
+            title: "Data Pemain & Bahan",
+            description:
+                "Pengecekan daftar nama punggung, nomor, ukuran baju (S sampai 5XL), model lengan, dan ketersediaan bahan di gudang.",
+        },
+        {
+            step: "02",
+            title: "Mockup Desain",
+            description:
+                "Tim desain menyiapkan pratinjau jersey sesuai warna, logo tim, dan sponsor untuk disetujui pelanggan.",
+        },
+        {
+            step: "03",
+            title: "Pola & Layout Cetak",
+            description:
+                "Pecah pola per ukuran anggota tim ke dalam kertas transfer agar posisi motif dan tulisan pas saat dijahit.",
+        },
+        {
+            step: "04",
+            title: "Press Sublimasi Kain",
+            description:
+                "Proses pemindahan tinta sublimasi ke kain dryfit dengan suhu terukur supaya warna keluar pekat dan awet.",
+        },
+        {
+            step: "05",
+            title: "Jahit, Cek Kualitas & Kirim",
+            description:
+                "Penjahitan setelan baju dan celana, pengecekan kerapian per potong, lalu pengemasan untuk diambil atau dikirim.",
+        },
     ],
 };
 
@@ -103,7 +156,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
     const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
     const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
     const [onlyFeatured, setOnlyFeatured] = useState<boolean>(false);
-    const [bulkOrderReady, setBulkOrderReady] = useState<boolean>(false);
     const [searchQuery, setSearchQuery] = useState<string>("");
     const [minPriceInput, setMinPriceInput] = useState<string>("");
     const [maxPriceInput, setMaxPriceInput] = useState<string>("");
@@ -114,19 +166,23 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
         return products.map((p) => {
             const rawPrice = Number(p.price) || 0;
             const dpEstimate = Math.round(rawPrice * 0.5);
-            const stock = Number(p.stock) || 0;
-            const isAvailable = p.is_active !== false && stock > 0;
-            const isLowStock = isAvailable && stock <= 20;
+            const rawStatus = String(p.status || "Tersedia").trim().toLowerCase();
+            const isOut = rawStatus === "habis" || p.is_active === false;
+            const isLowStock = !isOut && (rawStatus === "menipis" || rawStatus === "tipis");
+            const isAvailable = !isOut;
             const description =
                 p.short_description ||
                 p.description ||
                 "Bahan pakaian olahraga berdaya serap tinggi, lembut di kulit, dan mendukung cetak sublimasi warna tajam.";
 
-            let badgeLabel = "Ready Stock";
+            let badgeLabel = "Tersedia";
+            let stockLabel = "Tersedia";
             if (!isAvailable) {
                 badgeLabel = "Stok Habis";
+                stockLabel = "Habis";
             } else if (isLowStock) {
-                badgeLabel = "Stok Menipis";
+                badgeLabel = "Stok Tipis";
+                stockLabel = "Tipis";
             }
 
             return {
@@ -140,9 +196,8 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
                 formattedPrice: `Rp ${rawPrice.toLocaleString("id-ID")}`,
                 dpEstimate,
                 formattedDpEstimate: `Rp ${dpEstimate.toLocaleString("id-ID")}`,
-                stock,
-                stockLabel:
-                    stock > 0 ? `${stock} kg tersedia` : "Menunggu restock",
+                stock: isAvailable ? 1 : 0,
+                stockLabel,
                 isAvailable,
                 isLowStock,
                 isFeatured: Boolean(p.is_featured),
@@ -236,9 +291,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
             if (onlyFeatured && !item.isFeatured) {
                 return false;
             }
-            if (bulkOrderReady && item.stock < 10) {
-                return false;
-            }
             if (minPrice !== null && !Number.isNaN(minPrice) && item.price < minPrice) {
                 return false;
             }
@@ -259,7 +311,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
         selectedMaterials,
         onlyAvailable,
         onlyFeatured,
-        bulkOrderReady,
         minPriceInput,
         maxPriceInput,
         searchQuery,
@@ -303,7 +354,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
         setSelectedMaterials([]);
         setOnlyAvailable(false);
         setOnlyFeatured(false);
-        setBulkOrderReady(false);
         setSearchQuery("");
         setMinPriceInput("");
         setMaxPriceInput("");
@@ -349,7 +399,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
         selectedMaterials,
         onlyAvailable,
         onlyFeatured,
-        bulkOrderReady,
         searchQuery,
         minPriceInput,
         maxPriceInput,
@@ -360,7 +409,6 @@ export function useHomeCatalog(): UseHomeCatalogReturn {
         setMaxPriceInput,
         setOnlyAvailable,
         setOnlyFeatured,
-        setBulkOrderReady,
         setMobileFilterOpen,
         handleSelectCategoryStrip,
         handleToggleCategoryCheckbox,

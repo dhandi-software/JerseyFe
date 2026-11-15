@@ -100,6 +100,12 @@ export function usePaymentInstallments({
             throw new Error(msg);
         }
 
+        if (!payload?.proofUrl || !String(payload.proofUrl).trim()) {
+            const msg = "Bukti pembayaran (Foto / PDF) wajib diunggah";
+            setError(msg);
+            throw new Error(msg);
+        }
+
         setIsSubmitting(true);
         setError(null);
         try {

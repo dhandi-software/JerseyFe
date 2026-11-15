@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CheckCheck, CheckCircle2, RotateCcw, Loader2 } from "lucide-react";
+import { CheckCheck, RotateCcw, Loader2 } from "lucide-react";
 import type { OrderMember } from "~/types";
 
 export interface MemberBulkActionsProps {
@@ -7,7 +7,7 @@ export interface MemberBulkActionsProps {
     rawOrderId: number;
     readyBajuCount: number;
     readyCelanaCount: number;
-    onToggleStatus?: (orderId: number, detailId: number, field: "statusBaju" | "statusCelana") => void;
+    onToggleStatus?: (orderId: number, detailId: number, field: "statusBaju" | "statusCelana") => Promise<void> | void;
 }
 
 export function MemberBulkActions({
@@ -27,17 +27,14 @@ export function MemberBulkActions({
     const handleBulkToggle = async (field: "statusBaju" | "statusCelana", targetReady: boolean) => {
         setIsUpdating(true);
         try {
-            // Find all members that need to change
             const targets = members.filter((m) => {
                 const current = field === "statusBaju" ? Boolean(m.statusBaju) : Boolean(m.statusCelana);
                 return current !== targetReady && m.id;
             });
 
-            for (const m of targets) {
-                if (m.id) {
-                    onToggleStatus(rawOrderId, m.id, field);
-                }
-            }
+            await Promise.all(
+                targets.map((m) => (m.id ? onToggleStatus(rawOrderId, m.id, field) : Promise.resolve()))
+            );
         } finally {
             setIsUpdating(false);
         }
@@ -55,12 +52,11 @@ export function MemberBulkActions({
             </div>
 
             <div className="flex items-center flex-wrap gap-2">
-                {/* Bulk Baju Button */}
                 <button
                     type="button"
                     disabled={isUpdating}
                     onClick={() => handleBulkToggle("statusBaju", !allBajuReady)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 min-h-[36px] ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 min-h-[40px] ${
                         allBajuReady
                             ? "bg-slate-200 text-slate-700 hover:bg-slate-300"
                             : "bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100"
@@ -76,12 +72,11 @@ export function MemberBulkActions({
                     <span>{allBajuReady ? "Reset Baju" : "Semua Baju Ready"}</span>
                 </button>
 
-                {/* Bulk Celana Button */}
                 <button
                     type="button"
                     disabled={isUpdating}
                     onClick={() => handleBulkToggle("statusCelana", !allCelanaReady)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 min-h-[36px] ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50 min-h-[40px] ${
                         allCelanaReady
                             ? "bg-slate-200 text-slate-700 hover:bg-slate-300"
                             : "bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100"

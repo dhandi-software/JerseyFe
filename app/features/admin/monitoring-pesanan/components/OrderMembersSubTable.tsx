@@ -1,15 +1,16 @@
 import { Search, Users, X, CheckCircle2, Clock } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { parseSleeveAndSize } from "../utils";
-import type { MonitoringOrder } from "~/types";
+import type { MonitoringOrder, DesainOrderItem } from "~/types";
 
 interface OrderMembersSubTableProps {
-    order: MonitoringOrder;
+    order: MonitoringOrder | DesainOrderItem;
     searchQuery: string;
     onSearchChange: (value: string) => void;
     debouncedQuery: string;
     onClose: () => void;
     onToggleStatus?: (orderId: number, detailId: number, field: "statusBaju" | "statusCelana") => void;
+    colSpan?: number;
 }
 
 export function OrderMembersSubTable({
@@ -18,7 +19,8 @@ export function OrderMembersSubTable({
     onSearchChange,
     debouncedQuery,
     onClose,
-    onToggleStatus
+    onToggleStatus,
+    colSpan = 7
 }: OrderMembersSubTableProps) {
     const activeQuery = (debouncedQuery || "").toLowerCase().trim();
     const members = (order.details || []).filter((m: any) => {
@@ -32,7 +34,7 @@ export function OrderMembersSubTable({
 
     return (
         <tr className="bg-slate-50/40">
-            <td colSpan={7} className="px-6 py-4">
+            <td colSpan={colSpan} className="px-6 py-4">
                 <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-6 space-y-4 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                         <div className="flex items-center gap-3">

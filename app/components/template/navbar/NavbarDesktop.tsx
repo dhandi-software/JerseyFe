@@ -26,7 +26,6 @@ export function NavbarDesktop() {
     const navLinks = [
         { href: "/", label: "Home" },
         { href: "/category", label: "Koleksi Jersey", hasDropdown: true },
-        { href: "/about", label: "Tentang Kami" },
         { href: "/visi-misi", label: "Visi & Misi" },
         { href: "/tracking", label: "Lacak Pesanan" },
         { href: "/faq", label: "Bantuan & FAQ" },
@@ -71,9 +70,9 @@ export function NavbarDesktop() {
                                                     className="flex items-center gap-3 p-2 min-h-[44px] rounded-xl hover:bg-neutral-50 transition-colors text-neutral-800 hover:text-[#B83B14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B83B14]"
                                                 >
                                                     <div className="w-10 h-10 rounded-lg bg-neutral-100 overflow-hidden shrink-0 border border-neutral-200/60">
-                                                        <img 
-                                                            src={m.imageUrl ? `${UPLOADS_URL}${m.imageUrl}` : "/images/GambarBaju.png"} 
-                                                            alt={m.nama} 
+                                                        <img
+                                                            src={m.imageUrl ? `${UPLOADS_URL}${m.imageUrl}` : "/images/GambarBaju.png"}
+                                                            alt={m.nama}
                                                             className="w-full h-full object-cover"
                                                         />
                                                     </div>
@@ -82,7 +81,7 @@ export function NavbarDesktop() {
                                                             {m.nama}
                                                         </span>
                                                         <span className="text-[11px] font-medium text-neutral-500 leading-none mt-1">
-                                                            Stok {m.kuantitasKg ?? 0} kg
+                                                            Status: {m.status || "Tersedia"}
                                                         </span>
                                                     </div>
                                                 </Link>

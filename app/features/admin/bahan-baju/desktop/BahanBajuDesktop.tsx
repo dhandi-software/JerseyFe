@@ -111,13 +111,12 @@ export function BahanBajuDesktop() {
 
                                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden w-full">
                                     <div className="overflow-x-auto w-full">
-                                        <table className="w-full text-left border-collapse table-fixed min-w-[1000px]">
+                                        <table className="w-full text-left border-collapse table-fixed min-w-[850px]">
                                             <thead>
                                                 <tr className="border-b border-slate-100">
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[180px]">Nama Bahan</th>
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 text-center w-[130px]">Ketersediaan</th>
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 text-center w-[210px]">Estimasi Produksi</th>
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[150px]">Harga Beli</th>
+                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[220px]">Nama Bahan</th>
+                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 text-center w-[160px]">Status Ketersediaan</th>
+                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[160px]">Harga Beli</th>
                                                     <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[150px]">Bukti Nota</th>
                                                     <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[180px]">Aksi</th>
                                                 </tr>
@@ -126,58 +125,34 @@ export function BahanBajuDesktop() {
                                                 {sortedBahanList.length > 0 ? (
                                                     sortedBahanList.map((item) => (
                                                         <tr key={`penyubliman-${item.id}`} className="hover:bg-slate-50/50 transition-colors group">
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="font-bold text-slate-800 text-sm mt-3">{item.nama}</div>
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="font-bold text-slate-800 text-sm">{item.nama}</div>
                                                                 {item.uuid && (
                                                                     <div className="text-[10px] font-mono font-semibold text-slate-400 mt-0.5 truncate" title={item.uuid}>
                                                                         UUID: {item.uuid.slice(0, 8)}...
                                                                     </div>
                                                                 )}
                                                             </td>
-                                                            <td className="px-4 py-4 align-top text-center">
-                                                                <div className="flex flex-col items-center gap-1.5 mt-3 justify-center">
-                                                                    <span className={cn(
-                                                                        "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border",
-                                                                        item.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"
-                                                                    )}>
-                                                                        {item.status}
-                                                                    </span>
-                                                                    <span className="text-xs font-black text-slate-700">
-                                                                        {item.kuantitasKg} kg
-                                                                    </span>
-                                                                    <span className="text-[10px] font-medium text-slate-400">
-                                                                        ~{(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m
-                                                                    </span>
-                                                                </div>
+                                                            <td className="px-4 py-4 align-middle text-center">
+                                                                <span className={cn(
+                                                                    "inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border",
+                                                                    item.status === "Tersedia"
+                                                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                        : item.status === "Menipis" || item.status === "Tipis"
+                                                                          ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                          : "bg-red-50 text-red-700 border-red-200"
+                                                                )}>
+                                                                    {item.status || "Tersedia"}
+                                                                </span>
                                                             </td>
-                                                            <td className="px-4 py-4 align-top">
-                                                                <div className="grid grid-cols-2 gap-1 w-full mt-1">
-                                                                    <div className="bg-blue-50 border border-blue-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-blue-400 uppercase tracking-wide leading-none mb-0.5">Pendek S-2XL</div>
-                                                                        <div className="text-[11px] font-black text-blue-700">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 0.8333))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-blue-50/60 border border-blue-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-blue-400 uppercase tracking-wide leading-none mb-0.5">Pendek 3XL+</div>
-                                                                        <div className="text-[11px] font-black text-blue-600">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 1.25))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-indigo-400 uppercase tracking-wide leading-none mb-0.5">Panjang S-2XL</div>
-                                                                        <div className="text-[11px] font-black text-indigo-700">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 1.25))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-indigo-50/60 border border-indigo-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-indigo-400 uppercase tracking-wide leading-none mb-0.5">Panjang 3XL+</div>
-                                                                        <div className="text-[11px] font-black text-indigo-600">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 2.5))} pcs</div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="font-black text-orange-600 text-[13px] mt-3">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="font-black text-orange-600 text-[13px]">
                                                                     <span className="text-[10px] opacity-60 mr-1 italic">Rp</span>
                                                                     {new Intl.NumberFormat('id-ID').format(item.hargaBeli || 0)}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="mt-3">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div>
                                                                     {item.buktiNotaUrl ? (
                                                                         <a href={UPLOADS_URL + item.buktiNotaUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-blue-500 hover:text-blue-600 underline">Lihat Nota</a>
                                                                     ) : (
@@ -185,8 +160,8 @@ export function BahanBajuDesktop() {
                                                                     )}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="flex items-center gap-3 mt-1">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="flex items-center gap-3">
                                                                     <Button 
                                                                         variant="ghost" 
                                                                         onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
@@ -247,12 +222,12 @@ export function BahanBajuDesktop() {
 
                                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden w-full">
                                     <div className="overflow-x-auto w-full">
-                                        <table className="w-full text-left border-collapse table-fixed min-w-[1250px]">
+                                        <table className="w-full text-left border-collapse table-fixed min-w-[1000px]">
                                             <thead>
                                                 <tr className="border-b border-slate-100">
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[110px]">Gambar</th>
+                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[120px]">Gambar</th>
                                                     <th 
-                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 cursor-pointer hover:bg-slate-50/50 transition-colors w-[180px]"
+                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 cursor-pointer hover:bg-slate-50/50 transition-colors w-[200px]"
                                                         onClick={() => toggleSort("nama")}
                                                     >
                                                         <div className="flex items-center gap-2">
@@ -261,7 +236,7 @@ export function BahanBajuDesktop() {
                                                         </div>
                                                     </th>
                                                     <th 
-                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 cursor-pointer hover:bg-slate-50/50 transition-colors w-[120px]"
+                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 cursor-pointer hover:bg-slate-50/50 transition-colors w-[140px]"
                                                         onClick={() => toggleSort("harga")}
                                                     >
                                                         <div className="flex items-center gap-2">
@@ -271,17 +246,16 @@ export function BahanBajuDesktop() {
                                                     </th>
                                                     <th className="px-6 py-4 text-[13px] font-semibold text-slate-500">Deskripsi</th>
                                                     <th 
-                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[130px] cursor-pointer hover:bg-slate-50/50 transition-colors text-center"
+                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[150px] cursor-pointer hover:bg-slate-50/50 transition-colors text-center"
                                                         onClick={() => toggleSort("stok")}
                                                     >
                                                         <div className="flex items-center justify-center gap-2">
-                                                            Ketersediaan
+                                                            Status Bahan
                                                             <ChevronsUpDown className="w-3 h-3 opacity-50" />
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[210px] text-center">Estimasi Jersey</th>
                                                     <th 
-                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[110px] cursor-pointer hover:bg-slate-50/50 transition-colors"
+                                                        className="px-6 py-4 text-[13px] font-semibold text-slate-500 w-[120px] cursor-pointer hover:bg-slate-50/50 transition-colors"
                                                         onClick={() => toggleSort("tanggal")}
                                                     >
                                                         <div className="flex items-center gap-2">
@@ -296,11 +270,11 @@ export function BahanBajuDesktop() {
                                                 {sortedBahanList.length > 0 ? (
                                                     sortedBahanList.map((item) => (
                                                         <tr key={item.id} className="hover:bg-slate-50/50 transition-colors group">
-                                                            <td className="px-6 py-4 align-top">
+                                                            <td className="px-6 py-4 align-middle">
                                                                 {item.imageUrl ? (
                                                                     <div 
                                                                         onClick={() => setPreviewImage(UPLOADS_URL + item.imageUrl)}
-                                                                        className="w-[90px] h-[90px] rounded-2xl overflow-hidden border-2 border-white shadow-md ring-1 ring-slate-200 group-hover:scale-105 transition-all duration-500 cursor-zoom-in"
+                                                                        className="w-[80px] h-[80px] rounded-2xl overflow-hidden border-2 border-white shadow-md ring-1 ring-slate-200 group-hover:scale-105 transition-all duration-500 cursor-zoom-in"
                                                                     >
                                                                         <img 
                                                                             src={UPLOADS_URL + item.imageUrl} 
@@ -312,68 +286,44 @@ export function BahanBajuDesktop() {
                                                                         />
                                                                     </div>
                                                                 ) : (
-                                                                    <div className="w-[90px] h-[90px] rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 border-2 border-white shadow-sm ring-1 ring-slate-100">
+                                                                    <div className="w-[80px] h-[80px] rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 border-2 border-white shadow-sm ring-1 ring-slate-100">
                                                                         <ImageIcon className="w-8 h-8 opacity-50" />
                                                                     </div>
                                                                 )}
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="font-bold text-slate-800 text-sm mt-3">{item.nama}</div>
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="font-bold text-slate-800 text-sm">{item.nama}</div>
                                                                 {item.uuid && (
                                                                     <div className="text-[10px] font-mono font-semibold text-slate-400 mt-0.5 truncate" title={item.uuid}>
                                                                         UUID: {item.uuid.slice(0, 8)}...
                                                                     </div>
                                                                 )}
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="font-black text-blue-600 text-[13px] mt-3">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="font-black text-blue-600 text-[13px]">
                                                                     <span className="text-[10px] opacity-60 mr-1 italic">Rp</span>
                                                                     {new Intl.NumberFormat('id-ID').format(item.harga || 0)}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="text-[13px] text-slate-500 leading-relaxed mt-3 line-clamp-2 italic">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="text-[13px] text-slate-500 leading-relaxed line-clamp-2 italic">
                                                                     {item.deskripsi || "-"}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-4 py-4 align-top text-center">
-                                                                <div className="flex flex-col items-center gap-1.5 mt-3 justify-center">
-                                                                    <span className={cn(
-                                                                        "inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border",
-                                                                        item.status === "Tersedia" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"
-                                                                    )}>
-                                                                        {item.status}
-                                                                    </span>
-                                                                    <span className="text-xs font-black text-slate-700">
-                                                                        {item.kuantitasKg} kg
-                                                                    </span>
-                                                                    <span className="text-[10px] font-medium text-slate-400">
-                                                                        ~{(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m
-                                                                    </span>
-                                                                </div>
+                                                            <td className="px-4 py-4 align-middle text-center">
+                                                                <span className={cn(
+                                                                    "inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border",
+                                                                    item.status === "Tersedia"
+                                                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                        : item.status === "Menipis" || item.status === "Tipis"
+                                                                          ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                          : "bg-red-50 text-red-700 border-red-200"
+                                                                )}>
+                                                                    {item.status || "Tersedia"}
+                                                                </span>
                                                             </td>
-                                                            <td className="px-4 py-4 align-top">
-                                                                <div className="grid grid-cols-2 gap-1 w-full mt-1">
-                                                                    <div className="bg-blue-50 border border-blue-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-blue-400 uppercase tracking-wide leading-none mb-0.5">Pendek S-2XL</div>
-                                                                        <div className="text-[11px] font-black text-blue-700">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 0.8333))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-blue-50/60 border border-blue-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-blue-400 uppercase tracking-wide leading-none mb-0.5">Pendek 3XL+</div>
-                                                                        <div className="text-[11px] font-black text-blue-600">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 1.25))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-indigo-400 uppercase tracking-wide leading-none mb-0.5">Panjang S-2XL</div>
-                                                                        <div className="text-[11px] font-black text-indigo-700">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 1.25))} pcs</div>
-                                                                    </div>
-                                                                    <div className="bg-indigo-50/60 border border-indigo-100 rounded-lg px-2 py-1.5 text-center">
-                                                                        <div className="text-[8px] font-bold text-indigo-400 uppercase tracking-wide leading-none mb-0.5">Panjang 3XL+</div>
-                                                                        <div className="text-[11px] font-black text-indigo-600">{Math.floor(item.kuantitasKg * ((item.rasioKonversi || 2.5) / 2.5))} pcs</div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="text-[13px] text-slate-500 mt-2">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="text-[13px] text-slate-500">
                                                                     {new Date(item.createdAt).toLocaleDateString("id-ID", {
                                                                         day: "numeric",
                                                                         month: "numeric",
@@ -381,8 +331,8 @@ export function BahanBajuDesktop() {
                                                                     })}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-6 py-4 align-top">
-                                                                <div className="flex items-center gap-3 mt-1">
+                                                            <td className="px-6 py-4 align-middle">
+                                                                <div className="flex items-center gap-3">
                                                                     <Button 
                                                                         variant="ghost" 
                                                                         onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
@@ -442,8 +392,6 @@ export function BahanBajuDesktop() {
                                                 <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Aksi</th>
                                                 <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Aktor</th>
                                                 <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Nama Pengguna</th>
-                                                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic text-center">Perubahan</th>
-                                                <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic text-center">Ketersediaan Akhir</th>
                                                 <th className="px-6 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Keterangan</th>
                                             </tr>
                                         </thead>
@@ -479,20 +427,14 @@ export function BahanBajuDesktop() {
                                                         <td className="px-6 py-5">
                                                             <div className="text-sm font-bold text-slate-700">{hist.customerName || hist.actor || "Tim Internal"}</div>
                                                         </td>
-                                                        <td className="px-6 py-5 text-center font-mono font-bold text-sm">
-                                                            {hist.aksi === 'TAMBAH' ? <span className="text-emerald-600">+{hist.jumlah} kg</span> : 
-                                                             (hist.aksi === 'KURANG' || hist.aksi === 'RUSAK' || hist.aksi === 'HAPUS') ? <span className="text-red-600">-{hist.jumlah} kg</span> : 
-                                                             <span className="text-slate-400">{hist.jumlah} kg</span>}
-                                                        </td>
-                                                        <td className="px-6 py-5 text-center font-black text-slate-900 text-sm">{hist.stokAkhir} kg</td>
                                                         <td className="px-6 py-5">
-                                                            <div className="max-w-[300px] text-sm font-medium text-slate-500 italic leading-relaxed whitespace-pre-wrap break-words">{hist.keterangan || "-"}</div>
+                                                            <div className="max-w-[360px] text-sm font-medium text-slate-500 italic leading-relaxed whitespace-pre-wrap break-words">{hist.keterangan || "-"}</div>
                                                         </td>
                                                     </tr>
                                                 ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan={8} className="px-6 py-20 text-center">
+                                                    <td colSpan={6} className="px-6 py-20 text-center">
                                                         <div className="flex flex-col items-center justify-center text-slate-400 space-y-4">
                                                             <History className="w-16 h-16 text-slate-200" />
                                                             <p className="text-sm font-bold italic uppercase tracking-widest">Belum ada riwayat aktivitas</p>

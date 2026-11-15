@@ -15,10 +15,6 @@ export function BahanBajuEditMobile() {
         setNama,
         deskripsi,
         setDeskripsi,
-        kuantitasKg,
-        setKuantitasKg,
-        rasioKonversi,
-        setRasioKonversi,
         status,
         setStatus,
         harga,
@@ -27,10 +23,6 @@ export function BahanBajuEditMobile() {
         setHargaBeli,
         keteranganUbah,
         setKeteranganUbah,
-        rusakPcs,
-        setRusakPcs,
-        keteranganRusak,
-        handleKurangiRusak,
         imagePreview,
         handleImageChange,
         handleRemoveImage,
@@ -39,8 +31,6 @@ export function BahanBajuEditMobile() {
         deleteBuktiNota,
         handleBuktiNotaChange,
         handleRemoveBuktiNota,
-        parsedKuantitas,
-        parsedRasio,
         formatThousands,
         handleSubmit,
         navigate,
@@ -63,7 +53,7 @@ export function BahanBajuEditMobile() {
             <div className="w-full">
                 <Button 
                     variant="ghost" 
-                    onClick={() => navigate("/admin/bahan-baju")}
+                    onClick={() => navigate(backPath)}
                     className="mb-4 text-slate-500 hover:text-slate-900 rounded-xl px-0 hover:bg-transparent transition-all"
                 >
                     <div className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center mr-3 active:scale-90 transition-transform">
@@ -161,29 +151,6 @@ export function BahanBajuEditMobile() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-1">Ketersediaan Saat Ini (kg)</label>
-                                <input 
-                                    required
-                                    type="text" 
-                                    value={kuantitasKg}
-                                    onChange={(e) => setKuantitasKg(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                    className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                                />
-                            </div>
-                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-1 flex items-center gap-1">
-                                    Rasio Konversi ({kuantitasKg || "0"} kg = {String((parsedKuantitas * parsedRasio).toFixed(1)).replace('.', ',')} meter)
-                                    <span className="text-slate-350 cursor-help" title="Rasio konversi kain dari kilogram ke meter. Misalnya 1 kg = 2,5 meter.">ⓘ</span>
-                                </label>
-                                <input 
-                                    required
-                                    type="text" 
-                                    value={rasioKonversi}
-                                    onChange={(e) => setRasioKonversi(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                    className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                                />
-                            </div>
-                            <div className="space-y-2">
                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-1">Status Ketersediaan</label>
                                 <select 
                                     required
@@ -192,89 +159,15 @@ export function BahanBajuEditMobile() {
                                     className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
                                 >
                                     <option value="Tersedia">Tersedia</option>
+                                    <option value="Menipis">Tipis / Menipis</option>
                                     <option value="Habis">Habis</option>
                                 </select>
                             </div>
-                            
-                            {parsedKuantitas > 0 && (
-                                <div className="space-y-3 mt-2">
-                                    <div className="flex items-center justify-between bg-[#D25026] p-3.5 rounded-xl text-white shadow-sm">
-                                        <div>
-                                            <h4 className="text-[9px] font-black uppercase tracking-wider opacity-90 leading-tight">Total Meter Tersedia</h4>
-                                            <p className="text-[8px] font-medium opacity-90 mt-0.5">Berdasarkan Rasio: 1 kg = {parsedRasio} m</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <span className="text-lg font-black">{(parsedKuantitas * parsedRasio).toFixed(1)} <span className="text-[10px] font-bold uppercase">meter</span></span>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-3">
-                                        {/* Card 2: Legend Card */}
-                                        <div className="bg-white border border-slate-150 rounded-xl p-3 shadow-sm text-left col-span-2">
-                                            <div className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2">
-                                                Keterangan Estimasi Hasil
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 font-medium">
-                                                <div className="space-y-0.5">
-                                                    <p className="font-bold text-slate-800 text-[11px] leading-tight">Lengan Pendek:</p>
-                                                    <p className="flex items-center gap-1 leading-none">👕 S-2XL: <span className="text-slate-900 font-bold">{Math.floor(parsedRasio / 0.8333)} pcs</span></p>
-                                                    <p className="flex items-center gap-1 leading-none">👕 3XL-4XL: <span className="text-slate-900 font-bold">{Math.floor(parsedRasio / 1.25)} pcs</span></p>
-                                                </div>
-                                                <div className="space-y-0.5">
-                                                    <p className="font-bold text-slate-800 text-[11px] leading-tight">Lengan Panjang:</p>
-                                                    <p className="flex items-center gap-1 leading-none">👕 S-2XL: <span className="text-slate-900 font-bold">{Math.floor(parsedRasio / 1.25)} pcs</span></p>
-                                                    <p className="flex items-center gap-1 leading-none">👕 3XL-4XL: <span className="text-slate-900 font-bold">{Math.floor(parsedRasio / 2.5)} pcs</span></p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Card 3: Lengan Pendek S-2XL */}
-                                        <div className="bg-white border border-slate-150 rounded-xl p-3 text-center shadow-sm flex flex-col justify-between min-h-[80px]">
-                                            <div>
-                                                <div className="text-[8px] font-black text-blue-500 uppercase tracking-wider leading-none">Lengan Pendek S-2XL</div>
-                                                <div className="text-[6.5px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">Size S, M, L, XL, 2XL</div>
-                                            </div>
-                                            <div className="text-base font-black text-blue-700 my-1">~{Math.floor(parsedKuantitas * (parsedRasio / 0.8333))} <span className="text-[9px] font-bold">pcs</span></div>
-                                            <div className="text-[7.5px] font-semibold text-slate-400 uppercase border-t border-slate-100 pt-1 mt-0.5">1 KG - {Math.floor(parsedRasio / 0.8333)} PCS</div>
-                                        </div>
-
-                                        {/* Card 4: Lengan Pendek 3XL-4XL */}
-                                        <div className="bg-white border border-slate-150 rounded-xl p-3 text-center shadow-sm flex flex-col justify-between min-h-[80px]">
-                                            <div>
-                                                <div className="text-[8px] font-black text-blue-500 uppercase tracking-wider leading-none">Lengan Pendek 3XL-4XL</div>
-                                                <div className="text-[6.5px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">Size 3XL, 4XL</div>
-                                            </div>
-                                            <div className="text-base font-black text-blue-600 my-1">~{Math.floor(parsedKuantitas * (parsedRasio / 1.25))} <span className="text-[9px] font-bold">pcs</span></div>
-                                            <div className="text-[7.5px] font-semibold text-slate-400 uppercase border-t border-slate-100 pt-1 mt-0.5">1 KG - {Math.floor(parsedRasio / 1.25)} PCS</div>
-                                        </div>
-
-                                        {/* Card 5: Lengan Panjang S-2XL */}
-                                        <div className="bg-white border border-slate-150 rounded-xl p-3 text-center shadow-sm flex flex-col justify-between min-h-[80px]">
-                                            <div>
-                                                <div className="text-[8px] font-black text-indigo-500 uppercase tracking-wider leading-none">Lengan Panjang S-2XL</div>
-                                                <div className="text-[6.5px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">Size S, M, L, XL, 2XL</div>
-                                            </div>
-                                            <div className="text-base font-black text-indigo-750 my-1">~{Math.floor(parsedKuantitas * (parsedRasio / 1.25))} <span className="text-[9px] font-bold">pcs</span></div>
-                                            <div className="text-[7.5px] font-semibold text-slate-400 uppercase border-t border-slate-100 pt-1 mt-0.5">1 KG - {Math.floor(parsedRasio / 1.25)} PCS</div>
-                                        </div>
-
-                                        {/* Card 6: Lengan Panjang 3XL-4XL */}
-                                        <div className="bg-white border border-slate-150 rounded-xl p-3 text-center shadow-sm flex flex-col justify-between min-h-[80px]">
-                                            <div>
-                                                <div className="text-[8px] font-black text-indigo-500 uppercase tracking-wider leading-none">Lengan Panjang 3XL-4XL</div>
-                                                <div className="text-[6.5px] font-bold text-slate-400 uppercase tracking-wide mt-0.5">Size 3XL, 4XL</div>
-                                            </div>
-                                            <div className="text-base font-black text-indigo-650 my-1">~{Math.floor(parsedKuantitas * (parsedRasio / 2.5))} <span className="text-[9px] font-bold">pcs</span></div>
-                                            <div className="text-[7.5px] font-semibold text-slate-400 uppercase border-t border-slate-100 pt-1 mt-0.5">1 KG - {Math.floor(parsedRasio / 2.5)} PCS</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
 
                             {/* Modals & Bukti Nota Section */}
                             <div className="space-y-4 bg-orange-50/50 p-4 rounded-xl border border-orange-100/50 shadow-sm mt-2">
                                 <h3 className="text-[10px] font-black uppercase tracking-widest text-orange-600 italic flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
                                     Harga Modal & Bukti Nota
                                </h3>
                                
@@ -366,46 +259,10 @@ export function BahanBajuEditMobile() {
                                        )}
                                    </div>
                                </div>
-
-                                {/* Widget Pengurangan Barang Rusak */}
-                                <div className="bg-red-50/50 p-4 rounded-xl border border-red-100 shadow-sm space-y-3">
-                                    <label className="text-xs font-black text-red-500 uppercase tracking-widest italic ml-1 flex items-center gap-2">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                                        Pengurangan Barang Rusak (Pcs)
-                                    </label>
-                                    <div className="flex flex-col gap-3">
-                                        <div className="flex gap-3">
-                                            <input 
-                                                type="number"
-                                                placeholder="Jml Pcs"
-                                                value={rusakPcs}
-                                                onChange={(e) => setRusakPcs(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        e.preventDefault();
-                                                        handleKurangiRusak();
-                                                    }
-                                                }}
-                                                className="flex-1 h-11 px-4 bg-white border border-red-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-red-500/10 focus:border-red-400 placeholder:text-red-300"
-                                            />
-                                            <Button 
-                                                type="button" 
-                                                onClick={handleKurangiRusak}
-                                                className={`h-11 px-4 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all duration-300 ${
-                                                    parseInt(rusakPcs) > 0 
-                                                        ? "bg-red-500 text-white hover:bg-red-600 shadow-lg shadow-red-500/30 ring-2 ring-red-500/50" 
-                                                        : "bg-red-100 text-red-600 hover:bg-red-200"
-                                                }`}
-                                            >Kurangi</Button>
-                                        </div>
-                                    </div>
-                                    <p className="text-[9px] font-medium text-red-400 italic mt-1">*Masukkan jumlah pcs, stok kg otomatis berkurang saat klik tombol</p>
-                                    {keteranganRusak && <p className="text-xs text-red-600 italic font-medium mt-1">{keteranganRusak}</p>}
-                                </div>
                                
                                <div className="space-y-2">
                                    <label className="text-[10px] font-black text-orange-600 uppercase tracking-widest italic ml-1 flex items-center gap-2">
-                                       <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+                                       <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
                                        Total Harga Beli / Modal Keseluruhan (Rp)
                                    </label>
                                    <div className="relative">
@@ -466,7 +323,7 @@ export function BahanBajuEditMobile() {
                             <Button 
                                 type="button"
                                 variant="outline"
-                                onClick={() => navigate("/admin/bahan-baju")}
+                                onClick={() => navigate(backPath)}
                                 className="w-full h-11 border-slate-200 hover:bg-slate-50 text-slate-500 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all"
                             >
                                 <X className="w-4 h-4 mr-2" /> Batal

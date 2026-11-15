@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router";
 import {
     Search,
     RotateCcw,
@@ -9,6 +11,7 @@ import { useHomeCatalog } from "~/hooks";
 import {
     HomeHeroBannerSection,
     HomeCompanyProfileBanner,
+    HomeProductionWorkflowSection,
     HomeCategoryStripSection,
     HomeCatalogFilterSidebar,
     HomeCatalogProductCard,
@@ -29,7 +32,6 @@ export function HomeDesktop() {
         selectedMaterials,
         onlyAvailable,
         onlyFeatured,
-        bulkOrderReady,
         searchQuery,
         minPriceInput,
         maxPriceInput,
@@ -39,7 +41,6 @@ export function HomeDesktop() {
         setMaxPriceInput,
         setOnlyAvailable,
         setOnlyFeatured,
-        setBulkOrderReady,
         handleSelectCategoryStrip,
         handleToggleCategoryCheckbox,
         handleToggleMaterialCheckbox,
@@ -57,6 +58,24 @@ export function HomeDesktop() {
         }
     };
 
+    const scrollToAbout = () => {
+        const el = document.getElementById("tentang-kami");
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth" });
+        }
+    };
+
+    const location = useLocation();
+
+    useEffect(() => {
+        if (typeof window === "undefined" || !location.hash) return;
+        const targetId = location.hash.replace("#", "");
+        const el = document.getElementById(targetId);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [location.hash]);
+
     return (
         <div className="w-full bg-[#F8F9FB] min-h-[calc(100vh-120px)] py-8 font-sans">
             <div className="container mx-auto px-4 md:px-6 max-w-[1440px] space-y-8">
@@ -65,10 +84,16 @@ export function HomeDesktop() {
                     totalProducts={allCatalogItems.length}
                     variant="desktop"
                     onScrollToCatalog={scrollToCatalog}
+                    onScrollToAbout={scrollToAbout}
                 />
 
                 <HomeCompanyProfileBanner
                     companyProfile={companyProfile}
+                    variant="desktop"
+                />
+
+                <HomeProductionWorkflowSection
+                    stages={companyProfile.productionStages}
                     variant="desktop"
                 />
 
@@ -117,10 +142,6 @@ export function HomeDesktop() {
                             onlyFeatured={onlyFeatured}
                             onToggleOnlyFeatured={() =>
                                 setOnlyFeatured((prev) => !prev)
-                            }
-                            bulkOrderReady={bulkOrderReady}
-                            onToggleBulkOrderReady={() =>
-                                setBulkOrderReady((prev) => !prev)
                             }
                             categoryOptions={categoryFilterOptions}
                             selectedCategories={selectedCategories}

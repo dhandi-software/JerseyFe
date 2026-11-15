@@ -1,5 +1,6 @@
 import type React from "react";
 import type { LucideIcon } from "lucide-react";
+import type { OrderPayment } from "./payment";
 
 export interface TrackingStage {
     id: string;
@@ -59,6 +60,7 @@ export interface CustomerTrackedOrder {
     recommendedBahanIds?: number[];
     createdAt: string;
     details?: CustomerOrderPlayerDetail[];
+    payments?: OrderPayment[];
 }
 
 export interface TrackingToastMessage {
@@ -143,6 +145,14 @@ export interface CustomerProgressMediaAndInfoSectionProps {
     order: CustomerTrackedOrder;
     isPrinting: boolean;
     onPrintInvoice: () => void;
+    onPaymentAdded?: (updatedOrderData: {
+        id?: number;
+        rawId?: number;
+        paidAmount: number;
+        remainingAmount: number;
+        paymentType: string;
+        paymentUrl?: string;
+    }) => void;
     variant?: "desktop" | "mobile";
 }
 

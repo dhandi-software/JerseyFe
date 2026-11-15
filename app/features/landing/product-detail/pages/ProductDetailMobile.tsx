@@ -206,14 +206,14 @@ export function ProductDetailMobile() {
             {product.description}
           </p>
 
-          {/* Admin Stock Summary */}
+          {/* Status Ketersediaan & Spesifikasi Layanan */}
           <div className="grid grid-cols-1 gap-2.5 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200">
             <div className="flex items-center gap-2.5">
               <Package className="w-4 h-4 text-[#B83B14] shrink-0" />
               <div className="text-xs">
-                <span className="text-zinc-600 font-semibold">Stok Kain: </span>
+                <span className="text-zinc-600 font-semibold">Status Bahan: </span>
                 <strong className="text-zinc-900">
-                  {stockKg} kg (~{(stockKg * rasio).toFixed(1)} meter)
+                  {product.availability}
                 </strong>
               </div>
             </div>
@@ -221,11 +221,10 @@ export function ProductDetailMobile() {
               <Ruler className="w-4 h-4 text-[#B83B14] shrink-0" />
               <div className="text-xs">
                 <span className="text-zinc-600 font-semibold">
-                  Kapasitas Produksi:{" "}
+                  Pilihan Produksi:{" "}
                 </span>
                 <strong className="text-zinc-900">
-                  Pendek {product.estimatedShortSleevePcs ?? 0} pcs / Panjang{" "}
-                  {product.estimatedLongSleevePcs ?? 0} pcs
+                  Pendek & Panjang (S s/d 5XL)
                 </strong>
               </div>
             </div>
@@ -363,15 +362,21 @@ export function ProductDetailMobile() {
 
         <button
           type="button"
+          disabled={!product.isAvailable}
           onClick={() =>
             navigate(
-              `/customer/custom-jersey/detail/${product.id}?size=${encodeURIComponent(selectedSize)}&sleeve=${encodeURIComponent(selectedSleeve)}`,
+              `/customer/custom-jersey/detail/${product.id}?size=${encodeURIComponent(selectedSize)}`,
             )
           }
-          className="flex-1 min-h-[48px] px-4 bg-[#B83B14] hover:bg-zinc-900 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+          className={cn(
+            "flex-1 min-h-[48px] px-4 font-extrabold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2",
+            product.isAvailable
+              ? "bg-[#B83B14] hover:bg-zinc-900 text-white active:scale-95 cursor-pointer"
+              : "bg-zinc-200 text-zinc-500 cursor-not-allowed",
+          )}
         >
           <Shirt className="size-4" />
-          <span>Pesan Custom</span>
+          <span>{product.isAvailable ? "Pesan Custom" : "Bahan Habis"}</span>
         </button>
       </div>
     </div>

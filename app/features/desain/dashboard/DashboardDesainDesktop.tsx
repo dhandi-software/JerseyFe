@@ -1,20 +1,26 @@
-import { Clock, Eye, CheckCircle, Package, Truck, Image as ImageIcon, CreditCard, ChevronLeft, FileText, User, UploadCloud } from "lucide-react";
-import { cn } from "~/lib/utils";
-import { orderService } from "~/services/orderService";
-import { UPLOADS_URL } from "~/api/client";
-import { useAuth } from "~/hooks/useAuth";
-import { sortPlayersBySize, downloadPlayersPDF } from "~/lib/sizeUtils";
+import { Fragment } from "react";
+import { Eye, ChevronLeft, ChevronDown, Search, Video, Play, ArrowRight, CheckCircle2, ShoppingBag } from "lucide-react";
+import { cn, formatRupiah } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import { Toast } from "~/components/ui/toast";
-
 import { useDashboardDesain } from "~/hooks/useDashboardDesain";
-import type { DesainFilterTab, DesainOrderItem } from "~/types";
+import { OrderMembersSection } from "~/features/admin/monitoring-pesanan/components/detail/OrderMembersSection";
+import { OrderMembersSubTable } from "~/features/admin/monitoring-pesanan/components/OrderMembersSubTable";
+import { findOrderBahan, resolveUploadImageUrl } from "~/features/admin/monitoring-pesanan/utils";
+import type { DesainSortOption } from "~/types";
+import {
+    DesainDetailHeader,
+    DesainReferenceNotesSection,
+    DesainMockupLayoutWorkspace,
+    DesainConfirmModal,
+    DesainWindowDropOverlay,
+} from "./components";
 
 export function DashboardDesainDesktop() {
     const {
-        user,
-        fileInputRef,
         orders,
+        bahanList,
         loading,
         selectedOrder,
         setSelectedOrder,
@@ -22,9 +28,19 @@ export function DashboardDesainDesktop() {
         setFilterTab,
         searchInput,
         setSearchInput,
-        searchQuery,
-        setSearchQuery,
+        debouncedSearchQuery,
+        sortBy,
+        setSortBy,
+        showSortDropdown,
+        setShowSortDropdown,
+        sortDropdownRef,
+        expandedOrderRowId,
+        setExpandedOrderRowId,
+        subSearchQueries,
+        debouncedSubSearchQueries,
+        setSubSearch,
         uploading,
+        isPrinting,
         toast,
         setToast,
         isDragging,
@@ -32,815 +48,551 @@ export function DashboardDesainDesktop() {
         windowDragging,
         confirmModal,
         setConfirmModal,
-        filteredOrders,
         sortedOrders,
-        canUpload,
-        canUploadLayout,
+        handlePrintInvoice,
         handleUpdateStatus,
         handleCancelMockup,
         handleUploadMockup,
         handleCancelLayout,
         handleUploadLayout,
-        requestConfirmation,
+        handleToggleMemberStatus,
+        handleUpdateNotesAndVideo,
+        handleAddMember,
+        handleEditMember,
+        handleDeleteMember,
         getStatusStyle,
     } = useDashboardDesain();
+
+    const waitingCount = orders.filter((o) => o.status === "DESAIN" && !o.isWorking).length;
+    const processingCount = orders.filter(
+        (o) =>
+            (o.status === "DESAIN" && o.isWorking) ||
+            ["LAYOUT", "PRINT", "FINISHING"].includes(o.status)
+    ).length;
+    const completedCount = orders.filter((o) => o.status === "SELESAI").length;
 
     if (selectedOrder) {
         return (
             <div className="min-h-screen bg-slate-50 font-geist">
-                <div className="w-full px-8 py-10">
-                    <button 
+                <div className="w-full max-w-[1440px] mx-auto px-8 py-8">
+                    <button
+                        type="button"
                         onClick={() => setSelectedOrder(null)}
-                        className="flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-colors font-bold text-sm mb-8 group"
+                        className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors font-bold text-sm mb-6 group cursor-pointer min-h-[44px]"
                     >
-                        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        Kembali ke Dashboard
+                        <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                        <span>Kembali ke Daftar Tugas Desain</span>
                     </button>
 
-                    <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl ring-1 ring-black/5">
-                        <div className="relative p-10 border-b border-slate-100 bg-white">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="flex items-center gap-3">
-                                    <span className={cn("px-4 py-1.5 rounded-xl text-[10px] font-black tracking-widest border uppercase", getStatusStyle(selectedOrder.status))}>
-                                        {selectedOrder.status}
-                                    </span>
-                                    {selectedOrder.queueNumber && (
-                                        <span className="bg-[#D25026]/10 text-[#D25026] px-3 py-1.5 rounded-xl text-xs font-black italic border border-[#D25026]/20">
-                                            No. Antrean: {selectedOrder.queueNumber}
-                                        </span>
-                                    )}
-                                    {selectedOrder.status === "DESAIN" && (
-                                        selectedOrder.isWorking ? (
-                                            <span className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider animate-pulse border border-purple-200">
-                                                Sedang Dikerjakan
-                                            </span>
-                                        ) : (
-                                            <span className="bg-slate-100 text-slate-500 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border border-slate-200">
-                                                Belum Mulai Kerja
-                                            </span>
-                                        )
-                                    )}
-                                </div>
-                                <p className="text-sm font-bold text-slate-900 font-mono tracking-tighter bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
-                                    {selectedOrder.id}
-                                </p>
-                            </div>
-                            <h1 className="text-4xl font-black italic uppercase tracking-tighter text-slate-900">Pesanan {selectedOrder.customer}</h1>
-                            <p className="text-slate-500 font-medium text-lg mt-2">{selectedOrder.product} - {selectedOrder.qty} Pcs</p>
-                            
-                            <div className="mt-4 flex flex-wrap items-center gap-6">
-                                <div className="flex items-center gap-2 text-slate-500">
-                                    <Clock size={14} className="text-slate-400" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">{selectedOrder.dateTime}</span>
-                                </div>
-                            </div>
-                        </div>
+                    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <DesainDetailHeader
+                            order={selectedOrder}
+                            onBack={() => setSelectedOrder(null)}
+                            isPrinting={isPrinting}
+                            onPrintInvoice={handlePrintInvoice}
+                            getStatusStyle={getStatusStyle}
+                            variant="desktop"
+                        />
 
-                        <div className="p-10 bg-slate-50/50 space-y-12">
-                            {/* Referensi Desain (Top) */}
-                            <div>
-                                <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-6 flex items-center gap-3 italic">
-                                    <ImageIcon className="text-[#D25026]" size={16} />
-                                    Referensi Desain
-                                </h3>
-                                <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm ring-1 ring-black/5 space-y-6">
-                                    {selectedOrder.designUrl ? (
-                                        <div className="w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-3 shadow-sm">
-                                            {selectedOrder.designUrl.toLowerCase().endsWith('.pdf') ? (
-                                                <div className="w-full h-48 bg-red-50 flex flex-col items-center justify-center rounded-xl">
-                                                    <FileText className="w-12 h-12 text-red-500 mb-3" />
-                                                    <a href={selectedOrder.designUrl.startsWith('http') ? selectedOrder.designUrl : `${UPLOADS_URL}${selectedOrder.designUrl.startsWith('/') ? '' : '/'}${selectedOrder.designUrl}`} target="_blank" rel="noreferrer" className="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-700 underline">
-                                                        Buka Referensi (PDF)
-                                                    </a>
-                                                </div>
-                                            ) : (
-                                                <img 
-                                                    src={selectedOrder.designUrl.startsWith('http') ? selectedOrder.designUrl : `${UPLOADS_URL}${selectedOrder.designUrl.startsWith('/') ? '' : '/'}${selectedOrder.designUrl}`} 
-                                                    alt="Design Reference" 
-                                                    className="w-full h-auto max-h-[400px] object-contain mx-auto rounded-xl" 
-                                                />
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <div className="w-full h-32 bg-slate-50 rounded-2xl flex items-center justify-center border-2 border-dashed border-slate-200">
-                                            <p className="text-xs font-bold text-slate-400 italic uppercase tracking-widest">Tidak ada referensi gambar</p>
-                                        </div>
-                                    )}
-                                    <div>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 italic">Catatan Pelanggan:</p>
-                                        <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                                            <p className="text-sm text-slate-700 font-medium leading-relaxed italic">{selectedOrder.designNote || "Tidak ada catatan."}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div className="p-8 bg-slate-50/70 space-y-8">
+                            <DesainReferenceNotesSection
+                                order={selectedOrder}
+                                onUpdateNotesAndVideo={handleUpdateNotesAndVideo}
+                                variant="desktop"
+                            />
 
-                            {/* Mockup Hasil Desain Section */}
-                            {selectedOrder.isWorking && (
-                                <div>
-                                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-6 flex items-center gap-3 italic">
-                                        <ImageIcon className="text-[#D25026]" size={16} />
-                                        Mockup Hasil Desain
-                                    </h3>
-                                    {selectedOrder.mockupUrl ? (
-                                        <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm ring-1 ring-black/5 space-y-6">
-                                             <div className="space-y-4">
-                                                 {selectedOrder.status === "DESAIN" && selectedOrder.designStatus === "REVISI" ? (
-                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                         {/* Kolom Kiri: Mockup Sebelumnya */}
-                                                         <div className="space-y-3">
-                                                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Mockup Sebelumnya</p>
-                                                             <div className="relative w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-3 shadow-sm">
-                                                                 {selectedOrder.mockupUrl.toLowerCase().endsWith('.pdf') ? (
-                                                                     <div className="w-full h-48 bg-red-50 flex flex-col items-center justify-center rounded-xl">
-                                                                         <FileText className="w-12 h-12 text-red-500 mb-3" />
-                                                                         <a href={selectedOrder.mockupUrl.startsWith('http') ? selectedOrder.mockupUrl : `${UPLOADS_URL}${selectedOrder.mockupUrl.startsWith('/') ? '' : '/'}${selectedOrder.mockupUrl}`} target="_blank" rel="noreferrer" className="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-700 underline">
-                                                                             Buka Mockup (PDF)
-                                                                         </a>
-                                                                     </div>
-                                                                 ) : (
-                                                                     <img 
-                                                                         src={selectedOrder.mockupUrl.startsWith('http') ? selectedOrder.mockupUrl : `${UPLOADS_URL}${selectedOrder.mockupUrl.startsWith('/') ? '' : '/'}${selectedOrder.mockupUrl}`} 
-                                                                         alt="Mockup Design" 
-                                                                         className="w-full h-auto max-h-[300px] object-contain mx-auto rounded-xl" 
-                                                                     />
-                                                                 )}
-                                                             </div>
-                                                         </div>
+                            <DesainMockupLayoutWorkspace
+                                order={selectedOrder}
+                                uploading={uploading}
+                                isDragging={isDragging}
+                                setIsDragging={setIsDragging}
+                                onUploadMockup={handleUploadMockup}
+                                onCancelMockup={handleCancelMockup}
+                                onUploadLayout={handleUploadLayout}
+                                onCancelLayout={handleCancelLayout}
+                            />
 
-                                                         {/* Kolom Kanan: Dropzone Baru */}
-                                                         <div className="space-y-3">
-                                                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Upload Mockup Baru</p>
-                                                             <label 
-                                                                 onDragOver={(e) => {
-                                                                     e.preventDefault();
-                                                                     setIsDragging(true);
-                                                                 }}
-                                                                 onDragLeave={() => setIsDragging(false)}
-                                                                 onDrop={(e) => {
-                                                                     e.preventDefault();
-                                                                     setIsDragging(false);
-                                                                     const file = e.dataTransfer.files?.[0];
-                                                                     if (file) handleUploadMockup(file);
-                                                                 }}
-                                                                 className={cn(
-                                                                     "flex flex-col items-center justify-center p-8 h-[300px] rounded-2xl border-2 border-dashed transition-all cursor-pointer text-center",
-                                                                     isDragging 
-                                                                         ? "border-[#D25026] bg-[#D25026]/5 scale-[1.01]" 
-                                                                         : "border-slate-200 bg-slate-50 hover:border-[#D25026] hover:bg-slate-100/50 shadow-sm"
-                                                                 )}
-                                                             >
-                                                                 <input 
-                                                                     type="file" 
-                                                                     accept="image/*,application/pdf"
-                                                                     onChange={handleUploadMockup}
-                                                                     disabled={uploading}
-                                                                     className="hidden"
-                                                                     style={{ display: "none" }}
-                                                                 />
-                                                                 <div className="pointer-events-none w-10 h-10 rounded-xl bg-[#D25026]/10 flex items-center justify-center text-[#D25026] mb-3">
-                                                                     <UploadCloud size={20} className="animate-pulse" />
-                                                                 </div>
-                                                                 <p className="pointer-events-none text-xs font-black uppercase tracking-widest text-slate-800">
-                                                                     {uploading ? "Mengunggah..." : "Klik atau Tarik File Baru ke Sini"}
-                                                                 </p>
-                                                                 <p className="pointer-events-none text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-1.5">
-                                                                     PNG, JPG, JPEG, atau PDF (Maks. 10MB)
-                                                                 </p>
-                                                             </label>
-                                                         </div>
-                                                     </div>
-                                                 ) : (
-                                                     <div className="relative w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-3 shadow-sm">
-                                                         {selectedOrder.mockupUrl.toLowerCase().endsWith('.pdf') ? (
-                                                             <div className="w-full h-48 bg-red-50 flex flex-col items-center justify-center rounded-xl">
-                                                                 <FileText className="w-12 h-12 text-red-500 mb-3" />
-                                                                 <a href={selectedOrder.mockupUrl.startsWith('http') ? selectedOrder.mockupUrl : `${UPLOADS_URL}${selectedOrder.mockupUrl.startsWith('/') ? '' : '/'}${selectedOrder.mockupUrl}`} target="_blank" rel="noreferrer" className="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-700 underline">
-                                                                     Buka Mockup (PDF)
-                                                                 </a>
-                                                             </div>
-                                                         ) : (
-                                                             <img 
-                                                                 src={selectedOrder.mockupUrl.startsWith('http') ? selectedOrder.mockupUrl : `${UPLOADS_URL}${selectedOrder.mockupUrl.startsWith('/') ? '' : '/'}${selectedOrder.mockupUrl}`} 
-                                                                 alt="Mockup Design" 
-                                                                 className="w-full h-auto max-h-[400px] object-contain mx-auto rounded-xl" 
-                                                             />
-                                                         )}
-                                                     </div>
-                                                 )}
-
-                                                 {/* Action Buttons directly below the file mockup */}
-                                                 {selectedOrder.status === "DESAIN" && selectedOrder.isWorking && (
-                                                     <div className="flex flex-wrap items-center gap-3">
-                                                         {selectedOrder.designStatus === "SENT" && (
-                                                             <button 
-                                                                 onClick={handleCancelMockup}
-                                                                 className="px-6 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-black uppercase tracking-widest italic border border-red-200 transition-colors"
-                                                             >
-                                                                 Batalkan Kirim Mockup
-                                                             </button>
-                                                         )}
-                                                         {uploading && <p className="text-xs font-bold text-[#D25026] italic animate-pulse">Sedang mengupload...</p>}
-                                                     </div>
-                                                 )}
-
-                                                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-50">
-                                                     <div className="flex items-center gap-3">
-                                                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic pr-1">Status Persetujuan:</span>
-                                                         {selectedOrder.designStatus === "SENT" && (
-                                                             <span className="bg-amber-50 text-amber-700 border-amber-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Menunggu Persetujuan Customer
-                                                             </span>
-                                                         )}
-                                                         {selectedOrder.designStatus === "APPROVED" && (
-                                                             <span className="bg-emerald-50 text-emerald-700 border-emerald-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Disetujui
-                                                             </span>
-                                                         )}
-                                                         {selectedOrder.designStatus === "REVISI" && (
-                                                             <span className="bg-red-50 text-red-700 border-red-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Revisi Diminta
-                                                             </span>
-                                                         )}
-                                                     </div>
-                                                 </div>
-                                                 {selectedOrder.designStatus === "REVISI" && selectedOrder.designFeedback && (
-                                                     <div className="bg-red-50/50 p-4 rounded-xl border border-red-100 space-y-1">
-                                                         <p className="text-[9px] font-black text-red-600 uppercase tracking-widest italic">Catatan Revisi Customer:</p>
-                                                         <p className="text-xs text-red-700 font-bold leading-relaxed italic pr-1">{selectedOrder.designFeedback}</p>
-                                                     </div>
-                                                 )}
-                                             </div>
-                                        </div>
-                                    ) : (
-                                        selectedOrder.status === "DESAIN" && (selectedOrder.designStatus === "PENDING" || selectedOrder.designStatus === "REVISI") ? (
-                                            <div className="space-y-2">
-                                                <label 
-                                                    onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                                                    onDragLeave={() => setIsDragging(false)}
-                                                    onDrop={(e) => {
-                                                        e.preventDefault();
-                                                        setIsDragging(false);
-                                                        const file = e.dataTransfer.files?.[0];
-                                                        if (file) handleUploadMockup(file);
-                                                    }}
-                                                    className={cn(
-                                                        "flex flex-col items-center justify-center p-12 rounded-[2rem] border-2 border-dashed transition-all cursor-pointer text-center",
-                                                        isDragging 
-                                                            ? "border-[#D25026] bg-[#D25026]/5 scale-[1.01]" 
-                                                            : "border-slate-200 bg-slate-50 hover:border-[#D25026] hover:bg-slate-100/50 shadow-sm ring-1 ring-black/5"
-                                                    )}
-                                                >
-                                                    <input 
-                                                        type="file" 
-                                                        accept="image/*,application/pdf"
-                                                        onChange={handleUploadMockup}
-                                                        disabled={uploading}
-                                                        className="hidden"
-                                                        style={{ display: "none" }}
-                                                    />
-                                                    <div className="pointer-events-none w-12 h-12 rounded-2xl bg-[#D25026]/10 flex items-center justify-center text-[#D25026] mb-3 group-hover:scale-110 transition-transform">
-                                                        <UploadCloud size={24} className="animate-pulse" />
-                                                    </div>
-                                                    <p className="pointer-events-none text-xs font-black uppercase tracking-widest text-slate-800">
-                                                        {uploading ? "Mengunggah..." : "Klik atau Tarik File ke Sini untuk Upload Mockup"}
-                                                    </p>
-                                                    <p className="pointer-events-none text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1.5">
-                                                        PNG, JPG, JPEG, atau PDF (Maks. 10MB)
-                                                    </p>
-                                                </label>
-                                                {uploading && <p className="text-xs font-bold text-[#D25026] italic mt-2 animate-pulse text-center">Sedang mengupload file...</p>}
-                                            </div>
-                                        ) : (
-                                            <div className="w-full h-32 bg-slate-50 rounded-[2rem] flex items-center justify-center border-2 border-dashed border-slate-200">
-                                                <p className="text-xs font-bold text-slate-400 italic uppercase tracking-widest">Belum ada mockup diupload</p>
-                                            </div>
-                                        )
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Mockup Layout Pola Cetak Section */}
-                            {(selectedOrder.status === "LAYOUT" || selectedOrder.layoutUrl) && (
-                                <div>
-                                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-6 flex items-center gap-3 italic">
-                                        <ImageIcon className="text-[#D25026]" size={16} />
-                                        Mockup Layout Pola Cetak
-                                    </h3>
-                                    {selectedOrder.layoutUrl ? (
-                                        <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm ring-1 ring-black/5 space-y-6">
-                                             <div className="space-y-4">
-                                                 {selectedOrder.status === "LAYOUT" && selectedOrder.layoutStatus === "REVISI" ? (
-                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                         {/* Kolom Kiri: Layout Sebelumnya */}
-                                                         <div className="space-y-3">
-                                                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Layout Sebelumnya</p>
-                                                             <div className="relative w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-3 shadow-sm">
-                                                                 {selectedOrder.layoutUrl.toLowerCase().endsWith('.pdf') ? (
-                                                                     <div className="w-full h-48 bg-red-50 flex flex-col items-center justify-center rounded-xl">
-                                                                         <FileText className="w-12 h-12 text-red-500 mb-3" />
-                                                                         <a href={selectedOrder.layoutUrl.startsWith('http') ? selectedOrder.layoutUrl : `${UPLOADS_URL}${selectedOrder.layoutUrl.startsWith('/') ? '' : '/'}${selectedOrder.layoutUrl}`} target="_blank" rel="noreferrer" className="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-700 underline">
-                                                                             Buka Layout (PDF)
-                                                                         </a>
-                                                                     </div>
-                                                                 ) : (
-                                                                     <img 
-                                                                         src={selectedOrder.layoutUrl.startsWith('http') ? selectedOrder.layoutUrl : `${UPLOADS_URL}${selectedOrder.layoutUrl.startsWith('/') ? '' : '/'}${selectedOrder.layoutUrl}`} 
-                                                                         alt="Mockup Layout" 
-                                                                         className="w-full h-auto max-h-[300px] object-contain mx-auto rounded-xl" 
-                                                                     />
-                                                                 )}
-                                                             </div>
-                                                         </div>
-
-                                                         {/* Kolom Kanan: Dropzone Baru */}
-                                                         <div className="space-y-3">
-                                                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Upload Layout Baru</p>
-                                                             <label 
-                                                                 onDragOver={(e) => {
-                                                                     e.preventDefault();
-                                                                     setIsDragging(true);
-                                                                 }}
-                                                                 onDragLeave={() => setIsDragging(false)}
-                                                                 onDrop={(e) => {
-                                                                     e.preventDefault();
-                                                                     setIsDragging(false);
-                                                                     const file = e.dataTransfer.files?.[0];
-                                                                     if (file) handleUploadLayout(file);
-                                                                 }}
-                                                                 className={cn(
-                                                                     "flex flex-col items-center justify-center p-8 h-[300px] rounded-2xl border-2 border-dashed transition-all cursor-pointer text-center",
-                                                                     isDragging 
-                                                                         ? "border-[#D25026] bg-[#D25026]/5 scale-[1.01]" 
-                                                                         : "border-slate-200 bg-slate-50 hover:border-[#D25026] hover:bg-slate-100/50 shadow-sm"
-                                                                 )}
-                                                             >
-                                                                 <input 
-                                                                     type="file" 
-                                                                     accept="image/*,application/pdf"
-                                                                     onChange={handleUploadLayout}
-                                                                     disabled={uploading}
-                                                                     className="hidden"
-                                                                     style={{ display: "none" }}
-                                                                 />
-                                                                 <div className="pointer-events-none w-10 h-10 rounded-xl bg-[#D25026]/10 flex items-center justify-center text-[#D25026] mb-3">
-                                                                     <UploadCloud size={20} className="animate-pulse" />
-                                                                 </div>
-                                                                 <p className="pointer-events-none text-xs font-black uppercase tracking-widest text-slate-800">
-                                                                     {uploading ? "Mengunggah..." : "Klik atau Tarik File Baru ke Sini"}
-                                                                 </p>
-                                                                 <p className="pointer-events-none text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-1.5">
-                                                                     PNG, JPG, JPEG, atau PDF (Maks. 10MB)
-                                                                 </p>
-                                                             </label>
-                                                         </div>
-                                                     </div>
-                                                 ) : (
-                                                     <div className="relative w-full bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center p-3 shadow-sm">
-                                                         {selectedOrder.layoutUrl.toLowerCase().endsWith('.pdf') ? (
-                                                             <div className="w-full h-48 bg-red-50 flex flex-col items-center justify-center rounded-xl">
-                                                                 <FileText className="w-12 h-12 text-red-500 mb-3" />
-                                                                 <a href={selectedOrder.layoutUrl.startsWith('http') ? selectedOrder.layoutUrl : `${UPLOADS_URL}${selectedOrder.layoutUrl.startsWith('/') ? '' : '/'}${selectedOrder.layoutUrl}`} target="_blank" rel="noreferrer" className="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-700 underline">
-                                                                     Buka Layout (PDF)
-                                                                 </a>
-                                                             </div>
-                                                         ) : (
-                                                             <img 
-                                                                 src={selectedOrder.layoutUrl.startsWith('http') ? selectedOrder.layoutUrl : `${UPLOADS_URL}${selectedOrder.layoutUrl.startsWith('/') ? '' : '/'}${selectedOrder.layoutUrl}`} 
-                                                                 alt="Mockup Layout" 
-                                                                 className="w-full h-auto max-h-[400px] object-contain mx-auto rounded-xl" 
-                                                             />
-                                                         )}
-                                                     </div>
-                                                 )}
-
-                                                 {/* Action Buttons directly below the file layout */}
-                                                 {selectedOrder.status === "LAYOUT" && (
-                                                     <div className="flex flex-wrap items-center gap-3">
-                                                         {selectedOrder.layoutStatus === "SENT" && (
-                                                             <button 
-                                                                 onClick={handleCancelLayout}
-                                                                 className="px-6 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-black uppercase tracking-widest italic border border-red-200 transition-colors"
-                                                             >
-                                                                 Batalkan Kirim Layout
-                                                             </button>
-                                                         )}
-                                                         {uploading && <p className="text-xs font-bold text-[#D25026] italic animate-pulse">Sedang mengupload...</p>}
-                                                     </div>
-                                                 )}
-
-                                                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-50">
-                                                     <div className="flex items-center gap-3">
-                                                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic pr-1">Status Persetujuan Layout:</span>
-                                                         {selectedOrder.layoutStatus === "SENT" && (
-                                                             <span className="bg-amber-50 text-amber-700 border-amber-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Menunggu Persetujuan Customer
-                                                             </span>
-                                                         )}
-                                                         {selectedOrder.layoutStatus === "APPROVED" && (
-                                                             <span className="bg-emerald-50 text-emerald-700 border-emerald-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Disetujui
-                                                             </span>
-                                                         )}
-                                                         {selectedOrder.layoutStatus === "REVISI" && (
-                                                             <span className="bg-red-50 text-red-700 border-red-200 border px-3 py-1 rounded-lg text-xs font-black italic pr-1">
-                                                                 Revisi Diminta
-                                                             </span>
-                                                         )}
-                                                     </div>
-                                                 </div>
-                                                 {selectedOrder.layoutStatus === "REVISI" && selectedOrder.layoutFeedback && (
-                                                     <div className="bg-red-50/50 p-4 rounded-xl border border-red-100 space-y-1">
-                                                         <p className="text-[9px] font-black text-red-600 uppercase tracking-widest italic">Catatan Revisi Layout Customer:</p>
-                                                         <p className="text-xs text-red-700 font-bold leading-relaxed italic pr-1">{selectedOrder.layoutFeedback}</p>
-                                                     </div>
-                                                 )}
-                                             </div>
-                                        </div>
-                                    ) : (
-                                        selectedOrder.status === "LAYOUT" && (selectedOrder.layoutStatus === "PENDING" || selectedOrder.layoutStatus === "REVISI") ? (
-                                            <div className="space-y-2">
-                                                <label 
-                                                    onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                                                    onDragLeave={() => setIsDragging(false)}
-                                                    onDrop={(e) => {
-                                                        e.preventDefault();
-                                                        setIsDragging(false);
-                                                        const file = e.dataTransfer.files?.[0];
-                                                        if (file) handleUploadLayout(file);
-                                                    }}
-                                                    className={cn(
-                                                        "flex flex-col items-center justify-center p-12 rounded-[2rem] border-2 border-dashed transition-all cursor-pointer text-center",
-                                                        isDragging 
-                                                            ? "border-[#D25026] bg-[#D25026]/5 scale-[1.01]" 
-                                                            : "border-slate-200 bg-slate-50 hover:border-[#D25026] hover:bg-slate-100/50 shadow-sm ring-1 ring-black/5"
-                                                    )}
-                                                >
-                                                    <input 
-                                                        type="file" 
-                                                        accept="image/*,application/pdf"
-                                                        onChange={handleUploadLayout}
-                                                        disabled={uploading}
-                                                        className="hidden"
-                                                        style={{ display: "none" }}
-                                                    />
-                                                    <div className="pointer-events-none w-12 h-12 rounded-2xl bg-[#D25026]/10 flex items-center justify-center text-[#D25026] mb-3 group-hover:scale-110 transition-transform">
-                                                        <UploadCloud size={24} className="animate-pulse" />
-                                                    </div>
-                                                    <p className="pointer-events-none text-xs font-black uppercase tracking-widest text-slate-800">
-                                                        {uploading ? "Mengunggah..." : "Klik atau Tarik File ke Sini untuk Upload Layout"}
-                                                    </p>
-                                                    <p className="pointer-events-none text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1.5">
-                                                        PNG, JPG, JPEG, atau PDF (Maks. 10MB)
-                                                    </p>
-                                                </label>
-                                                {uploading && <p className="text-xs font-bold text-[#D25026] italic mt-2 animate-pulse text-center">Sedang mengupload file...</p>}
-                                            </div>
-                                        ) : (
-                                            <div className="w-full h-32 bg-slate-50 rounded-[2rem] flex items-center justify-center border-2 border-dashed border-slate-200">
-                                                <p className="text-xs font-bold text-slate-400 italic uppercase tracking-widest">Belum ada layout diupload</p>
-                                            </div>
-                                        )
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Daftar Nama & Nomor (Bottom) */}
-                            <div>
-                                <div className="flex items-center justify-between mb-6">
-                                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 flex items-center gap-3 italic">
-                                        <User className="text-[#D25026]" size={16} />
-                                        Daftar Nama & Nomor
-                                    </h3>
-                                    <button 
-                                        onClick={() => downloadPlayersPDF(selectedOrder)}
-                                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest italic hover:bg-slate-50 transition-all shadow-sm group"
-                                    >
-                                        <FileText size={14} className="text-[#D25026] group-hover:scale-110 transition-transform" />
-                                        Download PDF
-                                    </button>
-                                </div>
-                                <div className="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm ring-1 ring-black/5">
-                                    <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
-                                        <table className="w-full text-left relative">
-                                            <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-100 shadow-sm">
-                                                <tr>
-                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Nama</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic text-center">Nomor</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic text-center">Ukuran</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] italic text-center">Lengan</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-50 text-sm bg-white">
-                                                {selectedOrder.playerInfo.map((player: any, idx: number) => {
-                                                    let sizeOnly = player.size || "-";
-                                                    let sleeve = "-";
-                                                    if (sizeOnly.includes("(")) {
-                                                        const parts = sizeOnly.split("(");
-                                                        sizeOnly = parts[0].trim();
-                                                        sleeve = parts[1].replace(")", "").trim();
-                                                    } else if (sizeOnly.includes("-")) {
-                                                        const parts = sizeOnly.split("-");
-                                                        sizeOnly = parts[0].trim();
-                                                        sleeve = parts.slice(1).join("-").trim();
-                                                    }
-                                                    return (
-                                                        <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                                                            <td className="px-6 py-4 font-black text-slate-800 uppercase italic">{player.name}</td>
-                                                            <td className="px-6 py-4 text-center font-black text-[#D25026] text-lg">{player.number}</td>
-                                                            <td className="px-6 py-4 text-center">
-                                                                <span className="bg-slate-100 px-3 py-1 rounded-lg text-xs font-black italic">{sizeOnly}</span>
-                                                            </td>
-                                                            <td className="px-6 py-4 text-center text-xs font-medium text-slate-600">
-                                                                {sleeve}
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                            <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
+                                <OrderMembersSection
+                                    order={selectedOrder}
+                                    variant="desktop"
+                                    onToggleStatus={handleToggleMemberStatus}
+                                    onAddMember={handleAddMember}
+                                    onEditMember={handleEditMember}
+                                    onDeleteMember={handleDeleteMember}
+                                />
                             </div>
                         </div>
 
-                        <div className="p-10 border-t border-slate-100 bg-white flex justify-end gap-4">
-                            {selectedOrder.status === "DESAIN" && (
-                                selectedOrder.isWorking ? (
-                                    <button 
-                                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "LAYOUT")}
-                                        disabled={selectedOrder.designStatus !== "APPROVED"}
-                                        className="px-12 py-5 bg-amber-100 text-amber-800 rounded-[1.5rem] text-xs font-black uppercase tracking-widest hover:bg-amber-200 transition-all border border-amber-200 italic disabled:opacity-50 disabled:cursor-not-allowed"
-                                        title={selectedOrder.designStatus !== "APPROVED" ? "Menunggu persetujuan mockup desain dari customer" : "Lanjut ke proses layout"}
+                        <div className="p-6 md:px-8 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-4">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => setSelectedOrder(null)}
+                                className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider min-h-[44px] cursor-pointer"
+                            >
+                                Kembali
+                            </Button>
+
+                            <div className="flex items-center gap-3">
+                                {selectedOrder.status === "DESAIN" && (
+                                    selectedOrder.isWorking ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleUpdateStatus(selectedOrder.rawId, "LAYOUT")}
+                                            disabled={selectedOrder.designStatus !== "APPROVED"}
+                                            className="inline-flex items-center gap-2 px-7 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] cursor-pointer shadow-xs"
+                                            title={
+                                                selectedOrder.designStatus !== "APPROVED"
+                                                    ? "Menunggu persetujuan mockup desain dari pelanggan"
+                                                    : "Lanjutkan ke tahap Layout"
+                                            }
+                                        >
+                                            <span>Selesai Desain &amp; Lanjut Layout</span>
+                                            <ArrowRight size={15} />
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleUpdateStatus(selectedOrder.rawId, "DESAIN", true)}
+                                            className="inline-flex items-center gap-2 px-8 py-3 bg-[#D25026] hover:bg-[#B34320] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-sm min-h-[44px] cursor-pointer"
+                                        >
+                                            <Play size={14} />
+                                            <span>Mulai Kerja</span>
+                                        </button>
+                                    )
+                                )}
+
+                                {selectedOrder.status === "LAYOUT" && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "PRINT")}
+                                        disabled={selectedOrder.layoutStatus !== "APPROVED"}
+                                        className="inline-flex items-center gap-2 px-7 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] cursor-pointer shadow-xs"
+                                        title={
+                                            selectedOrder.layoutStatus !== "APPROVED"
+                                                ? "Menunggu persetujuan layout dari pelanggan"
+                                                : "Lanjutkan ke tahap Print"
+                                        }
                                     >
-                                        Selesai Desain & Lanjut Layout
+                                        <span>Selesai Layout &amp; Lanjut Print</span>
+                                        <ArrowRight size={15} />
                                     </button>
-                                ) : (
-                                    <button 
-                                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "DESAIN", true)}
-                                        className="px-12 py-5 bg-[#D25026] text-slate-900 rounded-[1.5rem] text-xs font-black uppercase tracking-widest hover:bg-[#B34320] transition-all shadow-xl shadow-[#D25026]/20 italic"
+                                )}
+
+                                {selectedOrder.status === "PRINT" && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "FINISHING")}
+                                        className="inline-flex items-center gap-2 px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors min-h-[44px] cursor-pointer shadow-xs"
                                     >
-                                        Mulai Kerja
+                                        <span>Selesai Print &amp; Lanjut Finishing</span>
+                                        <ArrowRight size={15} />
                                     </button>
-                                )
-                            )}
-                            {selectedOrder.status === "LAYOUT" && (
-                                <button 
-                                    onClick={() => handleUpdateStatus(selectedOrder.rawId, "PRINT")}
-                                    disabled={selectedOrder.layoutStatus !== "APPROVED"}
-                                    className="px-12 py-5 bg-cyan-100 text-cyan-800 rounded-[1.5rem] text-xs font-black uppercase tracking-widest hover:bg-cyan-200 transition-all border border-cyan-200 italic disabled:opacity-50 disabled:cursor-not-allowed"
-                                    title={selectedOrder.layoutStatus !== "APPROVED" ? "Menunggu persetujuan layout dari customer" : "Lanjut ke proses cetak/print"}
-                                >
-                                    Selesai Layout & Lanjut Print
-                                </button>
-                            )}
-                            {selectedOrder.status === "PRINT" && (
-                                <button 
-                                    onClick={() => handleUpdateStatus(selectedOrder.rawId, "FINISHING")}
-                                    className="px-12 py-5 bg-blue-100 text-blue-800 rounded-[1.5rem] text-xs font-black uppercase tracking-widest hover:bg-blue-200 transition-all border border-blue-200 italic"
-                                >
-                                    Selesai Print & Lanjut Finishing
-                                </button>
-                            )}
-                            {selectedOrder.status === "FINISHING" && (
-                                <div className="px-8 py-5 bg-emerald-50 text-emerald-800 border border-emerald-250 rounded-[1.5rem] text-xs font-black uppercase tracking-widest italic flex items-center justify-center">
-                                    Pesanan diserahkan ke tim gudang untuk packing & finishing
-                                </div>
-                            )}
+                                )}
+
+                                {selectedOrder.status === "FINISHING" && (
+                                    <div className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold">
+                                        <CheckCircle2 size={16} className="text-emerald-600" />
+                                        <span>Pesanan diserahkan ke tim gudang untuk packing &amp; finishing</span>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
-                {/* Modals & Toasts */}
-                {confirmModal.isOpen && (
-                    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-[2rem] w-[90vw] max-w-[450px] p-8 border border-slate-100 shadow-2xl space-y-6 transform animate-in zoom-in-95 duration-200">
-                            <div className="space-y-2">
-                                <h3 className="text-xl font-bold text-slate-900">{confirmModal.title}</h3>
-                                <p className="text-sm font-normal text-slate-500 leading-relaxed">{confirmModal.message}</p>
-                            </div>
-                            <div className="flex justify-end gap-3 pt-2">
-                                <button 
-                                    onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                                    className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all"
-                                >
-                                    Batal
-                                </button>
-                                <button 
-                                    onClick={confirmModal.onConfirm}
-                                    className="px-6 py-3 bg-[#D25026] hover:bg-[#B34320] text-slate-900 rounded-xl text-xs font-semibold transition-all shadow-md shadow-[#D25026]/20"
-                                >
-                                    Ya, Lanjutkan
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
+
+                <DesainConfirmModal
+                    modal={confirmModal}
+                    onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+                />
+
                 {toast && (
-                    <Toast 
-                        title={toast.title} 
-                        variant={toast.variant} 
-                        onClose={() => setToast(null)} 
+                    <Toast
+                        title={toast.title}
+                        variant={toast.variant}
+                        onClose={() => setToast(null)}
                     />
                 )}
-                {windowDragging && (
-                    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[9999] flex flex-col items-center justify-center p-8 animate-in fade-in duration-300">
-                        <div className="max-w-md w-full border-4 border-dashed border-[#D25026]/65 rounded-[2.5rem] p-12 bg-slate-900/50 flex flex-col items-center justify-center text-center space-y-6 transform scale-100 transition-transform animate-in zoom-in-95 duration-300">
-                            <div className="w-20 h-20 rounded-full bg-[#D25026]/10 flex items-center justify-center text-[#D25026] animate-bounce">
-                                <UploadCloud size={48} />
-                            </div>
-                            <div className="space-y-2">
-                                <h3 className="text-2xl font-black italic uppercase tracking-wider text-white">
-                                    Lepaskan File {selectedOrder?.status === "LAYOUT" ? "Layout" : "Mockup"}
-                                </h3>
-                                <p className="text-sm font-medium text-slate-300">
-                                    Tarik file Anda ke sini untuk langsung mengunggah {selectedOrder?.status === "LAYOUT" ? "layout" : "mockup"} jersey.
-                                </p>
-                            </div>
-                            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                                PNG, JPG, JPEG, atau PDF (Maks. 10MB)
-                            </p>
-                        </div>
-                    </div>
-                )}
+
+                <DesainWindowDropOverlay
+                    visible={windowDragging}
+                    targetLabel={selectedOrder.status === "LAYOUT" ? "Layout" : "Mockup"}
+                />
             </div>
         );
     }
 
     return (
-        <div className="p-8 w-full space-y-8 font-geist">
-            <div className="flex justify-between items-end mb-12">
+        <div className="p-10 max-w-[1600px] mx-auto min-h-screen bg-slate-50 font-geist space-y-6">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter uppercase italic">Management Pesanan</h1>
-                    <p className="text-slate-500 mt-2 font-medium">Kelola pesanan yang telah diserahkan admin ke Anda.</p>
+                    <h1 className="text-3xl font-black italic uppercase tracking-tighter text-slate-900">
+                        Management Pesanan Desain
+                    </h1>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">
+                        Kelola antrean desain, layout cetak, dan kesiapan bahan anggota pesanan
+                    </p>
                 </div>
             </div>
 
-            {/* Filter and Search Section */}
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
-                <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
-                    {(["ALL", "WAITING", "PROCESSING", "COMPLETED"] as const).map((tab) => {
-                        const labelMap = {
-                            ALL: "Semua",
-                            WAITING: "Menunggu Kerja",
-                            PROCESSING: "Sedang Diproses",
-                            COMPLETED: "Selesai"
-                        };
-                        const countMap = {
-                            ALL: orders.length,
-                            WAITING: orders.filter(o => o.status === "DESAIN" && !o.isWorking).length,
-                            PROCESSING: orders.filter(o => (o.status === "DESAIN" && o.isWorking) || ["LAYOUT", "PRINT", "FINISHING"].includes(o.status)).length,
-                            COMPLETED: orders.filter(o => o.status === "SELESAI").length
-                        };
-                        const isActive = filterTab === tab;
-                        return (
-                            <button
-                                key={tab}
-                                onClick={() => setFilterTab(tab)}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm shadow-slate-200/50">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">
+                        Total Pesanan
+                    </p>
+                    <p className="text-3xl font-black text-slate-900">{orders.length}</p>
+                </div>
+                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm shadow-slate-200/50">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">
+                        Menunggu Kerja
+                    </p>
+                    <p className="text-3xl font-black text-amber-500">{waitingCount}</p>
+                </div>
+                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm shadow-slate-200/50">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">
+                        Sedang Diproses
+                    </p>
+                    <p className="text-3xl font-black text-purple-600">{processingCount}</p>
+                </div>
+                <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm shadow-slate-200/50">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 italic">
+                        Selesai Produksi
+                    </p>
+                    <p className="text-3xl font-black text-emerald-600">{completedCount}</p>
+                </div>
+            </div>
+
+            <div className="flex overflow-x-auto gap-2 pb-1 custom-scrollbar">
+                {(["ALL", "WAITING", "PROCESSING", "COMPLETED"] as const).map((tab) => {
+                    const labelMap = {
+                        ALL: "Semua",
+                        WAITING: "Menunggu Kerja",
+                        PROCESSING: "Sedang Diproses",
+                        COMPLETED: "Selesai",
+                    };
+                    const countMap = {
+                        ALL: orders.length,
+                        WAITING: waitingCount,
+                        PROCESSING: processingCount,
+                        COMPLETED: completedCount,
+                    };
+                    const isActive = filterTab === tab;
+                    return (
+                        <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setFilterTab(tab)}
+                            className={cn(
+                                "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest italic whitespace-nowrap transition-all cursor-pointer min-h-[40px]",
+                                isActive
+                                    ? "bg-[#D25026] text-white"
+                                    : "bg-white text-slate-500 hover:bg-slate-100 border border-slate-200"
+                            )}
+                        >
+                            <span>{labelMap[tab]}</span>
+                            <span
                                 className={cn(
-                                    "px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider italic transition-all",
-                                    isActive ? "bg-white text-[#D25026] shadow-sm" : "text-slate-400 hover:text-slate-700"
+                                    "px-2 py-0.5 rounded-lg text-[10px]",
+                                    isActive
+                                        ? "bg-white/20 text-white"
+                                        : "bg-slate-100 text-slate-500"
                                 )}
                             >
-                                {labelMap[tab]} ({countMap[tab]})
-                            </button>
-                        );
-                    })}
-                </div>
+                                {countMap[tab]}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
 
-                <div className="flex gap-2 w-full md:w-auto">
-                    <input 
+            <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div className="relative w-full md:w-96">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                    <Input
                         type="text"
-                        placeholder="Cari ID, pelanggan, produk..."
+                        placeholder="Cari nama di dalam pesanan, ID, atau pelanggan..."
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        className="bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-[#D25026] transition-colors w-full md:w-64"
+                        className="pl-11 pr-4 py-3 bg-white border-slate-200 rounded-2xl w-full text-sm font-medium focus:ring-1 focus:ring-[#D25026] min-h-[44px]"
                     />
-                    <Button 
-                        onClick={() => setSearchQuery(searchInput)}
-                        className="bg-[#D25026] text-slate-900 font-bold italic uppercase tracking-widest text-xs h-[2.75rem] px-6 rounded-xl hover:bg-[#B34320] transition-colors"
-                    >
-                        Search
-                    </Button>
+                </div>
+
+                <div ref={sortDropdownRef} className="flex items-center gap-3 w-full md:w-auto justify-end relative">
+                    <span className="text-xs font-black uppercase tracking-widest text-slate-400 italic whitespace-nowrap">
+                        Urutkan:
+                    </span>
+                    <div className="relative">
+                        <button
+                            type="button"
+                            onClick={() => setShowSortDropdown(!showSortDropdown)}
+                            className="flex items-center justify-between gap-4 bg-white border border-slate-200 px-5 py-3 rounded-2xl transition-all duration-200 min-w-[210px] text-left cursor-pointer shadow-xs text-xs font-black uppercase tracking-widest italic min-h-[44px]"
+                        >
+                            <span className="text-slate-700">
+                                {sortBy === "queue" && "Antrean Prioritas"}
+                                {sortBy === "newest" && "Terbaru (Tanggal)"}
+                                {sortBy === "oldest" && "Terlama (Tanggal)"}
+                                {sortBy === "name-asc" && "Customer A-Z"}
+                                {sortBy === "name-desc" && "Customer Z-A"}
+                                {sortBy === "qty-highest" && "Jumlah Terbanyak"}
+                                {sortBy === "qty-lowest" && "Jumlah Tersedikit"}
+                            </span>
+                            <ChevronDown
+                                className={cn(
+                                    "w-3.5 h-3.5 text-slate-400 transition-transform duration-200",
+                                    showSortDropdown && "rotate-180"
+                                )}
+                            />
+                        </button>
+
+                        {showSortDropdown && (
+                            <div className="absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 py-1 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                                {[
+                                    { val: "queue", label: "Antrean Prioritas" },
+                                    { val: "newest", label: "Terbaru (Tanggal)" },
+                                    { val: "oldest", label: "Terlama (Tanggal)" },
+                                    { val: "name-asc", label: "Customer A-Z" },
+                                    { val: "name-desc", label: "Customer Z-A" },
+                                    { val: "qty-highest", label: "Jumlah Terbanyak" },
+                                    { val: "qty-lowest", label: "Jumlah Tersedikit" },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.val}
+                                        type="button"
+                                        onClick={() => {
+                                            setSortBy(opt.val as DesainSortOption);
+                                            setShowSortDropdown(false);
+                                        }}
+                                        className={cn(
+                                            "w-full text-left px-4 py-2.5 text-xs font-black uppercase tracking-widest italic transition-colors hover:bg-[#FFF0EB]/50 hover:text-[#D25026] cursor-pointer",
+                                            sortBy === opt.val
+                                                ? "bg-[#FFF0EB]/30 text-[#D25026] font-bold"
+                                                : "text-slate-600"
+                                        )}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden ring-1 ring-black/5">
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
-                        <thead className="bg-slate-50/50 border-b border-slate-100">
+                        <thead className="bg-[#FAFAFA] border-b border-slate-100">
                             <tr>
-                                <th className="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Order ID / Waktu</th>
-                                <th className="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Customer</th>
-                                <th className="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic">Produk</th>
-                                <th className="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic text-center">Status</th>
-                                <th className="px-8 py-5 text-xs font-black text-slate-400 uppercase tracking-widest italic text-center">Aksi</th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic">
+                                    ID Pesanan / Waktu
+                                </th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic">
+                                    Customer
+                                </th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic">
+                                    Produk
+                                </th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic">
+                                    QTY
+                                </th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic">
+                                    Status
+                                </th>
+                                <th className="px-6 py-6 text-xs font-black text-slate-400 uppercase tracking-[0.2em] italic text-center">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50">
+                        <tbody className="divide-y divide-slate-50 text-sm">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={5} className="px-8 py-16 text-center text-slate-400 font-medium">
+                                    <td colSpan={6} className="px-6 py-20 text-center text-slate-400 font-medium">
                                         <div className="flex flex-col items-center justify-center gap-3">
-                                            <div className="w-6 h-6 border-2 border-slate-200 border-t-[#D25026] rounded-full animate-spin" />
-                                            Memuat data pesanan...
+                                            <div className="w-7 h-7 border-2 border-slate-200 border-t-[#D25026] rounded-full animate-spin" />
+                                            <span className="text-xs font-black uppercase tracking-widest italic">
+                                                Memuat data pesanan...
+                                            </span>
                                         </div>
                                     </td>
                                 </tr>
-                            ) : orders.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-8 py-16 text-center text-slate-400 font-medium">Belum ada pesanan untuk Anda.</td>
-                                </tr>
                             ) : sortedOrders.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-8 py-16 text-center text-slate-400 font-medium">Tidak ada pesanan yang sesuai dengan filter/pencarian.</td>
+                                    <td colSpan={6} className="px-6 py-20 text-center text-slate-400 font-medium">
+                                        <p className="text-xs font-black uppercase tracking-widest italic">
+                                            {orders.length === 0
+                                                ? "Belum ada pesanan untuk Anda"
+                                                : "Pesanan atau anggota tidak ditemukan"}
+                                        </p>
+                                    </td>
                                 </tr>
                             ) : (
-                                sortedOrders.map((order) => (
-                                    <tr key={order.rawId} className="hover:bg-slate-50/50 transition-colors group cursor-pointer" onClick={() => setSelectedOrder(order)}>
-                                        <td className="px-8 py-5">
-                                            <div className="flex items-center gap-3">
-                                                <p className="font-bold text-slate-900 font-mono text-sm group-hover:text-[#D25026] transition-colors">{order.id}</p>
-                                                {order.queueNumber && (
-                                                    <span className="bg-[#D25026]/10 text-[#D25026] px-2 py-0.5 rounded text-[10px] font-black uppercase italic border border-[#D25026]/20">
-                                                        Antrean: {order.queueNumber}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-xs text-slate-500 font-medium mt-1">{order.dateTime}</p>
-                                        </td>
-                                        <td className="px-8 py-5">
-                                            <p className="font-bold text-slate-700">{order.customer}</p>
-                                        </td>
-                                        <td className="px-8 py-5">
-                                            <p className="font-bold text-slate-700">{order.product}</p>
-                                            <p className="text-xs text-slate-500 font-medium mt-1">{order.qty} Items</p>
-                                        </td>
-                                        <td className="px-8 py-5 text-center">
-                                            <div className="flex flex-col items-center gap-1.5 justify-center">
-                                                <span className={cn("px-4 py-1.5 rounded-xl text-[10px] font-black tracking-widest border uppercase inline-block", getStatusStyle(order.status))}>
-                                                    {order.status}
-                                                </span>
-                                                {order.status === "DESAIN" && (
-                                                    order.isWorking ? (
-                                                        <span className="bg-purple-100 text-purple-800 text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider animate-pulse border border-purple-200">
-                                                            Sedang Dikerjakan
+                                sortedOrders.map((order) => {
+                                    const matchedBahan = findOrderBahan(order, bahanList);
+                                    const productImageUrl = resolveUploadImageUrl(matchedBahan?.imageUrl);
+                                    const safeVideoHref =
+                                        order.videoUrl && /^https?:\/\//i.test(order.videoUrl.trim())
+                                            ? order.videoUrl.trim()
+                                            : order.videoUrl
+                                              ? `https://${order.videoUrl.trim()}`
+                                              : null;
+
+                                    return (
+                                        <Fragment key={order.rawId}>
+                                            <tr className="hover:bg-slate-50 transition-colors">
+                                                <td className="px-6 py-5 font-bold text-slate-600 font-mono text-sm">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className="text-slate-900">{order.id}</span>
+                                                        {order.queueNumber && (
+                                                            <span className="bg-[#D25026]/10 text-[#D25026] px-2 py-0.5 rounded text-[10px] font-black uppercase italic border border-[#D25026]/20">
+                                                                Antrean: {order.queueNumber}
+                                                            </span>
+                                                        )}
+                                                        {safeVideoHref && (
+                                                            <a
+                                                                href={safeVideoHref}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                title="Buka Link Video"
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 text-[10px] font-black uppercase tracking-tight shadow-2xs transition-colors"
+                                                            >
+                                                                <Video size={11} className="text-purple-600" />
+                                                                <span>Video</span>
+                                                            </a>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs text-slate-400 font-sans font-medium mt-1">
+                                                        {order.dateTime}
+                                                    </p>
+                                                </td>
+                                                <td className="px-6 py-5 font-black text-slate-900 uppercase italic text-base">
+                                                    {order.customer}
+                                                </td>
+                                                <td className="px-6 py-5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                                                            {productImageUrl ? (
+                                                                <img
+                                                                    src={productImageUrl}
+                                                                    alt={order.product}
+                                                                    className="w-full h-full object-cover"
+                                                                    loading="lazy"
+                                                                />
+                                                            ) : (
+                                                                <ShoppingBag size={18} className="text-slate-400" />
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="text-slate-900 font-bold italic text-sm truncate max-w-[200px]">
+                                                                {order.product}
+                                                            </p>
+                                                            {matchedBahan?.harga ? (
+                                                                <p className="text-[11px] font-semibold text-slate-600">
+                                                                    {formatRupiah(matchedBahan.harga)} / pcs
+                                                                </p>
+                                                            ) : null}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-5 font-black text-slate-800 italic text-sm">
+                                                    {order.qty} Unit
+                                                </td>
+                                                <td className="px-6 py-5">
+                                                    <div className="flex flex-col items-start gap-1.5">
+                                                        <span
+                                                            className={cn(
+                                                                "px-3.5 py-1.5 rounded-xl text-xs font-black tracking-widest border uppercase inline-block",
+                                                                getStatusStyle(order.status)
+                                                            )}
+                                                        >
+                                                            {order.status}
                                                         </span>
-                                                    ) : (
-                                                        <span className="bg-slate-100 text-slate-500 text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-wider border border-slate-200">
-                                                            Belum Mulai Kerja
-                                                        </span>
-                                                    )
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-5 text-center">
-                                            <button 
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setSelectedOrder(order);
-                                                }}
-                                                className="p-3 text-[#D25026] bg-[#D25026]/5 rounded-xl hover:bg-[#D25026] hover:text-white transition-all shadow-sm mx-auto flex items-center justify-center gap-2"
-                                            >
-                                                <Eye size={16} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
+                                                        {order.status === "DESAIN" && (
+                                                            order.isWorking ? (
+                                                                <span className="inline-flex items-center gap-1.5 bg-purple-50 text-purple-800 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-purple-200 uppercase">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-purple-600" />
+                                                                    Sedang Dikerjakan
+                                                                </span>
+                                                            ) : (
+                                                                <span className="bg-slate-100 text-slate-500 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-slate-200 uppercase">
+                                                                    Belum Mulai Kerja
+                                                                </span>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-5 text-center">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => setSelectedOrder(order)}
+                                                            className="inline-flex items-center justify-center gap-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest italic shadow-xs cursor-pointer min-h-[40px]"
+                                                        >
+                                                            <Eye size={14} /> Detail
+                                                        </Button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setExpandedOrderRowId(
+                                                                    expandedOrderRowId === order.rawId
+                                                                        ? null
+                                                                        : order.rawId
+                                                                )
+                                                            }
+                                                            className={cn(
+                                                                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest italic transition-all cursor-pointer border shadow-xs min-h-[40px]",
+                                                                expandedOrderRowId === order.rawId
+                                                                    ? "bg-[#D25026] text-white border-[#D25026]"
+                                                                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                                                            )}
+                                                        >
+                                                            <span>ANGGOTA ({order.details?.length || 0})</span>
+                                                            <ChevronDown
+                                                                className={cn(
+                                                                    "w-3.5 h-3.5 transition-transform duration-200",
+                                                                    expandedOrderRowId === order.rawId && "rotate-180"
+                                                                )}
+                                                            />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {expandedOrderRowId === order.rawId && (
+                                                <OrderMembersSubTable
+                                                    order={order}
+                                                    colSpan={6}
+                                                    searchQuery={subSearchQueries[order.rawId] || ""}
+                                                    onSearchChange={(val) => setSubSearch(order.rawId, val)}
+                                                    debouncedQuery={
+                                                        debouncedSubSearchQueries[order.rawId] ||
+                                                        debouncedSearchQuery
+                                                    }
+                                                    onClose={() => setExpandedOrderRowId(null)}
+                                                    onToggleStatus={handleToggleMemberStatus}
+                                                />
+                                            )}
+                                        </Fragment>
+                                    );
+                                })
                             )}
                         </tbody>
                     </table>
                 </div>
             </div>
-            {/* Modals & Toasts */}
-            {confirmModal.isOpen && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[2rem] w-[90vw] max-w-[450px] p-8 border border-slate-100 shadow-2xl space-y-6 transform animate-in zoom-in-95 duration-200">
-                        <div className="space-y-2">
-                            <h3 className="text-xl font-bold text-slate-900">{confirmModal.title}</h3>
-                            <p className="text-sm font-normal text-slate-500 leading-relaxed">{confirmModal.message}</p>
-                        </div>
-                        <div className="flex justify-end gap-3 pt-2">
-                            <button 
-                                onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                                className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all"
-                            >
-                                Batal
-                            </button>
-                            <button 
-                                onClick={confirmModal.onConfirm}
-                                className="px-6 py-3 bg-[#D25026] hover:bg-[#B34320] text-slate-900 rounded-xl text-xs font-semibold transition-all shadow-md shadow-[#D25026]/20"
-                            >
-                                Ya, Lanjutkan
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+
+            <DesainConfirmModal
+                modal={confirmModal}
+                onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+            />
+
             {toast && (
-                <Toast 
-                    title={toast.title} 
-                    variant={toast.variant} 
-                    onClose={() => setToast(null)} 
+                <Toast
+                    title={toast.title}
+                    variant={toast.variant}
+                    onClose={() => setToast(null)}
                 />
             )}
         </div>

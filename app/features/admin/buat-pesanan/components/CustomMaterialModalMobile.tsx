@@ -14,10 +14,6 @@ export function CustomMaterialModalMobile({ form }: CustomMaterialModalMobilePro
         setNama,
         harga,
         setHarga,
-        kuantitasKg,
-        setKuantitasKg,
-        rasioKonversi,
-        setRasioKonversi,
         status,
         setStatus,
         hargaBeli,
@@ -32,8 +28,6 @@ export function CustomMaterialModalMobile({ form }: CustomMaterialModalMobilePro
         buktiNotaType,
         handleBuktiNotaChange,
         handleRemoveBuktiNota,
-        parsedKuantitas,
-        parsedRasio,
         formatThousands,
         handleClose,
         handleSubmit
@@ -263,44 +257,9 @@ export function CustomMaterialModalMobile({ form }: CustomMaterialModalMobilePro
                                 className="w-full h-11 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all"
                             >
                                 <option value="Tersedia">Tersedia</option>
+                                <option value="Menipis">Tipis / Menipis</option>
                                 <option value="Habis">Habis</option>
                             </select>
-                        </div>
-                    </div>
-
-                    {/* Ketersediaan Stok (kg) & Rasio Konversi */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-slate-700 block">
-                                Stok Awal (kg) <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                required
-                                type="text"
-                                inputMode="decimal"
-                                value={kuantitasKg}
-                                onChange={(e) => setKuantitasKg(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                placeholder="Contoh: 10,0"
-                                className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all"
-                            />
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-                                <span>Rasio (m/kg)</span>
-                                <span className="text-[10px] font-bold text-[#D25026]">
-                                    = {String((parsedKuantitas > 0 ? parsedKuantitas * parsedRasio : parsedRasio).toFixed(1)).replace(".", ",")} m
-                                </span>
-                            </label>
-                            <input
-                                required
-                                type="text"
-                                inputMode="decimal"
-                                value={rasioKonversi}
-                                onChange={(e) => setRasioKonversi(e.target.value.replace(/[^0-9,.]/g, ""))}
-                                placeholder="2,5"
-                                className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] focus:bg-white transition-all"
-                            />
                         </div>
                     </div>
 
@@ -326,34 +285,6 @@ export function CustomMaterialModalMobile({ form }: CustomMaterialModalMobilePro
                             />
                         </div>
                     </div>
-
-                    {/* Estimasi Produksi Ringkas */}
-                    {parsedKuantitas > 0 && (
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                            <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                                    Estimasi Kapasitas Produksi
-                                </span>
-                                <span className="text-xs font-black text-[#D25026]">
-                                    Total {(parsedKuantitas * parsedRasio).toFixed(1)} meter
-                                </span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2 text-[11px]">
-                                <div className="bg-white p-2 rounded-lg border border-slate-100 flex justify-between">
-                                    <span className="text-slate-500 font-medium">Pendek S-2XL:</span>
-                                    <span className="font-bold text-blue-700">
-                                        ~{Math.floor(parsedKuantitas * (parsedRasio / 0.8333))} pcs
-                                    </span>
-                                </div>
-                                <div className="bg-white p-2 rounded-lg border border-slate-100 flex justify-between">
-                                    <span className="text-slate-500 font-medium">Panjang S-2XL:</span>
-                                    <span className="font-bold text-indigo-700">
-                                        ~{Math.floor(parsedKuantitas * (parsedRasio / 1.25))} pcs
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
 
                     {/* Karakteristik Bahan */}
                     <div className="space-y-1.5">

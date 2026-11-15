@@ -73,8 +73,9 @@ export function useBahanBaju() {
                 valA = a.nama.toLowerCase();
                 valB = b.nama.toLowerCase();
             } else if (sortColumn === "stok") {
-                valA = a.kuantitasKg;
-                valB = b.kuantitasKg;
+                const rank = (s?: string) => s === "Tersedia" ? 3 : (s === "Menipis" || s === "Tipis") ? 2 : 1;
+                valA = rank(a.status);
+                valB = rank(b.status);
             } else if (sortColumn === "harga") {
                 valA = a.harga || 0;
                 valB = b.harga || 0;

@@ -58,6 +58,9 @@ export function formatBahanToProduct(bahan: any, index: number = 0): ProductItem
   const displayTitle = bahan.nama ? bahan.nama.trim() : "Bahan Baju";
   const uuid = generateBahanUuid(bahan.id, bahan.uuid);
 
+  const normalizedStatus = String(bahan.status || "Tersedia").trim();
+  const isOut = normalizedStatus.toLowerCase() === "habis";
+
   return {
     id: bahan.id,
     uuid,
@@ -66,12 +69,12 @@ export function formatBahanToProduct(bahan: any, index: number = 0): ProductItem
     category: getCategoryByName(bahan.nama),
     price: rawPrice,
     discount_price: undefined,
-    stock: Number(bahan.kuantitasKg) || 0,
+    stock: isOut ? 0 : 1,
     rasioKonversi: Number(bahan.rasioKonversi) || 2.5,
-    status: bahan.status || "Tersedia",
+    status: normalizedStatus,
     brand: "FCSV Authentic",
     is_featured: true,
-    is_active: bahan.status !== "Habis" && Number(bahan.kuantitasKg) > 0,
+    is_active: !isOut,
     is_best_deal: false,
     image,
     short_description: bahan.deskripsi || "",

@@ -1,34 +1,66 @@
-export type DesainFilterTab = "ALL" | "WAITING" | "PROCESSING" | "COMPLETED";
+import type { OrderMember, BahanItem } from "./monitoringPesanan";
+import type { OrderPayment } from "./payment";
 
 export interface DesainPlayerInfo {
     name: string;
-    number: string;
+    number: string | number;
     size: string;
-    sleeve?: string;
 }
 
 export interface DesainOrderItem {
     id: string;
     rawId: number;
     customer: string;
+    customerId?: number;
+    customerPhone?: string | null;
+    designer: string;
     product: string;
+    productId: number | null;
     qty: number;
     status: string;
-    queueNumber: string;
-    isWorking: boolean;
-    mockupUrl: string | null;
-    designStatus: string | null;
-    designFeedback: string | null;
-    layoutUrl: string | null;
-    layoutStatus: string | null;
-    layoutFeedback: string | null;
+    queueNumber?: string | number;
+    isWorking?: boolean;
+    date: string;
     dateTime: string;
+    createdAt?: string;
     playerInfo: DesainPlayerInfo[];
+    details: OrderMember[];
     designNote?: string;
+    adminNote?: string;
     designUrl?: string;
-    customerId?: number | string;
-    totalAmount?: number;
+    videoUrl?: string;
+    mockupUrl?: string | null;
+    designStatus?: string;
+    designFeedback?: string | null;
+    layoutUrl?: string | null;
+    layoutStatus?: string;
+    layoutFeedback?: string | null;
+    printUrl?: string;
+    finishingUrl?: string;
+    paymentType?: "FULL" | "DP" | string;
+    paidAmount?: number;
+    remainingAmount?: number;
+    totalAmount: number;
+    subtotalAmount?: number;
+    discount?: number;
+    materialId?: number | null;
+    materialName?: string | null;
+    materialPrice?: number | null;
+    shippingMethod?: string;
+    shippingAddress?: string;
+    payments?: OrderPayment[];
 }
+
+export type DesainFilterTab = "ALL" | "WAITING" | "PROCESSING" | "COMPLETED";
+
+export type DesainSortOption =
+    | "queue"
+    | "newest"
+    | "oldest"
+    | "name-asc"
+    | "name-desc"
+    | "qty-highest"
+    | "qty-lowest";
 
 export interface DesainConfirmModalState {
     isOpen: boolean;
@@ -41,6 +73,7 @@ export interface UseDashboardDesainReturn {
     user: any;
     fileInputRef: React.RefObject<HTMLInputElement | null>;
     orders: DesainOrderItem[];
+    bahanList: BahanItem[];
     loading: boolean;
     selectedOrder: DesainOrderItem | null;
     setSelectedOrder: React.Dispatch<React.SetStateAction<DesainOrderItem | null>>;
@@ -50,7 +83,19 @@ export interface UseDashboardDesainReturn {
     setSearchInput: React.Dispatch<React.SetStateAction<string>>;
     searchQuery: string;
     setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
+    debouncedSearchQuery: string;
+    sortBy: DesainSortOption;
+    setSortBy: React.Dispatch<React.SetStateAction<DesainSortOption>>;
+    showSortDropdown: boolean;
+    setShowSortDropdown: React.Dispatch<React.SetStateAction<boolean>>;
+    sortDropdownRef: React.RefObject<HTMLDivElement | null>;
+    expandedOrderRowId: number | null;
+    setExpandedOrderRowId: React.Dispatch<React.SetStateAction<number | null>>;
+    subSearchQueries: Record<number, string>;
+    debouncedSubSearchQueries: Record<number, string>;
+    setSubSearch: (orderId: number, query: string) => void;
     uploading: boolean;
+    isPrinting: boolean;
     toast: { title: string; variant: "success" | "destructive" } | null;
     setToast: React.Dispatch<
         React.SetStateAction<{ title: string; variant: "success" | "destructive" } | null>
@@ -62,21 +107,45 @@ export interface UseDashboardDesainReturn {
     setConfirmModal: React.Dispatch<React.SetStateAction<DesainConfirmModalState>>;
     filteredOrders: DesainOrderItem[];
     sortedOrders: DesainOrderItem[];
-    canUpload: boolean | null;
-    canUploadLayout: boolean | null;
+    canUpload: boolean;
+    canUploadLayout: boolean;
+    handlePrintInvoice: () => Promise<void>;
     handleUpdateStatus: (id: number, newStatus: string, isWorking?: boolean) => void;
     handleCancelMockup: () => Promise<void>;
-    handleUploadMockup: (
-        fileOrEvent: File | React.ChangeEvent<HTMLInputElement>,
-    ) => Promise<void>;
+    handleUploadMockup: (fileOrEvent: File | React.ChangeEvent<HTMLInputElement>) => Promise<void>;
     handleCancelLayout: () => Promise<void>;
-    handleUploadLayout: (
-        fileOrEvent: File | React.ChangeEvent<HTMLInputElement>,
+    handleUploadLayout: (fileOrEvent: File | React.ChangeEvent<HTMLInputElement>) => Promise<void>;
+    handleToggleMemberStatus: (
+        orderId: number,
+        detailId: number,
+        field: "statusBaju" | "statusCelana"
     ) => Promise<void>;
-    requestConfirmation: (
-        title: string,
-        message: string,
-        onConfirm: () => void,
-    ) => void;
+    handleUpdateNotesAndVideo: (
+        orderId: number,
+        payload: { videoUrl?: string; adminNote?: string; designNote?: string }
+    ) => Promise<boolean>;
+    handleAddMember: (
+        orderId: number,
+        memberData: {
+            playerName: string;
+            playerNumber?: string;
+            playerSize: string;
+            statusBaju?: boolean;
+            statusCelana?: boolean;
+        }
+    ) => Promise<boolean>;
+    handleEditMember: (
+        orderId: number,
+        detailId: number,
+        memberData: {
+            playerName?: string;
+            playerNumber?: string;
+            playerSize?: string;
+            statusBaju?: boolean;
+            statusCelana?: boolean;
+        }
+    ) => Promise<boolean>;
+    handleDeleteMember: (orderId: number, detailId: number) => Promise<boolean>;
+    requestConfirmation: (title: string, message: string, onConfirm: () => void) => void;
     getStatusStyle: (status: string) => string;
 }

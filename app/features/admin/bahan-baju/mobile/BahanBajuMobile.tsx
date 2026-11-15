@@ -102,16 +102,14 @@ export function BahanBajuMobile() {
                                                             <div className="flex flex-col gap-1.5 shrink-0">
                                                                 <div className="flex flex-col gap-1 shrink-0 items-end">
                                                                     <span className={cn(
-                                                                        "inline-flex items-center px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider",
-                                                                        item.status === "Tersedia" ? "bg-green-50 text-green-700 border border-green-100" : "bg-red-50 text-red-700 border border-red-100"
+                                                                        "inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border",
+                                                                        item.status === "Tersedia"
+                                                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                            : item.status === "Menipis" || item.status === "Tipis"
+                                                                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                              : "bg-red-50 text-red-700 border-red-200"
                                                                     )}>
-                                                                        {item.status}
-                                                                    </span>
-                                                                    <span className="text-[10px] font-bold text-slate-700 mt-1">
-                                                                        {item.kuantitasKg} kg
-                                                                    </span>
-                                                                    <span className="text-[9px] font-medium text-slate-400 italic">
-                                                                        ~ {(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m
+                                                                        {item.status || "Tersedia"}
                                                                     </span>
                                                                 </div>
                                                                 <div className="bg-orange-50 px-2 py-1 rounded border border-orange-100 flex flex-col items-center min-w-[40px] mt-1">
@@ -203,16 +201,14 @@ export function BahanBajuMobile() {
                                                             <div className="flex flex-col gap-1.5 shrink-0">
                                                                 <div className="flex flex-col gap-1 shrink-0 items-end">
                                                                     <span className={cn(
-                                                                        "inline-flex items-center px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider",
-                                                                        item.status === "Tersedia" ? "bg-green-50 text-green-700 bg-green-50 border border-green-100" : "bg-red-50 text-red-700 bg-red-50 border border-red-100"
+                                                                        "inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border",
+                                                                        item.status === "Tersedia"
+                                                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                                            : item.status === "Menipis" || item.status === "Tipis"
+                                                                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                                              : "bg-red-50 text-red-700 border-red-200"
                                                                     )}>
-                                                                        {item.status}
-                                                                    </span>
-                                                                    <span className="text-[10px] font-bold text-slate-700 mt-1">
-                                                                        {item.kuantitasKg} kg
-                                                                    </span>
-                                                                    <span className="text-[9px] font-medium text-slate-400 italic">
-                                                                        ~ {(item.kuantitasKg * (item.rasioKonversi || 2.5)).toFixed(1)} m
+                                                                        {item.status || "Tersedia"}
                                                                     </span>
                                                                 </div>
                                                                 <div className="bg-blue-50 px-2 py-1 rounded border border-blue-100 flex flex-col items-center min-w-[40px] mt-1">
@@ -291,14 +287,6 @@ export function BahanBajuMobile() {
                                                         <Info className="w-3 h-3 text-slate-400" />
                                                         <span className="text-[10px] text-slate-500 italic leading-relaxed">{hist.keterangan || "-"}</span>
                                                     </div>
-                                                </div>
-                                                <div className="text-right">
-                                                    <div className="font-mono text-xs font-black">
-                                                        {hist.aksi === 'TAMBAH' ? <span className="text-emerald-600">+{hist.jumlah} kg</span> : 
-                                                         (hist.aksi === 'KURANG' || hist.aksi === 'RUSAK' || hist.aksi === 'HAPUS') ? <span className="text-red-600">-{hist.jumlah} kg</span> : 
-                                                         <span className="text-slate-400">{hist.jumlah} kg</span>}
-                                                    </div>
-                                                    <div className="text-[9px] font-bold text-slate-400 mt-0.5 whitespace-nowrap">Akhir: {hist.stokAkhir} kg</div>
                                                 </div>
                                             </div>
                                         </div>

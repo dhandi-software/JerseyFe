@@ -26,7 +26,7 @@ export function CustomJerseyDesktop({ title }: { title: string }) {
                 </div>
                 <div className="flex gap-4">
                     <div className="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
-                        <div className="w-2 h-2 rounded-full bg-[#D25026] animate-pulse"></div>
+                        <div className="w-2 h-2 rounded-full bg-[#D25026]"></div>
                         <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest italic">Service Online</span>
                     </div>
                 </div>

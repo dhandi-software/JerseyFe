@@ -2,11 +2,11 @@ import { useState, useMemo } from "react";
 import { Users, Plus, FileText, Search } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { downloadPlayersPDF } from "~/lib/sizeUtils";
-import type { MonitoringOrder, OrderMember } from "~/types";
+import type { MonitoringOrder, DesainOrderItem, OrderMember } from "~/types";
 import { AddMemberDialog, EditMemberDialog, MemberTableRow, MemberMobileCard, MemberBulkActions } from "./members";
 
 interface OrderMembersSectionProps {
-    order: MonitoringOrder;
+    order: MonitoringOrder | DesainOrderItem;
     variant?: "desktop" | "mobile";
     onToggleStatus?: (orderId: number, detailId: number, field: "statusBaju" | "statusCelana") => void;
     onAddMember?: (orderId: number, data: { playerName: string; playerNumber?: string; playerSize: string; statusBaju?: boolean; statusCelana?: boolean }) => Promise<any>;

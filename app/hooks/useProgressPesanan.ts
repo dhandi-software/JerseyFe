@@ -144,6 +144,28 @@ export function useProgressPesanan(): UseProgressPesananReturn {
         }
     };
 
+    const handlePaymentAdded = (updatedOrderData: {
+        id?: number;
+        rawId?: number;
+        paidAmount: number;
+        remainingAmount: number;
+        paymentType: string;
+        paymentUrl?: string;
+    }) => {
+        if (!selectedOrder) return;
+        syncUpdatedOrder({
+            ...selectedOrder,
+            paidAmount: updatedOrderData.paidAmount,
+            remainingAmount: updatedOrderData.remainingAmount,
+            paymentType: updatedOrderData.paymentType,
+            paymentUrl: updatedOrderData.paymentUrl || selectedOrder.paymentUrl,
+        });
+        sharedActions.setToast({
+            title: "Bukti pembayaran berhasil dikirim!",
+            variant: "success",
+        });
+    };
+
     const getCurrentStageIndex = (status?: string) => {
         const s = status || selectedOrder?.status;
         if (!s) return -1;
@@ -164,6 +186,7 @@ export function useProgressPesanan(): UseProgressPesananReturn {
         handleApproveLayout,
         handleUnapproveLayout,
         handleRevisiLayout,
+        handlePaymentAdded,
         getCurrentStageIndex,
         stages: PROGRESS_STAGES,
     };
