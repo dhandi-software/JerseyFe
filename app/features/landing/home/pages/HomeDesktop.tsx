@@ -87,16 +87,6 @@ export function HomeDesktop() {
                     onScrollToAbout={scrollToAbout}
                 />
 
-                <HomeCompanyProfileBanner
-                    companyProfile={companyProfile}
-                    variant="desktop"
-                />
-
-                <HomeProductionWorkflowSection
-                    stages={companyProfile.productionStages}
-                    variant="desktop"
-                />
-
                 <HomeCategoryStripSection
                     categories={categoriesStrip}
                     activeCategoryId={activeCategoryStrip}
@@ -107,7 +97,7 @@ export function HomeDesktop() {
                 <section
                     id="katalog-produk"
                     aria-label="Katalog Produk FCSV"
-                    className="space-y-5 pt-2"
+                    className="space-y-5 pt-1 scroll-mt-24"
                 >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-baseline gap-2.5">
@@ -271,6 +261,16 @@ export function HomeDesktop() {
                         </div>
                     </div>
                 </section>
+
+                <HomeCompanyProfileBanner
+                    companyProfile={companyProfile}
+                    variant="desktop"
+                />
+
+                <HomeProductionWorkflowSection
+                    stages={companyProfile.productionStages}
+                    variant="desktop"
+                />
             </div>
         </div>
     );

@@ -1,10 +1,5 @@
 import { UploadCloud } from "lucide-react";
-import type { DesainConfirmModalState } from "~/types";
-
-interface DesainConfirmModalProps {
-    modal: DesainConfirmModalState;
-    onClose: () => void;
-}
+import type { DesainConfirmModalProps, DesainWindowDropOverlayProps } from "~/features/desain/types";
 
 export function DesainConfirmModal({ modal, onClose }: DesainConfirmModalProps) {
     if (!modal.isOpen) return null;
@@ -37,10 +32,7 @@ export function DesainConfirmModal({ modal, onClose }: DesainConfirmModalProps) 
     );
 }
 
-interface DesainWindowDropOverlayProps {
-    visible: boolean;
-    targetLabel: string;
-}
+
 
 export function DesainWindowDropOverlay({ visible, targetLabel }: DesainWindowDropOverlayProps) {
     if (!visible) return null;

@@ -1,11 +1,23 @@
 import { Button } from "~/components/ui/button";
-import { Save, X, Loader2, ArrowLeft, ImagePlus } from "lucide-react";
+import {
+    Save,
+    X,
+    Loader2,
+    ArrowLeft,
+    ImagePlus,
+    FileText,
+    Trash2,
+} from "lucide-react";
 import { Toast } from "~/components/ui/toast";
+import { cn } from "~/lib/utils";
 import { useBahanBajuEdit } from "~/hooks/useBahanBajuEdit";
+import { BahanStatusSelect } from "../components/BahanStatusSelect";
 
 export function BahanBajuEditDesktop() {
     const {
         id,
+        actorRoleLabel,
+        actorName,
         backPath,
         loading,
         isSubmitting,
@@ -36,298 +48,407 @@ export function BahanBajuEditDesktop() {
         navigate,
     } = useBahanBajuEdit();
 
-
     if (loading) {
         return (
-            <div className="w-full min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-6">
-                <div className="relative">
-                    <div className="w-20 h-20 rounded-full border-4 border-slate-100 border-t-blue-500 animate-spin"></div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-10 h-10 bg-white rounded-full shadow-sm"></div>
-                    </div>
-                </div>
-                <p className="text-sm font-black text-slate-400 uppercase tracking-[0.3em] italic animate-pulse">Syncing Data...</p>
+            <div className="w-full min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-slate-400" />
+                <p className="text-xs font-semibold text-slate-500">
+                    Memuat data bahan baju...
+                </p>
             </div>
         );
     }
 
     return (
-        <div className="w-full min-h-screen bg-[#F8FAFC] font-geist p-12 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-500/5 rounded-full blur-[120px] -mr-80 -mt-80"></div>
-            
-            {toast && <Toast title={toast.title} variant={toast.variant} onClose={() => setToast(null)} />}
-            
-            <div className="w-full relative z-10">
-                <Button 
-                    variant="ghost" 
-                    onClick={() => navigate(backPath)}
-                    className="mb-10 text-slate-500 hover:text-slate-900 rounded-2xl px-6 bg-white shadow-sm border border-slate-100 group transition-all"
-                >
-                    <ArrowLeft className="w-4 h-4 mr-3 group-hover:-translate-x-1 transition-transform" />
-                    <span className="font-bold text-sm tracking-tight uppercase">Kembali</span>
-                </Button>
+        <div className="w-full min-h-screen bg-[#F8FAFC] font-sans p-6 lg:p-10">
+            {toast && (
+                <Toast
+                    title={toast.title}
+                    variant={toast.variant}
+                    onClose={() => setToast(null)}
+                />
+            )}
 
-                <div className="bg-white p-10 rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/40">
-                    <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                        <div>
-                            <div className="inline-flex items-center px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-[9px] font-black uppercase tracking-[0.2em] mb-3">
-                                Inventory Management / Update
-                            </div>
-                            <h1 className="text-3xl font-black italic uppercase tracking-tighter text-slate-900 leading-none">Edit Bahan Baku</h1>
-                            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-2 italic leading-relaxed">Perbarui informasi spesifikasi atau sesuaikan stok fisik di gudang.</p>
+            <div className="max-w-[1536px] mx-auto space-y-6">
+                <header className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                            <button
+                                type="button"
+                                onClick={() => navigate(backPath)}
+                                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-950 transition-colors cursor-pointer"
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                                <span>Manajemen Bahan Baju</span>
+                            </button>
+                            <span>/</span>
+                            <span className="text-slate-900 font-bold">
+                                Edit Bahan
+                            </span>
                         </div>
-                        {id && (
-                            <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-right shrink-0">
-                                <span className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">Unique ID (UUID)</span>
-                                <span className="block text-xs font-mono font-bold text-slate-700 mt-0.5">{id}</span>
-                            </div>
-                        )}
+                        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+                            Perbarui Spesifikasi Bahan Baju
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-600">
+                            Perbarui detail katalog, status ketersediaan, atau bukti nota dan catat alasan perubahan.
+                        </p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-8">
-                        <div className="grid grid-cols-12 gap-8">
-                            {/* Image Upload Area */}
-                            <div className="col-span-4 space-y-4">
-                                <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1 flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                    Katalog Visual
-                                </label>
-                                <div className="relative group w-full aspect-square rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-white hover:border-orange-400 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col items-center justify-center overflow-hidden cursor-pointer">
-                                    {imagePreview ? (
-                                        <>
-                                            <img src={imagePreview} alt="Preview" className="w-full h-full object-cover transition-transform duration-550 group-hover:scale-105" />
-                                            <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
-                                                <Button 
-                                                    type="button"
-                                                    variant="destructive"
-                                                    onClick={(e) => { e.stopPropagation(); handleRemoveImage(); }}
-                                                    className="rounded-xl font-bold uppercase tracking-widest text-[10px] px-6 h-10 shadow-lg"
-                                                >
-                                                    Ganti Gambar
-                                                </Button>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="flex flex-col items-center justify-center p-6 text-center space-y-4">
-                                            <div className="w-16 h-16 rounded-2xl bg-white shadow flex items-center justify-center text-slate-300 group-hover:text-orange-500 group-hover:scale-105 transition-all duration-300">
-                                                <ImagePlus className="w-6 h-6" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <span className="block text-xs font-black text-slate-900 uppercase">Upload Katalog</span>
-                                                <span className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest">Max file size: 5MB</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                    <input 
-                                        type="file" 
-                                        accept="image/*"
-                                        onChange={handleImageChange}
-                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                    />
-                                </div>
-
-                                <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1 flex items-center gap-2 mt-6">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                    Upload Bukti Nota
-                                </label>
-                                <div className="relative group w-full aspect-square rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-white hover:border-orange-400 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 flex flex-col items-center justify-center overflow-hidden cursor-pointer">
-                                    {buktiNotaPreview && !deleteBuktiNota && !buktiNotaFile ? (
-                                        <>
-                                            {buktiNotaPreview.endsWith('.pdf') ? (
-                                                <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
-                                                    <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500">
-                                                        <span className="font-black text-lg">PDF</span>
-                                                    </div>
-                                                    <span className="block text-[10px] font-bold text-slate-600 truncate w-full px-4">Nota Lama</span>
-                                                </div>
-                                            ) : (
-                                                <img src={buktiNotaPreview} alt="Preview Nota" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                                            )}
-                                            <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center backdrop-blur-sm gap-2">
-                                                <a href={buktiNotaPreview} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="px-6 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold uppercase tracking-widest text-[10px] shadow-lg">Lihat Nota</a>
-                                                <Button 
-                                                    type="button"
-                                                    variant="destructive"
-                                                    onClick={(e) => { e.stopPropagation(); handleRemoveBuktiNota(); }}
-                                                    className="rounded-xl font-bold uppercase tracking-widest text-[10px] px-6 h-9 shadow-lg mt-2"
-                                                >
-                                                    Ganti Nota
-                                                </Button>
-                                            </div>
-                                        </>
-                                    ) : buktiNotaPreview && buktiNotaFile ? (
-                                        <>
-                                            <img src={buktiNotaPreview} alt="Preview Nota Baru" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                                            <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
-                                                <Button 
-                                                    type="button"
-                                                    variant="destructive"
-                                                    onClick={(e) => { e.stopPropagation(); handleRemoveBuktiNota(); }}
-                                                    className="rounded-xl font-bold uppercase tracking-widest text-[10px] px-6 h-9 shadow-lg"
-                                                >
-                                                    Batal Ganti
-                                                </Button>
-                                            </div>
-                                        </>
-                                    ) : buktiNotaFile && buktiNotaFile.type === 'application/pdf' ? (
-                                        <>
-                                            <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
-                                                <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500">
-                                                    <span className="font-black text-lg">PDF</span>
-                                                </div>
-                                                <span className="block text-[10px] font-bold text-slate-600 truncate w-full px-4">{buktiNotaFile.name}</span>
-                                            </div>
-                                            <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
-                                                <Button 
-                                                    type="button"
-                                                    variant="destructive"
-                                                    onClick={(e) => { e.stopPropagation(); handleRemoveBuktiNota(); }}
-                                                    className="rounded-xl font-bold uppercase tracking-widest text-[10px] px-6 h-9 shadow-lg"
-                                                >
-                                                    Batal Ganti
-                                                </Button>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="flex flex-col items-center justify-center p-4 text-center space-y-3">
-                                            <div className="w-10 h-10 rounded-2xl bg-slate-50 shadow flex items-center justify-center text-slate-350 group-hover:text-orange-500 group-hover:scale-105 transition-all duration-300">
-                                                <ImagePlus className="w-4 h-4" />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <span className="block text-[10px] font-black text-slate-900 uppercase">Upload Nota</span>
-                                                <span className="block text-[8px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">JPG, PNG, PDF<br/>Max: 5MB</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {(!buktiNotaPreview || deleteBuktiNota || buktiNotaFile) && (
-                                        <input 
-                                            type="file" 
-                                            accept=".jpg,.jpeg,.png,.pdf"
-                                            onChange={handleBuktiNotaChange}
-                                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                        />
-                                    )}
-                                </div>
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        {id && (
+                            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-right">
+                                <span className="block text-[10px] font-medium text-slate-500">
+                                    Kode Referensi
+                                </span>
+                                <span className="block text-xs font-mono font-bold text-slate-800">
+                                    {id}
+                                </span>
                             </div>
+                        )}
+                        <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-2 text-right">
+                            <span className="block text-[10px] font-medium text-slate-500">
+                                Pencatat Riwayat (Aktor)
+                            </span>
+                            <span className="block text-xs sm:text-sm font-bold text-slate-900">
+                                {actorRoleLabel} ({actorName})
+                            </span>
+                        </div>
+                    </div>
+                </header>
 
-                            {/* Text Inputs Area */}
-                            <div className="col-span-8 space-y-6">
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1">Nama Bahan</label>
-                                        <input 
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div className="lg:col-span-8 space-y-6">
+                            {/* Langkah 1 */}
+                            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 space-y-5">
+                                <div className="border-b border-slate-200 pb-4">
+                                    <span className="text-xs font-bold text-slate-500">
+                                        Bagian 1 dari 3
+                                    </span>
+                                    <h2 className="text-base sm:text-lg font-bold text-slate-950">
+                                        Identitas & Spesifikasi Katalog
+                                    </h2>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div className="space-y-1.5 sm:col-span-2">
+                                        <label className="block text-xs font-bold text-slate-800">
+                                            Nama Bahan Kain <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
                                             required
-                                            type="text" 
+                                            type="text"
                                             value={nama}
                                             onChange={(e) => setNama(e.target.value)}
-                                            className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                                            className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1">Harga Satuan (Rp)</label>
+
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="status-bahan"
+                                            className="block text-xs font-bold text-slate-800"
+                                        >
+                                            Status Ketersediaan Bahan <span className="text-red-500">*</span>
+                                        </label>
+                                        <BahanStatusSelect
+                                            id="status-bahan"
+                                            value={status}
+                                            onChange={setStatus}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="block text-xs font-bold text-slate-800">
+                                            Harga Jual Satuan di Katalog (Rp) <span className="text-red-500">*</span>
+                                        </label>
                                         <div className="relative">
-                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-black italic">Rp</span>
-                                            <input 
+                                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">
+                                                Rp
+                                            </span>
+                                            <input
                                                 required
-                                                type="text" 
+                                                type="text"
                                                 value={formatThousands(harga)}
                                                 onChange={(e) => {
                                                     const val = e.target.value.replace(/[^0-9]/g, "");
                                                     setHarga(val === "" ? "" : Number(val));
                                                 }}
-                                                className="w-full h-11 pl-10 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                                                className="w-full h-11 pl-9 pr-3.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
                                             />
                                         </div>
                                     </div>
-                                </div>
 
-
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1">Status Ketersediaan</label>
-                                        <select 
-                                            required
-                                            value={status}
-                                            onChange={(e) => setStatus(e.target.value)}
-                                            className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                                        >
-                                            <option value="Tersedia">Tersedia</option>
-                                            <option value="Menipis">Tipis / Menipis</option>
-                                            <option value="Habis">Habis</option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-black text-orange-600 uppercase tracking-widest italic ml-1 flex items-center gap-2">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                            Total Harga Beli / Modal Keseluruhan (Rp)
+                                    <div className="space-y-1.5 sm:col-span-2">
+                                        <label className="block text-xs font-bold text-slate-800">
+                                            Karakteristik & Deskripsi Bahan
                                         </label>
-                                        <div className="relative">
-                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-black italic">Rp</span>
-                                            <input 
+                                        <textarea
+                                            value={deskripsi}
+                                            onChange={(e) => setDeskripsi(e.target.value)}
+                                            className="w-full min-h-[100px] p-3.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 resize-y focus:outline-none focus:ring-2 focus:ring-slate-900 leading-relaxed"
+                                        />
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Langkah 2 */}
+                            <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 space-y-5">
+                                <div className="border-b border-slate-200 pb-4">
+                                    <span className="text-xs font-bold text-slate-500">
+                                        Bagian 2 dari 3
+                                    </span>
+                                    <h2 className="text-base sm:text-lg font-bold text-slate-950">
+                                        Data Pembelian, Bukti Nota & Catatan Perubahan
+                                    </h2>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
+                                    <div className="space-y-4">
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs font-bold text-slate-800">
+                                                Total Harga Beli / Modal Bahan (Rp) <span className="text-red-500">*</span>
+                                            </label>
+                                            <div className="relative">
+                                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">
+                                                    Rp
+                                                </span>
+                                                <input
+                                                    required
+                                                    type="text"
+                                                    value={formatThousands(hargaBeli)}
+                                                    onChange={(e) => {
+                                                        const val = e.target.value.replace(/[^0-9]/g, "");
+                                                        setHargaBeli(val === "" ? "" : Number(val));
+                                                    }}
+                                                    className="w-full h-11 pl-9 pr-3.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                            <label className="block text-xs font-bold text-slate-800">
+                                                Catatan Alasan Perubahan (Wajib) <span className="text-red-500">*</span>
+                                            </label>
+                                            <input
                                                 required
-                                                type="text" 
-                                                value={formatThousands(hargaBeli)}
-                                                onChange={(e) => {
-                                                    const val = e.target.value.replace(/[^0-9]/g, "");
-                                                    setHargaBeli(val === "" ? "" : Number(val));
-                                                }}
-                                                placeholder="100.000"
-                                                className="w-full h-11 pl-10 pr-4 bg-orange-50 border border-orange-200 rounded-xl text-sm font-semibold text-orange-900 focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all placeholder:text-orange-300 shadow-sm"
+                                                type="text"
+                                                value={keteranganUbah}
+                                                onChange={(e) => setKeteranganUbah(e.target.value)}
+                                                placeholder="Contoh: Perubahan status stok menjadi Menipis / Revisi harga"
+                                                className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 placeholder:text-slate-400"
                                             />
                                         </div>
                                     </div>
+
+                                    <div className="space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="block text-xs font-bold text-slate-800">
+                                                Lampiran Bukti Nota
+                                            </label>
+                                            {buktiNotaPreview && !deleteBuktiNota && (
+                                                <div className="flex items-center gap-3">
+                                                    <a
+                                                        href={buktiNotaPreview}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-xs font-semibold text-blue-600 hover:underline"
+                                                    >
+                                                        Lihat Nota
+                                                    </a>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleRemoveBuktiNota}
+                                                        className="text-xs font-semibold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                                    >
+                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                        <span>Ganti / Hapus</span>
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="relative w-full min-h-[140px] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 transition-colors flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+                                            {buktiNotaPreview && !deleteBuktiNota ? (
+                                                buktiNotaPreview.endsWith(".pdf") ||
+                                                buktiNotaFile?.type === "application/pdf" ? (
+                                                    <div className="w-full flex items-center gap-3.5 text-left">
+                                                        <div className="w-14 h-14 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
+                                                            <FileText className="w-5 h-5" />
+                                                            <span className="text-[9px] font-bold uppercase mt-0.5">
+                                                                PDF
+                                                            </span>
+                                                        </div>
+                                                        <div className="min-w-0 flex-1 space-y-1">
+                                                            <p className="text-xs font-bold text-slate-900 truncate">
+                                                                {buktiNotaFile?.name || "Dokumen Nota Tersimpan"}
+                                                            </p>
+                                                            <p className="text-[11px] text-slate-500">
+                                                                Klik Ganti / Hapus di atas untuk mengubah file nota.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-full flex items-center gap-3.5 text-left">
+                                                        <img
+                                                            src={buktiNotaPreview}
+                                                            alt="Pratinjau Nota"
+                                                            className="w-20 h-20 rounded-lg object-cover border border-slate-200 shrink-0 bg-white"
+                                                        />
+                                                        <div className="min-w-0 flex-1 space-y-1">
+                                                            <p className="text-xs font-bold text-slate-900 truncate">
+                                                                {buktiNotaFile?.name || "Bukti Nota Tersimpan"}
+                                                            </p>
+                                                            <p className="text-[11px] text-slate-500">
+                                                                Klik Ganti / Hapus di atas jika ingin mengganti file.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            ) : (
+                                                <div className="space-y-1.5 py-2">
+                                                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 mx-auto">
+                                                        <ImagePlus className="w-5 h-5" />
+                                                    </div>
+                                                    <p className="text-xs font-bold text-slate-800">
+                                                        Unggah Bukti Nota Baru
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500">
+                                                        Format JPG, PNG, atau PDF (Maks. 5MB)
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {(!buktiNotaPreview || deleteBuktiNota) && (
+                                                <input
+                                                    type="file"
+                                                    accept=".jpg,.jpeg,.png,.pdf"
+                                                    onChange={handleBuktiNotaChange}
+                                                    aria-label="Unggah Bukti Nota"
+                                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                                />
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                                
-                                <div className="space-y-2">
-                                    <label className="text-xs font-black text-slate-400 uppercase tracking-widest italic ml-1">Karakteristik Bahan</label>
-                                    <textarea 
-                                        value={deskripsi}
-                                        onChange={(e) => setDeskripsi(e.target.value)}
-                                        className="w-full min-h-[120px] p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-650 resize-none focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-400 focus:bg-white transition-all leading-relaxed shadow-sm"
+                            </section>
+                        </div>
+
+                        {/* Langkah 3 */}
+                        <div className="lg:col-span-4 space-y-6">
+                            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+                                <div className="border-b border-slate-200 pb-4 flex items-center justify-between">
+                                    <div>
+                                        <span className="text-xs font-bold text-slate-500">
+                                            Bagian 3 dari 3
+                                        </span>
+                                        <h2 className="text-base font-bold text-slate-950">
+                                            Foto Sampel Katalog
+                                        </h2>
+                                    </div>
+                                    {imagePreview && (
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveImage}
+                                            className="text-xs font-semibold text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                            <span>Ganti Foto</span>
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="relative w-full aspect-[4/3] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 transition-colors flex flex-col items-center justify-center overflow-hidden">
+                                    {imagePreview ? (
+                                        <img
+                                            src={imagePreview}
+                                            alt="Pratinjau Katalog"
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="p-6 text-center space-y-2">
+                                            <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 mx-auto">
+                                                <ImagePlus className="w-5 h-5" />
+                                            </div>
+                                            <p className="text-xs font-bold text-slate-800">
+                                                Unggah Foto Sampel Bahan
+                                            </p>
+                                            <p className="text-[11px] text-slate-500">
+                                                Format JPG atau PNG (Maks. 5MB)
+                                            </p>
+                                        </div>
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleImageChange}
+                                        aria-label="Unggah Foto Katalog"
+                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-xs font-black text-orange-650 uppercase tracking-widest italic ml-1">Log Catatan Perubahan (Wajib)</label>
-                                    <input 
-                                        required
-                                        type="text" 
-                                        value={keteranganUbah}
-                                        onChange={(e) => setKeteranganUbah(e.target.value)}
-                                        placeholder="Alasan perubahan (contoh: Perubahan status ketersediaan stok, revisi deskripsi)"
-                                        className="w-full h-11 px-4 bg-orange-50 border border-orange-100 rounded-xl text-sm font-semibold text-orange-850 focus:outline-none focus:ring-4 focus:ring-orange-500/5 focus:border-orange-400 focus:bg-white transition-all placeholder:text-orange-200 shadow-sm"
-                                    />
+                                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            Ringkasan Katalog
+                                        </span>
+                                        <span
+                                            className={cn(
+                                                "px-2.5 py-0.5 rounded-full text-[11px] font-bold border",
+                                                status === "Tersedia"
+                                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                    : status === "Menipis"
+                                                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                                                      : "bg-red-50 text-red-700 border-red-200",
+                                            )}
+                                        >
+                                            {status === "Menipis" ? "Tipis" : status}
+                                        </span>
+                                    </div>
+                                    <p className="text-sm font-bold text-slate-900 truncate">
+                                        {nama.trim() || "Nama bahan"}
+                                    </p>
+                                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                                        <span className="text-slate-500 font-medium">
+                                            Harga Katalog
+                                        </span>
+                                        <span className="font-bold text-slate-950">
+                                            {harga
+                                                ? `Rp ${formatThousands(harga)}`
+                                                : "Rp 0"}
+                                        </span>
+                                    </div>
                                 </div>
+                            </section>
+
+                            <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-end gap-3">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => navigate(backPath)}
+                                    className="h-11 px-5 border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl font-semibold text-xs flex-1"
+                                >
+                                    <X className="w-4 h-4 mr-1.5" />
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmitting || !keteranganUbah}
+                                    className="h-11 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-xs flex-1"
+                                >
+                                    {isSubmitting ? (
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                    ) : (
+                                        <>
+                                            <Save className="w-4 h-4 mr-1.5" />
+                                            Simpan Perubahan
+                                        </>
+                                    )}
+                                </Button>
                             </div>
                         </div>
-
-                        <div className="flex items-center justify-end gap-4 pt-6 border-t border-slate-100">
-                            <Button 
-                                type="button"
-                                variant="outline"
-                                onClick={() => navigate(backPath)}
-                                className="h-11 px-6 border-slate-200 hover:bg-slate-50 text-slate-500 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all flex items-center group"
-                            >
-                                <X className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" /> 
-                                Batal
-                            </Button>
-                            <Button 
-                                type="submit"
-                                disabled={isSubmitting || !keteranganUbah}
-                                className="h-11 px-8 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl font-bold uppercase tracking-widest text-[10px] shadow-md transition-all active:scale-95 flex items-center justify-center group"
-                            >
-                                {isSubmitting ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
-                                    <>
-                                        <Save className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" /> 
-                                        Simpan Perubahan
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
         </div>
     );

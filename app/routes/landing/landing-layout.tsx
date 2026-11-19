@@ -3,10 +3,12 @@ import type { ContextType } from "~/root";
 import Header from "~/components/template/Header";
 import Footer from "~/components/template/footer";
 import Navbar from "~/components/template/navbar";
+import { useMediaQuery } from "~/hooks/useMediaQuery";
 
 export default function LandingLayout() {
     const rootData = useRouteLoaderData<ContextType>("root");
-    const isMobile = rootData?.isMobile ?? false;
+    const isSmallViewport = useMediaQuery("(max-width: 767px)");
+    const isMobile = (rootData?.isMobile ?? false) || isSmallViewport;
     const location = useLocation();
 
     // Hide navbar on article detail pages

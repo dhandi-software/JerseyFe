@@ -108,8 +108,11 @@ export interface HomeCompanyProfileInfo {
     qualityCommitment: string;
     workshopAddress: string;
     operationalHours: string;
+    contactPersonLabel: string;
     whatsappDisplay: string;
     whatsappHref: string;
+    email: string;
+    emailHref: string;
     heroImage: string;
     leftCard: HomeCompanyHighlightCard;
     rightCard: HomeCompanyHighlightCard;
@@ -249,4 +252,35 @@ export interface UseFooterReturn {
     socialLinks: FooterSocialItem[];
     handleFooterLinkClick: (to: string) => void;
 }
+
+export interface VisiMisiItem {
+    number: string;
+    title: string;
+    description: string;
+}
+
+export interface VisiMisiPillarItem {
+    label: string;
+    value: string;
+    description: string;
+}
+
+export interface VisiMisiPageData {
+    companyName: string;
+    headline: string;
+    subtitle: string;
+    visionTitle: string;
+    visionStatement: string;
+    visionSupportingText: string;
+    pillarsTitle: string;
+    pillars: VisiMisiPillarItem[];
+    missionTitle: string;
+    missionSubtitle: string;
+    missions: VisiMisiItem[];
+    workshopAddress: string;
+    operationalHours: string;
+    whatsappDisplay: string;
+    whatsappHref: string;
+}
+
 

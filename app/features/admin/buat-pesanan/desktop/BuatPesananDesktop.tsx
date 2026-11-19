@@ -20,7 +20,9 @@ import {
     PasteListDialog, 
     ResetTableDialog, 
     DesignAndShippingSectionDesktop, 
-    NavigationFooterDesktop 
+    NavigationFooterDesktop,
+    MaterialImagePreviewModal,
+    Step1ConfirmDialog
 } from "../components";
 
 export function BuatPesananDesktop({ title }: { title: string }) {
@@ -32,6 +34,11 @@ export function BuatPesananDesktop({ title }: { title: string }) {
         step,
         setStep,
         handleNextStep,
+        isConfirmStepOpen,
+        setIsConfirmStepOpen,
+        confirmNextStep,
+        previewMaterialImage,
+        setPreviewMaterialImage,
         customerName,
         setCustomerName,
         customerPhone,
@@ -139,11 +146,24 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                         {activeProduct && (
                             <div className="hidden lg:flex items-center gap-3 pr-8 border-r border-neutral-100">
                                 {activeProduct.image && (
-                                    <img 
-                                        src={activeProduct.image} 
-                                        alt={activeProduct.title} 
-                                        className="w-10 h-10 rounded-xl object-cover border border-neutral-200 shadow-sm" 
-                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setPreviewMaterialImage({
+                                                imageUrl: activeProduct.image || "",
+                                                title: activeProduct.title,
+                                                status: activeProduct.status,
+                                            })
+                                        }
+                                        className="w-12 h-12 rounded-xl overflow-hidden border border-neutral-200 shadow-sm hover:border-[#D25026] transition-colors cursor-pointer shrink-0"
+                                        title="Klik untuk lihat foto bahan penuh"
+                                    >
+                                        <img
+                                            src={activeProduct.image}
+                                            alt={activeProduct.title}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </button>
                                 )}
                                 <div className="text-right">
                                     <p className="text-[9px] font-black text-neutral-400 uppercase tracking-widest italic leading-none mb-1">Bahan Baku</p>
@@ -212,6 +232,8 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                     onCustomerPhoneChange={setCustomerPhone}
                                     allBahan={allBahan}
                                     selectedBahanId={selectedBahanId}
+                                    activeProduct={activeProduct}
+                                    onPreviewImage={setPreviewMaterialImage}
                                     onSelectBahan={handleSelectBahan}
                                     onMaterialCreated={handleMaterialCreated}
                                     onToast={(msg, variant) => setToast({ show: true, message: msg, variant })}
@@ -237,11 +259,24 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                             {activeProduct && (
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFF0EB] text-[#D25026] border border-[#FFD9CD] rounded-full text-[10px] font-black uppercase tracking-wider italic">
                                                     {activeProduct.image && (
-                                                        <img 
-                                                            src={activeProduct.image} 
-                                                            alt={activeProduct.title} 
-                                                            className="w-4 h-4 rounded-full object-cover border border-[#FFD9CD]" 
-                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setPreviewMaterialImage({
+                                                                    imageUrl: activeProduct.image || "",
+                                                                    title: activeProduct.title,
+                                                                    status: activeProduct.status,
+                                                                })
+                                                            }
+                                                            className="w-6 h-6 rounded-full overflow-hidden border border-[#FFD9CD] cursor-pointer shrink-0"
+                                                            title="Klik untuk perbesar foto bahan"
+                                                        >
+                                                            <img 
+                                                                src={activeProduct.image} 
+                                                                alt={activeProduct.title} 
+                                                                className="w-full h-full object-cover" 
+                                                            />
+                                                        </button>
                                                     )}
                                                     Bahan: {isCustomMaterial ? (customMaterialName || "Bahan Kustom Baru") : activeProduct.title}
                                                 </span>
@@ -359,6 +394,26 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                     </div>
                 </div>
             </main>
+
+            <Step1ConfirmDialog
+                isOpen={isConfirmStepOpen}
+                onOpenChange={setIsConfirmStepOpen}
+                onConfirm={confirmNextStep}
+                customerName={customerName}
+                activeProduct={activeProduct}
+                isCustomMaterial={isCustomMaterial}
+                customMaterialName={customMaterialName}
+                materialPrice={materialPriceInput}
+                totalCalculated={totalCalculated}
+                customDetails={customDetails}
+                pdfFile={pdfFile}
+                onPreviewImage={setPreviewMaterialImage}
+            />
+
+            <MaterialImagePreviewModal
+                preview={previewMaterialImage}
+                onClose={() => setPreviewMaterialImage(null)}
+            />
 
             {toast.show && (
                 <Toast 

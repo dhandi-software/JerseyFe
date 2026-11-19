@@ -8,6 +8,8 @@ import { useBahanBaju } from "~/hooks/useBahanBaju";
 
 export function BahanBajuDesktop() {
     const {
+        basePath,
+        portalTitle,
         activeTab,
         setActiveTab,
         bahanList,
@@ -45,7 +47,7 @@ export function BahanBajuDesktop() {
 
             <div className="w-full">
                 <div className="mb-8">
-                    <h1 className="text-[32px] font-bold text-slate-900 tracking-tight">Management Admin</h1>
+                    <h1 className="text-[32px] font-bold text-slate-900 tracking-tight">{portalTitle}</h1>
                     <p className="text-slate-500 mt-1">Manajemen Bahan Baju</p>
                 </div>
 
@@ -101,7 +103,7 @@ export function BahanBajuDesktop() {
                                 <div className="flex items-center justify-between mb-6">
                                     <h2 className="text-2xl font-bold text-slate-800">Tahap Penyubliman (Operasional Produksi)</h2>
                                     <Button 
-                                        onClick={() => navigate("/admin/bahan-baju/create")}
+                                        onClick={() => navigate(`${basePath}/create`)}
                                         className="h-10 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shadow-sm transition-all"
                                     >
                                         <Plus className="w-4 h-4 mr-2" />
@@ -164,7 +166,7 @@ export function BahanBajuDesktop() {
                                                                 <div className="flex items-center gap-3">
                                                                     <Button 
                                                                         variant="ghost" 
-                                                                        onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
+                                                                        onClick={() => navigate(`${basePath}/detail/${item.uuid || item.id}`)}
                                                                         className="h-11 w-11 rounded-2xl bg-blue-50/50 hover:bg-blue-100 text-blue-600 border border-blue-100/50 transition-all shadow-sm flex items-center justify-center group"
                                                                         title="Lihat Detail"
                                                                     >
@@ -172,7 +174,7 @@ export function BahanBajuDesktop() {
                                                                     </Button>
                                                                     <Button 
                                                                         variant="ghost" 
-                                                                        onClick={() => navigate(`/admin/bahan-baju/edit/${item.uuid || item.id}`)}
+                                                                        onClick={() => navigate(`${basePath}/edit/${item.uuid || item.id}`)}
                                                                         className="h-11 w-11 rounded-2xl bg-orange-50/50 hover:bg-orange-100 text-orange-600 border border-orange-100/50 transition-all shadow-sm flex items-center justify-center group"
                                                                         title="Edit Bahan"
                                                                     >
@@ -212,7 +214,7 @@ export function BahanBajuDesktop() {
                                 <div className="flex items-center justify-between mb-6">
                                     <h2 className="text-2xl font-bold text-slate-800">Informasi Penjualan (Katalog)</h2>
                                     <Button 
-                                        onClick={() => navigate("/admin/bahan-baju/create")}
+                                        onClick={() => navigate(`${basePath}/create`)}
                                         className="h-10 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold shadow-sm transition-all"
                                     >
                                         <Plus className="w-4 h-4 mr-2" />
@@ -335,7 +337,7 @@ export function BahanBajuDesktop() {
                                                                 <div className="flex items-center gap-3">
                                                                     <Button 
                                                                         variant="ghost" 
-                                                                        onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
+                                                                        onClick={() => navigate(`${basePath}/detail/${item.uuid || item.id}`)}
                                                                         className="h-11 w-11 rounded-2xl bg-blue-50/50 hover:bg-blue-100 text-blue-600 border border-blue-100/50 transition-all shadow-sm flex items-center justify-center group"
                                                                         title="Lihat Detail"
                                                                     >
@@ -343,7 +345,7 @@ export function BahanBajuDesktop() {
                                                                     </Button>
                                                                     <Button 
                                                                         variant="ghost" 
-                                                                        onClick={() => navigate(`/admin/bahan-baju/edit/${item.uuid || item.id}`)}
+                                                                        onClick={() => navigate(`${basePath}/edit/${item.uuid || item.id}`)}
                                                                         className="h-11 w-11 rounded-2xl bg-orange-50/50 hover:bg-orange-100 text-orange-600 border border-orange-100/50 transition-all shadow-sm flex items-center justify-center group"
                                                                         title="Edit Bahan"
                                                                     >

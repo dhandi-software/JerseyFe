@@ -43,6 +43,7 @@ export function useOrderSubmission({
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [showValidation, setShowValidation] = useState(false);
+    const [isConfirmStepOpen, setIsConfirmStepOpen] = useState(false);
 
     const [toast, setToast] = useState<OrderToast>({
         show: false,
@@ -99,7 +100,7 @@ export function useOrderSubmission({
             if (playerManager.pdfFile) return true;
             if (playerManager.customDetails.length === 0) return false;
             if (materialPricing.isOverLimit) return false;
-            return playerManager.customDetails.every(d => d.name.trim() !== "" && d.number.trim() !== "" && d.size !== "");
+            return playerManager.customDetails.every(d => d.name.trim() !== "" && d.size !== "");
         }
         if (step === 2) {
             const hasDesign = !!designReferenceFile || !!existingOrder?.designUrl;
@@ -159,13 +160,10 @@ export function useOrderSubmission({
                     setShowValidation(true);
                     setToast({
                         show: true,
-                        message: `Mohon lengkapi detail pemain baris ke-${invalidIndex + 1} (Nama, Nomor, Size)`,
+                        message: `Mohon lengkapi detail pemain baris ke-${invalidIndex + 1} (Nama & Ukuran)`,
                         variant: "destructive"
                     });
-                    const targetInputId = !invalidItem.name.trim()
-                        ? `field-player-name-${invalidItem.id}`
-                        : `field-player-number-${invalidItem.id}`;
-                    scrollToElementAndFocus(targetInputId);
+                    scrollToElementAndFocus(`field-player-name-${invalidItem.id}`);
                     return false;
                 }
             }
@@ -195,7 +193,16 @@ export function useOrderSubmission({
     const handleNextStep = () => {
         if (!validateAndFocusCurrentStep()) return;
         setShowValidation(false);
+        if (step === 1) {
+            setIsConfirmStepOpen(true);
+            return;
+        }
         setStep(prev => prev + 1);
+    };
+
+    const confirmNextStep = () => {
+        setIsConfirmStepOpen(false);
+        setStep(2);
     };
 
     const handleSubmit = async () => {
@@ -286,6 +293,9 @@ export function useOrderSubmission({
         step,
         setStep,
         handleNextStep,
+        isConfirmStepOpen,
+        setIsConfirmStepOpen,
+        confirmNextStep,
         customerName,
         setCustomerName,
         customerPhone: customerPhoneState,

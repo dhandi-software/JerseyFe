@@ -94,9 +94,52 @@ export const adminApi = {
      * Get omset report (Financial & Asset)
      * GET /admin/omset-report
      */
-    getOmsetReport: async (params?: { startDate?: string; endDate?: string }): Promise<ApiResponse<any>> => {
+    getOmsetReport: async (params?: {
+        periodType?: string;
+        date?: string;
+        year?: number;
+        month?: number;
+        startDate?: string;
+        endDate?: string;
+    }): Promise<ApiResponse<any>> => {
         const response = await client.get<ApiResponse<any>>("/admin/omset-report", { params });
         return response.data;
+    },
+
+    getFinanceOverview: async (params?: {
+        periodType?: string;
+        date?: string;
+        year?: number;
+        month?: number;
+        startDate?: string;
+        endDate?: string;
+        type?: string;
+        source?: string;
+        search?: string;
+    }): Promise<ApiResponse<any>> => {
+        const response = await client.get<ApiResponse<any>>("/admin/finance/overview", { params });
+        return response.data;
+    },
+
+    exportFinancePdf: async (params?: {
+        periodType?: string;
+        date?: string;
+        year?: number;
+        month?: number;
+        startDate?: string;
+        endDate?: string;
+        type?: string;
+        source?: string;
+        search?: string;
+    }): Promise<{ blob: Blob; filename: string }> => {
+        const response = await client.get("/admin/finance/export-pdf", {
+            params,
+            responseType: "blob",
+        });
+        const disposition = String(response.headers?.["content-disposition"] || "");
+        const match = /filename="?([^";]+)"?/i.exec(disposition);
+        const filename = match?.[1] || "Laporan_Keuangan_FCSV.pdf";
+        return { blob: response.data as Blob, filename };
     },
 
     /**

@@ -26,12 +26,12 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
   const allowed = allowedRoles.map(r => r.trim().toLowerCase());
 
   if (!allowed.includes(userRole)) {
-    const roleDashboard = 
+    const roleDashboard =
       userRole === "admin" ? "/admin" :
-      userRole === "customer" ? "/customer" :
-      userRole === "manager" ? "/manager" :
-      userRole === "desain" ? "/desain" :
-      userRole === "gudang" ? "/gudang" : "/";
+        userRole === "customer" ? "/customer" :
+          userRole === "manager" ? "/manager" :
+            userRole === "desain" ? "/desain" :
+              userRole === "gudang" ? "/gudang" : "/";
     return <Navigate to={roleDashboard} replace />;
   }
 

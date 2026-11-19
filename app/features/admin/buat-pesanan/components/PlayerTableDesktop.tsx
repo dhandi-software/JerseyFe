@@ -54,7 +54,9 @@ export function PlayerTableDesktop({
                             <tr className="border-b border-neutral-100 bg-neutral-50/50">
                                 <th className="p-6 pl-10 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic w-20 text-center">No</th>
                                 <th className="p-6 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic w-full">Nama</th>
-                                <th className="p-6 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic text-center w-24 whitespace-nowrap">Nomor Punggung</th>
+                                <th className="p-6 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic text-center w-28 whitespace-nowrap">
+                                    No. Punggung <span className="block text-[9px] font-semibold normal-case tracking-normal text-neutral-400">(Opsional)</span>
+                                </th>
                                 <th className="p-6 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic text-center w-[230px] whitespace-nowrap">Ukuran Baju</th>
                                 <th className="p-6 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic text-center w-[150px] whitespace-nowrap">Lengan</th>
                                 <th className="p-6 pr-10 text-[10px] font-black uppercase tracking-[0.2em] text-neutral-700 italic text-right w-28">Action</th>
@@ -88,10 +90,7 @@ export function PlayerTableDesktop({
                                             onChange={(e) => onDetailChange(detail.id, "number", e.target.value)}
                                             placeholder="00" 
                                             maxLength={3}
-                                            className={cn(
-                                                "w-20 mx-auto h-12 rounded-2xl border-neutral-200 focus:border-[#D25026]/50 focus:ring-[#D25026]/20 bg-white text-base font-black text-center text-black placeholder:text-neutral-800 transition-all duration-300",
-                                                showValidation && !detail.number.trim() && "border-red-500 bg-red-50/30 ring-2 ring-red-500/20"
-                                            )}
+                                            className="w-20 mx-auto h-12 rounded-2xl border-neutral-200 focus:border-[#D25026]/50 focus:ring-[#D25026]/20 bg-white text-base font-black text-center text-black placeholder:text-neutral-400 transition-all duration-300"
                                         />
                                     </td>
                                     <td className="p-5">

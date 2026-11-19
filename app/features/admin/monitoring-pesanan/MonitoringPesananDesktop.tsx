@@ -225,7 +225,7 @@ export function MonitoringPesananDesktop() {
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                         <Input
                             type="text"
-                            placeholder="Cari nama di dalam pesanan..."
+                            placeholder="Cari nama customer..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="pl-11 pr-4 py-3 bg-white border-slate-200 rounded-2xl w-full text-sm font-medium focus:ring-1 focus:ring-[#D25026]"
@@ -442,7 +442,7 @@ export function MonitoringPesananDesktop() {
                                                     order={order}
                                                     searchQuery={subSearchQueries[order.rawId] || ""}
                                                     onSearchChange={(val) => setSubSearch(order.rawId, val)}
-                                                    debouncedQuery={debouncedSubSearchQueries[order.rawId] || debouncedSearchQuery}
+                                                    debouncedQuery={debouncedSubSearchQueries[order.rawId] || ""}
                                                     onClose={() => setExpandedOrderRowId(null)}
                                                     onToggleStatus={handleToggleMemberStatus}
                                                 />

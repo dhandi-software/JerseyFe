@@ -78,6 +78,9 @@ export interface UseOrderSubmissionReturn {
     step: number;
     setStep: React.Dispatch<React.SetStateAction<number>>;
     handleNextStep: () => void;
+    isConfirmStepOpen: boolean;
+    setIsConfirmStepOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    confirmNextStep: () => void;
     customerName: string;
     setCustomerName: React.Dispatch<React.SetStateAction<string>>;
     customerPhone: string;

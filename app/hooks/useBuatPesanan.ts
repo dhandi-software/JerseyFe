@@ -6,6 +6,7 @@ import { adminApi } from "~/api/admin";
 import { UPLOADS_URL } from "~/api/client";
 import { parseSizeAndSleeve } from "~/features/admin/buat-pesanan/utils";
 import type { MaterialProduct } from "~/types/material";
+import type { MaterialPreviewState } from "~/types/buatPesanan";
 
 import { useMaterialPricing } from "./useMaterialPricing";
 import { usePlayerTableManager } from "./usePlayerTableManager";
@@ -22,6 +23,7 @@ export function useBuatPesanan() {
     const sleeveParam = searchParams.get("sleeve") || "Lengan Pendek";
 
     const [existingOrder, setExistingOrder] = useState<any | null>(null);
+    const [previewMaterialImage, setPreviewMaterialImage] = useState<MaterialPreviewState | null>(null);
     const activeProductRef = useRef<MaterialProduct | null>(null);
 
     // 1. Initialize Player Table Manager
@@ -207,6 +209,11 @@ export function useBuatPesanan() {
         step: orderSubmission.step,
         setStep: orderSubmission.setStep,
         handleNextStep: orderSubmission.handleNextStep,
+        isConfirmStepOpen: orderSubmission.isConfirmStepOpen,
+        setIsConfirmStepOpen: orderSubmission.setIsConfirmStepOpen,
+        confirmNextStep: orderSubmission.confirmNextStep,
+        previewMaterialImage,
+        setPreviewMaterialImage,
 
         // Customer
         customerName: orderSubmission.customerName,

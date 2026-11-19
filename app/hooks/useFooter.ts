@@ -13,7 +13,7 @@ const FOOTER_PAGE_LINKS: FooterNavLinkItem[] = [
     { label: "Katalog Bahan & Jersey", to: "/#katalog-produk" },
     { label: "Koleksi Jersey Lengkap", to: "/category" },
     { label: "Tentang Kami", to: "/#tentang-kami" },
-    { label: "Alur Produksi Workshop", to: "/#alur-produksi" },
+    { label: "Alur Produksi Workshop", to: "/faq#alur-produksi" },
     { label: "Visi & Misi Perusahaan", to: "/visi-misi" },
 ];
 

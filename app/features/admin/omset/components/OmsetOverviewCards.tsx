@@ -1,112 +1,164 @@
-import { Coins, TrendingUp, Award, BarChart3 } from "lucide-react";
-import type { OmsetStatsData, TimeView } from "~/types";
+import type {
+    FinanceInventorySummary,
+    FinanceSummaryData,
+    OmsetStatsData,
+    TimeView,
+} from "~/types";
+
+const ICON_REVENUE = "/assets/omset/94ecbbd03135938aa9c0795e942d7a286678eaee.svg";
+const ICON_EXPENSE = "/assets/omset/6e226518f9d9c915e00daa59ae688b74926e1f6a.svg";
+const ICON_PROFIT = "/assets/omset/394bd9b03b35ff4efadff1d5a578907a325712e5.svg";
+const ICON_INVENTORY = "/assets/omset/b9415c5324798f204720729d887b118c70e2e7d9.svg";
 
 interface OmsetOverviewCardsProps {
+    summary?: FinanceSummaryData;
+    inventorySummary?: FinanceInventorySummary;
     statsData: OmsetStatsData;
     currentTotal: number;
     timeView: TimeView;
 }
 
-export function OmsetOverviewCards({ statsData, currentTotal, timeView }: OmsetOverviewCardsProps) {
-    const timeViewLabel = timeView === 'daily' 
-        ? 'Harian' 
-        : timeView === 'monthly' 
-        ? 'Bulanan' 
-        : timeView === 'yearly' 
-        ? 'Tahunan' 
-        : 'Lifetime';
+function formatRupiah(amount: number): string {
+    const rounded = Math.round(Number(amount) || 0);
+    const absFormatted = Math.abs(rounded).toLocaleString("id-ID");
+    return rounded < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
+}
+
+export function OmsetOverviewCards({
+    summary,
+    inventorySummary,
+    statsData,
+    currentTotal,
+}: OmsetOverviewCardsProps) {
+    const totalPendapatan = summary ? summary.totalPemasukan : currentTotal || statsData.totalRevenue;
+    const totalPengeluaran = summary ? summary.totalPengeluaran : 0;
+    const labaBersih = summary ? summary.netProfit : totalPendapatan - totalPengeluaran;
+    const nilaiPersediaan = inventorySummary ? inventorySummary.nilaiPersediaan : 0;
+    const activeBahanCount = inventorySummary ? inventorySummary.activeBahanCount : 0;
+
+    const expenseRatioPct =
+        totalPendapatan > 0
+            ? ((totalPengeluaran / totalPendapatan) * 100).toFixed(1).replace(".", ",")
+            : "0";
+    const netMarginPct =
+        totalPendapatan > 0
+            ? ((labaBersih / totalPendapatan) * 100).toFixed(1)
+            : "0.0";
+
+    const pemasukanCount = summary?.pemasukanCount ?? 0;
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Total Revenue Card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute right-0 top-0 w-24 h-24 bg-[#D25026]/5 rounded-bl-[5rem] flex items-center justify-center transition-all duration-300 group-hover:bg-[#D25026]/10">
-                    <Coins className="w-8 h-8 text-[#D25026] opacity-60" />
+        <section
+            aria-label="Ringkasan keuangan"
+            className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[14px] w-full pt-[30px]"
+        >
+            <article className="bg-white border border-[#e3e9ee] rounded-[13px] p-[20px] shadow-[0px_1px_1px_rgba(18,40,62,0.02)] flex flex-col items-start">
+                <div className="pb-[20px]">
+                    <div className="bg-[#e6f6f0] grid place-items-center rounded-[10px] size-[38px]">
+                        <img
+                            src={ICON_REVENUE}
+                            alt=""
+                            width={20}
+                            height={20}
+                            className="block shrink-0"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wider block">
-                        Total Akumulasi Omset
-                    </span>
-                    <h3 className="text-slate-900 text-2xl font-black mt-2">
-                        Rp {statsData.totalRevenue.toLocaleString('id-ID')}
-                    </h3>
-                    <p className="text-slate-500 text-xs mt-1.5 leading-relaxed">
-                        Seluruh pendapatan bersih di sistem
+                <p className="font-['DM_Sans'] font-medium text-[12px] leading-[18px] text-[#4a5b6c]">
+                    Total pendapatan
+                </p>
+                <div className="pt-[6px] pb-[8px] w-full">
+                    <p className="font-['Manrope'] font-bold text-[22px] sm:text-[23.64px] leading-[28.37px] tracking-[-0.83px] text-[#14283e] truncate">
+                        {formatRupiah(totalPendapatan)}
                     </p>
                 </div>
-            </div>
+                <p className="font-['DM_Sans'] font-semibold text-[11px] leading-[16.5px] text-[#0b7a59]">
+                    {pemasukanCount > 0
+                        ? `${pemasukanCount} transaksi pesanan masuk`
+                        : "Belum ada pemasukan pada periode ini"}
+                </p>
+            </article>
 
-            {/* Selected Period Total Card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute right-0 top-0 w-24 h-24 bg-[#119DA4]/5 rounded-bl-[5rem] flex items-center justify-center transition-all duration-300 group-hover:bg-[#119DA4]/10">
-                    <TrendingUp className="w-8 h-8 text-[#119DA4] opacity-60" />
+            <article className="bg-white border border-[#e3e9ee] rounded-[13px] p-[20px] shadow-[0px_1px_1px_rgba(18,40,62,0.02)] flex flex-col items-start">
+                <div className="pb-[20px]">
+                    <div className="bg-[#fff1df] grid place-items-center rounded-[10px] size-[38px]">
+                        <img
+                            src={ICON_EXPENSE}
+                            alt=""
+                            width={20}
+                            height={20}
+                            className="block shrink-0"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wider block">
-                        Omset ({timeViewLabel})
-                    </span>
-                    <h3 className="text-slate-900 text-2xl font-black mt-2 text-[#119DA4]">
-                        Rp {currentTotal.toLocaleString('id-ID')}
-                    </h3>
-                    <p className="text-slate-500 text-xs mt-1.5 leading-relaxed">
-                        Berdasarkan tab data yang aktif
+                <p className="font-['DM_Sans'] font-medium text-[12px] leading-[18px] text-[#4a5b6c]">
+                    Total pengeluaran
+                </p>
+                <div className="pt-[6px] pb-[8px] w-full">
+                    <p className="font-['Manrope'] font-bold text-[22px] sm:text-[23.64px] leading-[28.37px] tracking-[-0.83px] text-[#14283e] truncate">
+                        {formatRupiah(totalPengeluaran)}
                     </p>
                 </div>
-            </div>
+                <p className="font-['DM_Sans'] font-semibold text-[11px] leading-[16.5px] text-[#4a5b6c]">
+                    {totalPendapatan > 0
+                        ? `${expenseRatioPct}% dari pendapatan`
+                        : totalPengeluaran > 0
+                            ? "Modal pembelian bahan baku"
+                            : "Belum ada pengeluaran tercatat"}
+                </p>
+            </article>
 
-            {/* Best Month Card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute right-0 top-0 w-24 h-24 bg-[#E85C2F]/5 rounded-bl-[5rem] flex items-center justify-center transition-all duration-300 group-hover:bg-[#E85C2F]/10">
-                    <Award className="w-8 h-8 text-[#E85C2F] opacity-60" />
+            <article className="bg-white border border-[#e3e9ee] rounded-[13px] p-[20px] shadow-[0px_1px_1px_rgba(18,40,62,0.02)] flex flex-col items-start">
+                <div className="pb-[20px]">
+                    <div className="bg-[#eaf1fb] grid place-items-center rounded-[10px] size-[38px]">
+                        <img
+                            src={ICON_PROFIT}
+                            alt=""
+                            width={20}
+                            height={20}
+                            className="block shrink-0"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wider block">
-                        Bulan Terlaris
-                    </span>
-                    {statsData.bestMonth.pv > 0 ? (
-                        <>
-                            <h3 className="text-slate-900 text-xl font-black mt-2 text-[#E85C2F]">
-                                {statsData.bestMonth.month} {statsData.bestMonth.year !== '-' && `'${statsData.bestMonth.year.substring(2)}`}
-                            </h3>
-                            <p className="text-slate-500 text-xs mt-1.5 leading-relaxed">
-                                Rp {statsData.bestMonth.pv.toLocaleString('id-ID')} omset bulanan
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <h3 className="text-slate-700 text-lg font-bold mt-2">Belum ada data</h3>
-                            <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">Belum ada data transaksi</p>
-                        </>
-                    )}
+                <p className="font-['DM_Sans'] font-medium text-[12px] leading-[18px] text-[#4a5b6c]">
+                    Laba bersih
+                </p>
+                <div className="pt-[6px] pb-[8px] w-full">
+                    <p className="font-['Manrope'] font-bold text-[22px] sm:text-[23.64px] leading-[28.37px] tracking-[-0.83px] text-[#14283e] truncate">
+                        {formatRupiah(labaBersih)}
+                    </p>
                 </div>
-            </div>
+                <p className="font-['DM_Sans'] font-semibold text-[11px] leading-[16.5px] text-[#4a5b6c]">
+                    {totalPendapatan > 0
+                        ? `Margin bersih ${netMarginPct}%`
+                        : "Menunggu realisasi pendapatan"}
+                </p>
+            </article>
 
-            {/* Best Year Card */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between relative overflow-hidden group">
-                <div className="absolute right-0 top-0 w-24 h-24 bg-neutral-900/5 rounded-bl-[5rem] flex items-center justify-center transition-all duration-300 group-hover:bg-neutral-900/10">
-                    <BarChart3 className="w-8 h-8 text-neutral-800 opacity-60" />
+            <article className="bg-white border border-[#e3e9ee] rounded-[13px] p-[20px] shadow-[0px_1px_1px_rgba(18,40,62,0.02)] flex flex-col items-start">
+                <div className="pb-[20px]">
+                    <div className="bg-[#e8eef4] grid place-items-center rounded-[10px] size-[38px]">
+                        <img
+                            src={ICON_INVENTORY}
+                            alt=""
+                            width={20}
+                            height={20}
+                            className="block shrink-0"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wider block">
-                        Tahun Terbaik
-                    </span>
-                    {statsData.bestYear.totalRevenue > 0 ? (
-                        <>
-                            <h3 className="text-slate-900 text-2xl font-black mt-2 text-slate-800">
-                                {statsData.bestYear.year}
-                            </h3>
-                            <p className="text-slate-500 text-xs mt-1.5 leading-relaxed">
-                                Rp {statsData.bestYear.totalRevenue.toLocaleString('id-ID')} ({statsData.bestYear.totalQuantity} jersey)
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <h3 className="text-slate-700 text-lg font-bold mt-2">Belum ada data</h3>
-                            <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">Belum ada data transaksi</p>
-                        </>
-                    )}
+                <p className="font-['DM_Sans'] font-medium text-[12px] leading-[18px] text-[#4a5b6c]">
+                    Nilai persediaan
+                </p>
+                <div className="pt-[6px] pb-[8px] w-full">
+                    <p className="font-['Manrope'] font-bold text-[22px] sm:text-[23.64px] leading-[28.37px] tracking-[-0.83px] text-[#14283e] truncate">
+                        {formatRupiah(nilaiPersediaan)}
+                    </p>
                 </div>
-            </div>
-        </div>
+                <p className="font-['DM_Sans'] font-semibold text-[11px] leading-[16.5px] text-[#4a5b6c]">
+                    {activeBahanCount} jenis bahan aktif
+                </p>
+            </article>
+        </section>
     );
 }

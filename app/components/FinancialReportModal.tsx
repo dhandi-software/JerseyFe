@@ -15,7 +15,7 @@ interface FinancialReportModalProps {
 
 export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalProps) {
     const [loading, setLoading] = useState(false);
-    
+
     // Filters
     const [filterPreset, setFilterPreset] = useState<'hari_ini' | 'minggu_ini' | 'bulan_ini' | 'kustom'>('bulan_ini');
     const [startDate, setStartDate] = useState<string>("");
@@ -110,27 +110,27 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
     };
 
     const today = new Date();
-    const periodText = (filterPreset === 'hari_ini') ? `Hari Ini (${formatDate(startDate || today.toISOString())})` : 
-                       (filterPreset === 'minggu_ini') ? `Minggu Ini (${formatDate(startDate)} - ${formatDate(endDate)})` : 
-                       (filterPreset === 'bulan_ini') ? `Bulan ${today.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : 
-                       `${formatDate(startDate)} - ${formatDate(endDate)}`;
+    const periodText = (filterPreset === 'hari_ini') ? `Hari Ini (${formatDate(startDate || today.toISOString())})` :
+        (filterPreset === 'minggu_ini') ? `Minggu Ini (${formatDate(startDate)} - ${formatDate(endDate)})` :
+            (filterPreset === 'bulan_ini') ? `Bulan ${today.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` :
+                `${formatDate(startDate)} - ${formatDate(endDate)}`;
 
     const printDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-center overflow-y-auto p-4 sm:p-8 print:p-0 print:bg-white print:overflow-visible">
-            
+
             <div className="bg-white w-full max-w-[210mm] min-h-[297mm] shadow-2xl relative flex flex-col print:shadow-none print:w-full print:max-w-none print:h-auto print:min-h-0 mx-auto rounded-xl print:rounded-none overflow-hidden print:overflow-visible">
-                
+
                 {/* Control Panel (Hidden in Print) */}
                 <div className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 rounded-t-xl print:hidden">
                     <div className="flex flex-col">
                         <h2 className="text-sm font-bold text-slate-800">Cetak Laporan Grid</h2>
                         <p className="text-xs text-slate-500">Gunakan (Ctrl+P) / Tombol Cetak. Format: A4 Portrait.</p>
                     </div>
-                    
+
                     <div className="flex items-center gap-4 flex-wrap">
-                        <select 
+                        <select
                             value={filterPreset}
                             onChange={(e) => setFilterPreset(e.target.value as any)}
                             className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 bg-white outline-none"
@@ -153,7 +153,7 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
                         <button onClick={handlePrint} className="flex items-center gap-2 px-4 py-2 bg-[#D25026] text-white rounded-lg font-bold text-xs hover:bg-[#b94420] transition-colors">
                             <Printer className="w-4 h-4" /> Cetak PDF
                         </button>
-                        
+
                         <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors">
                             <X className="w-5 h-5" />
                         </button>
@@ -162,7 +162,7 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
 
                 {/* --- PRINTABLE A4 CONTENT --- */}
                 <div className="p-8 md:p-10 flex flex-col flex-1 bg-white print:p-0">
-                    
+
                     {/* Header */}
                     <div className="flex justify-between items-end mb-4 border-b-2 border-slate-800 pb-4">
                         <div className="flex items-center gap-4">
@@ -189,10 +189,10 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
                         <div className="flex-1 flex items-center justify-center py-20 text-slate-400 text-sm print:hidden">Memuat data...</div>
                     ) : (
                         <div className="flex flex-col gap-6 print:gap-4 flex-1">
-                            
+
                             {/* TOP GRID: 2 COLUMNS (Inventaris & HPP) */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:grid-cols-2 print:gap-4 flex-1 items-start">
-                                
+
                                 {/* Box 1: INVENTARIS */}
                                 <div className="border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full print:rounded-lg print:border-slate-300">
                                     <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center gap-2 print:bg-slate-50/50 print:border-slate-300">
@@ -277,7 +277,7 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
 
                             {/* BOTTOM GRID: 3 COLUMNS */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 print:grid-cols-3 print:gap-4 mt-2">
-                                
+
                                 {/* Box 3: TOTAL PENGELUARAN */}
                                 <div className="border border-orange-100 bg-white rounded-xl overflow-hidden flex flex-col shadow-sm print:rounded-lg print:border-slate-300">
                                     <div className="px-5 py-3 border-b border-orange-100 flex items-center gap-2 print:border-slate-300 print:bg-slate-50/50">
@@ -347,7 +347,7 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
                                         <h2 className={cn("text-xl font-black mt-1 tracking-tight print:text-lg", isProfit ? "text-emerald-600" : "text-red-600")}>
                                             {isProfit ? '+' : '-'} {formatCurrency(Math.abs(reportData.netProfit))}
                                         </h2>
-                                        
+
                                         <div className="mt-2 text-[8px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">
                                             Margin: {reportData.totalPemasukan > 0 ? ((reportData.netProfit / reportData.totalPemasukan) * 100).toFixed(1) : 0}%
                                         </div>
@@ -417,7 +417,7 @@ export function FinancialReportModal({ isOpen, onClose }: FinancialReportModalPr
                     </div>
                 </div>
             )}
-            
+
         </div>
     );
 }

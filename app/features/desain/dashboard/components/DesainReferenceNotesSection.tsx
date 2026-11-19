@@ -3,16 +3,7 @@ import { Image as ImageIcon, FileText, Video, ExternalLink, Edit3, Loader2 } fro
 import { UPLOADS_URL } from "~/api/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import type { DesainOrderItem } from "~/types";
-
-interface DesainReferenceNotesSectionProps {
-    order: DesainOrderItem;
-    onUpdateNotesAndVideo: (
-        orderId: number,
-        payload: { videoUrl?: string; adminNote?: string; designNote?: string }
-    ) => Promise<boolean>;
-    variant?: "desktop" | "mobile";
-}
+import type { DesainReferenceNotesSectionProps } from "~/features/desain/types";
 
 function toSafeHttpUrl(rawUrl?: string | null): string | null {
     if (!rawUrl) return null;

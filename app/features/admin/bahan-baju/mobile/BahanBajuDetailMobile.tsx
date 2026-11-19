@@ -6,6 +6,7 @@ import { useBahanBajuDetail } from "~/hooks/useBahanBajuDetail";
 
 export function BahanBajuDetailMobile() {
     const {
+        basePath,
         loading,
         bahanList,
         currentIndex,
@@ -30,7 +31,7 @@ export function BahanBajuDetailMobile() {
             <div className="w-full min-h-screen bg-white flex flex-col items-center justify-center p-8 text-center gap-6">
                 <Package className="w-12 h-12 text-slate-100" />
                 <h2 className="text-xl font-bold text-slate-800 tracking-tight">Katalog Tidak Tersedia</h2>
-                <Button onClick={() => navigate("/admin/bahan-baju")} variant="outline" className="w-full h-14 rounded-2xl">Kembali</Button>
+                <Button onClick={() => navigate(basePath)} variant="outline" className="w-full h-14 rounded-2xl">Kembali</Button>
             </div>
         );
     }
@@ -43,7 +44,7 @@ export function BahanBajuDetailMobile() {
             <div className="p-4 flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-md z-30 border-b border-slate-50">
                 <Button
                     variant="ghost"
-                    onClick={() => navigate("/admin/bahan-baju")}
+                    onClick={() => navigate(basePath)}
                     className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 active:scale-90"
                 >
                     <ArrowLeft className="w-4 h-4 text-slate-900" />
@@ -53,7 +54,7 @@ export function BahanBajuDetailMobile() {
                 </div>
                 <Button
                     variant="ghost"
-                    onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
+                    onClick={() => navigate(`${basePath}/edit/${currentBahan.uuid || currentBahan.id}`)}
                     className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 active:scale-90"
                 >
                     <Edit3 className="w-4 h-4 text-slate-900" />
@@ -187,7 +188,7 @@ export function BahanBajuDetailMobile() {
             {/* Bottom Actions */}
             <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-xl border-t border-slate-100 z-30">
                 <Button
-                    onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
+                    onClick={() => navigate(`${basePath}/edit/${currentBahan.uuid || currentBahan.id}`)}
                     className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-sm shadow-xl active:scale-95"
                 >
                     Edit Spesifikasi

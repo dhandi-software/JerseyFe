@@ -14,7 +14,9 @@ import {
     MaterialStockAlert, 
     PlayerTableMobile, 
     DesignAndShippingSectionMobile, 
-    NavigationFooterMobile 
+    NavigationFooterMobile,
+    MaterialImagePreviewModal,
+    Step1ConfirmDialog
 } from "../components";
 
 export function BuatPesananMobile({ title }: { title: string }) {
@@ -26,6 +28,11 @@ export function BuatPesananMobile({ title }: { title: string }) {
         step,
         setStep,
         handleNextStep,
+        isConfirmStepOpen,
+        setIsConfirmStepOpen,
+        confirmNextStep,
+        previewMaterialImage,
+        setPreviewMaterialImage,
         customerName,
         setCustomerName,
         customerPhone,
@@ -149,11 +156,24 @@ export function BuatPesananMobile({ title }: { title: string }) {
                 <div className="bg-[#FFF0EB] px-5 py-2.5 border-b border-[#FFD9CD] flex items-center justify-between text-[10px] font-black uppercase tracking-wider italic text-[#D25026] shrink-0 gap-3">
                     <div className="flex items-center gap-2">
                         {activeProduct.image && (
-                            <img 
-                                src={activeProduct.image} 
-                                alt={activeProduct.title} 
-                                className="w-6 h-6 rounded-md object-cover border border-[#FFD9CD]" 
-                            />
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setPreviewMaterialImage({
+                                        imageUrl: activeProduct.image || "",
+                                        title: activeProduct.title,
+                                        status: activeProduct.status,
+                                    })
+                                }
+                                className="w-9 h-9 rounded-lg overflow-hidden border border-[#FFD9CD] bg-white shrink-0 cursor-pointer"
+                                title="Ketuk untuk lihat foto penuh"
+                            >
+                                <img 
+                                    src={activeProduct.image} 
+                                    alt={activeProduct.title} 
+                                    className="w-full h-full object-cover" 
+                                />
+                            </button>
                         )}
                         <span>Bahan Baku:</span>
                     </div>
@@ -172,6 +192,8 @@ export function BuatPesananMobile({ title }: { title: string }) {
                             onCustomerPhoneChange={setCustomerPhone}
                             allBahan={allBahan}
                             selectedBahanId={selectedBahanId}
+                            activeProduct={activeProduct}
+                            onPreviewImage={setPreviewMaterialImage}
                             onSelectBahan={handleSelectBahan}
                             onMaterialCreated={handleMaterialCreated}
                             onToast={(msg, variant) => setToast({ show: true, message: msg, variant })}
@@ -259,6 +281,26 @@ export function BuatPesananMobile({ title }: { title: string }) {
                 uploadProgress={uploadProgress}
                 onBack={() => step === 1 ? navigate(-1) : setStep(s => s - 1)}
                 onNext={() => step === 2 ? handleSubmit() : handleNextStep()}
+            />
+
+            <Step1ConfirmDialog
+                isOpen={isConfirmStepOpen}
+                onOpenChange={setIsConfirmStepOpen}
+                onConfirm={confirmNextStep}
+                customerName={customerName}
+                activeProduct={activeProduct}
+                isCustomMaterial={isCustomMaterial}
+                customMaterialName={customMaterialName}
+                materialPrice={materialPriceInput}
+                totalCalculated={totalCalculated}
+                customDetails={customDetails}
+                pdfFile={pdfFile}
+                onPreviewImage={setPreviewMaterialImage}
+            />
+
+            <MaterialImagePreviewModal
+                preview={previewMaterialImage}
+                onClose={() => setPreviewMaterialImage(null)}
             />
 
             {toast.show && (

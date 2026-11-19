@@ -37,8 +37,11 @@ export const FCSV_COMPANY_PROFILE: HomeCompanyProfileInfo = {
     workshopAddress:
         "Jalan Raya Cikande Kopo, Kp. Padaharan, Ds. Rancasumur RT 001/RW 001, Kec. Kopo, Kab. Serang, Banten 42178",
     operationalHours: "Senin - Sabtu: 08.00 - 17.00 WIB",
-    whatsappDisplay: "+62 812-1047-9380",
-    whatsappHref: "https://wa.me/6281210479380",
+    contactPersonLabel: "Admin FCSV Apparel",
+    whatsappDisplay: "+62 858-9272-0034",
+    whatsappHref: "https://wa.me/6285892720034",
+    email: "support@fcsvjersey.id",
+    emailHref: "mailto:support@fcsvjersey.id",
     heroImage: "/images/FCSV_Brand.png",
     leftCard: {
         eyebrowLeft: "Profil Perusahaan:",

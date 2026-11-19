@@ -65,3 +65,14 @@ export type BahanBajuTab = "penyubliman" | "katalog" | "riwayat";
 export type BahanBajuSortColumn = "nama" | "stok" | "harga" | "tanggal" | null;
 export type BahanBajuSortDirection = "asc" | "desc";
 
+export interface BahanBajuRouteContext {
+    isGudang: boolean;
+    isDesain: boolean;
+    basePath: string;
+    portalTitle: string;
+    entryBadgeLabel: string;
+    actorRoleLabel: string;
+    actorName: string;
+}
+
+

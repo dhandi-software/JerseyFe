@@ -1,16 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, Copy, Check, Printer, Loader2, Clock, Package } from "lucide-react";
 import { cn } from "~/lib/utils";
-import type { DesainOrderItem } from "~/types";
-
-interface DesainDetailHeaderProps {
-    order: DesainOrderItem;
-    onBack: () => void;
-    isPrinting: boolean;
-    onPrintInvoice: () => Promise<void>;
-    getStatusStyle: (status: string) => string;
-    variant?: "desktop" | "mobile";
-}
+import type { DesainDetailHeaderProps } from "~/features/desain/types";
 
 export function DesainDetailHeader({
     order,

@@ -16,10 +16,11 @@ export const MONTHS: MonthOption[] = [
 ];
 
 export const TIME_VIEW_TABS: { id: TimeView; label: string }[] = [
-    { id: 'daily', label: 'Harian' },
-    { id: 'monthly', label: 'Bulanan' },
-    { id: 'yearly', label: 'Tahunan' },
-    { id: 'lifetime', label: 'Lifetime' }
+    { id: "daily", label: "Harian" },
+    { id: "weekly", label: "Mingguan" },
+    { id: "monthly", label: "Bulanan" },
+    { id: "yearly", label: "Tahunan" },
+    { id: "all", label: "Keseluruhan" }
 ];
 
 export const START_YEAR = 2022;

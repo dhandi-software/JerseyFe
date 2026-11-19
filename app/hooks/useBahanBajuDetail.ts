@@ -1,11 +1,20 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { adminApi } from "~/api/admin";
+import { useAuth } from "~/hooks/useAuth";
+import { resolveBahanRouteContext } from "~/hooks/useBahanBaju";
 import type { BahanBajuItem } from "~/types/bahanBaju";
 
 export function useBahanBajuDetail() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { user } = useAuth();
     const { id } = useParams<{ id: string }>();
+
+    const { basePath } = resolveBahanRouteContext(location.pathname, user);
+    const detailBasePath =
+        basePath === "/gudang" ? "/admin/bahan-baju" : basePath;
+
     const [loading, setLoading] = useState(true);
     const [bahanList, setBahanList] = useState<BahanBajuItem[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,7 +33,7 @@ export function useBahanBajuDetail() {
                         setCurrentIndex(idx);
                         const matched = res.data[idx];
                         if (matched?.uuid && id !== matched.uuid) {
-                            navigate(`/admin/bahan-baju/detail/${matched.uuid}`, {
+                            navigate(`${detailBasePath}/detail/${matched.uuid}`, {
                                 replace: true,
                             });
                         }
@@ -37,7 +46,7 @@ export function useBahanBajuDetail() {
             }
         };
         fetchAllBahan();
-    }, [id, navigate]);
+    }, [id, navigate, detailBasePath]);
 
     const currentBahan = bahanList[currentIndex] || null;
 
@@ -46,26 +55,28 @@ export function useBahanBajuDetail() {
         const nextIdx = (currentIndex + 1) % bahanList.length;
         setCurrentIndex(nextIdx);
         const nextTarget = bahanList[nextIdx].uuid || bahanList[nextIdx].id;
-        navigate(`/admin/bahan-baju/detail/${nextTarget}`, { replace: true });
+        navigate(`${detailBasePath}/detail/${nextTarget}`, { replace: true });
     };
 
     const handlePrev = () => {
         if (bahanList.length === 0) return;
-        const prevIdx = (currentIndex - 1 + bahanList.length) % bahanList.length;
+        const prevIdx =
+            (currentIndex - 1 + bahanList.length) % bahanList.length;
         setCurrentIndex(prevIdx);
         const prevTarget = bahanList[prevIdx].uuid || bahanList[prevIdx].id;
-        navigate(`/admin/bahan-baju/detail/${prevTarget}`, { replace: true });
+        navigate(`${detailBasePath}/detail/${prevTarget}`, { replace: true });
     };
 
     const selectBahan = (idx: number) => {
         if (!bahanList[idx]) return;
         setCurrentIndex(idx);
         const target = bahanList[idx].uuid || bahanList[idx].id;
-        navigate(`/admin/bahan-baju/detail/${target}`, { replace: true });
+        navigate(`${detailBasePath}/detail/${target}`, { replace: true });
     };
 
     return {
         id,
+        basePath: detailBasePath,
         loading,
         bahanList,
         currentIndex,

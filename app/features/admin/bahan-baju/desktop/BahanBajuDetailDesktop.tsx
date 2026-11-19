@@ -6,6 +6,7 @@ import { useBahanBajuDetail } from "~/hooks/useBahanBajuDetail";
 
 export function BahanBajuDetailDesktop() {
     const {
+        basePath,
         loading,
         bahanList,
         currentIndex,
@@ -32,7 +33,7 @@ export function BahanBajuDetailDesktop() {
                     <Package className="w-10 h-10" />
                 </div>
                 <h2 className="text-xl font-bold text-slate-800">Katalog Kosong</h2>
-                <Button onClick={() => navigate("/admin/bahan-baju")} variant="outline" className="rounded-xl">Kembali</Button>
+                <Button onClick={() => navigate(basePath)} variant="outline" className="rounded-xl">Kembali</Button>
             </div>
         );
     }
@@ -44,7 +45,7 @@ export function BahanBajuDetailDesktop() {
             <header className="flex items-center justify-between mb-12">
                 <Button
                     variant="ghost"
-                    onClick={() => navigate("/admin/bahan-baju")}
+                    onClick={() => navigate(basePath)}
                     className="text-slate-500 hover:text-slate-900 rounded-2xl px-6 bg-white shadow-sm border border-slate-100 group transition-all h-14"
                 >
                     <ArrowLeft className="w-4 h-4 mr-3 group-hover:-translate-x-1 transition-transform" />
@@ -195,14 +196,14 @@ export function BahanBajuDetailDesktop() {
 
                     <div className="pt-12 flex gap-4">
                         <Button
-                            onClick={() => navigate(`/admin/bahan-baju/edit/${currentBahan.uuid || currentBahan.id}`)}
+                            onClick={() => navigate(`${basePath}/edit/${currentBahan.uuid || currentBahan.id}`)}
                             className="h-16 flex-1 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-sm shadow-xl transition-all active:scale-95 flex items-center justify-center gap-3"
                         >
                             <Edit3 className="w-5 h-5" />
                             Edit Spesifikasi
                         </Button>
                         <Button
-                            onClick={() => navigate("/admin/bahan-baju")}
+                            onClick={() => navigate(basePath)}
                             variant="outline"
                             className="h-16 px-8 rounded-2xl border-slate-200 text-slate-400 hover:text-slate-900 hover:bg-slate-50 transition-all font-bold"
                         >

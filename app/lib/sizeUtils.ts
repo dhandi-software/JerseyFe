@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { createAutoTableEmojiHooks } from "./emojiCanvasHelper";
+import { createAutoTableEmojiHooks, drawPdfText, ensurePdfFontsForTexts } from "./emojiCanvasHelper";
 
 export const SIZE_ORDER = [
     'XXS',
@@ -80,7 +80,13 @@ export const filterPlayersByQuery = (players: any[], query: string) => {
 
 
 
-export const downloadPlayersPDF = (order: any) => {
+export const downloadPlayersPDF = async (order: any) => {
+    await ensurePdfFontsForTexts([
+        order.customer,
+        order.customerName,
+        ...(order.playerInfo || []).map((p: any) => p.name || p.playerName),
+    ]);
+
     const doc = new jsPDF();
     const orderId = String(order.orderId || (typeof order.id === "string" ? order.id : "") || order.id || "ORD-0001");
     const customer = order.customer || order.customerName || "GUEST";
@@ -92,7 +98,7 @@ export const downloadPlayersPDF = (order: any) => {
     // --- Header ---
     doc.setFillColor(30, 58, 138); // Dark Blue #1e3a8a
     doc.rect(0, 0, 210, 30, 'F');
-    
+
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
@@ -121,10 +127,10 @@ export const downloadPlayersPDF = (order: any) => {
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
     doc.text(orderId, 15, 65);
-    
+
     // Handle long email/username
     const customerText = customer.length > 25 ? customer.substring(0, 22) + "..." : customer;
-    doc.text(customerText, 60, 65);
+    drawPdfText(doc, customerText, 60, 65, { fontSize: 10, fontWeight: "bold", textColor: "#1e1e1e", maxWidth: 65 });
     doc.text(date, 130, 65);
     doc.text(order.status || "-", 175, 65);
 
@@ -183,18 +189,18 @@ export const downloadPlayersPDF = (order: any) => {
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 100, 100);
-    
+
     doc.text("Jumlah Item:", 110, finalY);
     doc.text("Harga per Item:", 110, finalY + 7);
-    
+
     doc.setTextColor(30, 30, 30);
     doc.setFont("helvetica", "bold");
     doc.text(`${qty} Jersey`, 195, finalY, { align: 'right' });
     doc.text(formatCurrency(pricePerItem), 195, finalY + 7, { align: 'right' });
-    
+
     doc.setDrawColor(200, 200, 200);
     doc.line(110, finalY + 12, 195, finalY + 12);
-    
+
     doc.setFontSize(12);
     doc.setTextColor(30, 58, 138); // Blue
     doc.text("TOTAL PEMBAYARAN", 110, finalY + 22);
@@ -237,7 +243,7 @@ export const downloadOmsetPDF = (
     // --- Header ---
     doc.setFillColor(15, 23, 42); // slate-900
     doc.rect(0, 0, 210, 32, 'F');
-    
+
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
@@ -306,7 +312,7 @@ export const downloadOmsetPDF = (
     });
 
     const finalY = (doc as any).lastAutoTable.finalY + 15;
-    
+
     // --- Summary Box ---
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
@@ -323,7 +329,7 @@ export const downloadOmsetPDF = (
     doc.text("Total Item Periode:", 105, finalY + 15);
     doc.text("Total Pemasukan (Omset):", 105, finalY + 22);
     doc.text("Total Pengeluaran (Bahan):", 105, finalY + 29);
-    
+
     doc.setFont("helvetica", "bold");
     doc.setTextColor(30, 30, 30);
     doc.text(`${data.length} Baris Data`, 190, finalY + 15, { align: 'right' });

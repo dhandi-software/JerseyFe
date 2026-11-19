@@ -40,7 +40,7 @@ export const orderService = {
         return response.data;
     },
 
-    async getOrders(params?: { search?: string; status?: string; storageLocationId?: number | string | null }) {
+    async getOrders(params?: { search?: string; searchScope?: string; status?: string; storageLocationId?: number | string | null }) {
         const response = await client.get("/orders", { params });
         return (response.data || []).map(mapOrder);
     },

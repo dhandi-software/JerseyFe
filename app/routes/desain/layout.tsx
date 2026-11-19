@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import {
   LayoutDashboard,
   LogOut,
+  Package,
   ShoppingBag,
   User,
 } from "lucide-react";
@@ -18,12 +19,14 @@ import { cn } from "~/lib/utils";
 
 type MenuKey =
   | "dashboard"
+  | "bahan-baju"
   | "profile"
   | "logout";
 
 const pathToKey = (pathname: string): MenuKey | undefined => {
   if (pathname === "/desain" || pathname.startsWith("/desain/dashboard"))
     return "dashboard";
+  if (pathname.startsWith("/desain/bahan-baju")) return "bahan-baju";
   if (pathname.startsWith("/desain/profile")) return "profile";
   return undefined;
 };
@@ -34,6 +37,12 @@ const menuItems = [
     title: "Management Pesanan",
     icon: ShoppingBag,
     url: "/desain",
+  },
+  {
+    key: "bahan-baju" as MenuKey,
+    title: "Manajemen Bahan Baju",
+    icon: Package,
+    url: "/desain/bahan-baju",
   },
   {
     key: "profile" as MenuKey,

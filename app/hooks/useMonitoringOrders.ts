@@ -65,12 +65,14 @@ export function useMonitoringOrders() {
     return () => clearTimeout(handler);
   }, [subSearchQueries]);
 
-  // Fetch orders from API with optional search query
+  // Fetch orders from API with optional customer search query
   const fetchOrders = useCallback(async (query?: string) => {
     try {
       setLoading(true);
       const data = await orderService.getOrders(
-        query && query.trim() ? { search: query.trim() } : undefined,
+        query && query.trim()
+          ? { search: query.trim(), searchScope: "customer" }
+          : undefined,
       );
       setOrders(formatOrderData(data));
     } catch (error) {
@@ -125,23 +127,6 @@ export function useMonitoringOrders() {
     fetchInitialData();
   }, []);
 
-  // Auto-expand row when search matches member name or number
-  useEffect(() => {
-    const q = debouncedSearchQuery.toLowerCase().trim();
-    if (q) {
-      const matched = orders.find((o) =>
-        (o.details || []).some(
-          (d: any) =>
-            d.playerName?.toLowerCase().includes(q) ||
-            d.playerNumber?.toString().toLowerCase().includes(q),
-        ),
-      );
-      if (matched) {
-        setExpandedOrderRowId(matched.rawId);
-      }
-    }
-  }, [debouncedSearchQuery, orders]);
-
   // Filter and sort orders
   const filteredAndSortedOrders = useMemo(() => {
     return orders
@@ -171,16 +156,7 @@ export function useMonitoringOrders() {
         const query = searchQuery.toLowerCase().trim();
         if (!query) return true;
 
-        const matchId = o.id && o.id.toLowerCase().includes(query);
-        const matchCustomer = o.customer && o.customer.toLowerCase().includes(query);
-        const matchProduct = o.product && o.product.toLowerCase().includes(query);
-        const matchMember = (o.details || []).some(
-          (d: any) =>
-            (d.playerName && d.playerName.toLowerCase().includes(query)) ||
-            (d.playerNumber && d.playerNumber.toString().toLowerCase().includes(query)) ||
-            (d.playerSize && d.playerSize.toLowerCase().includes(query)),
-        );
-        return matchId || matchCustomer || matchProduct || matchMember;
+        return Boolean(o.customer && o.customer.toLowerCase().includes(query));
       })
       .sort((a, b) => {
         if (sortBy === "newest") {

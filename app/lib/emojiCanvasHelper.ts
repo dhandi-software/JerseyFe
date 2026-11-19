@@ -8,6 +8,10 @@
 // emoji presentations, regional indicator symbols (flags), keycaps, and misc symbols/dingbats.
 export const EMOJI_REGEX = /(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\u{1F1E6}-\u{1F1FF}]|[\u{20E3}]|[\u2600-\u27BF\u2B00-\u2BFF])/u;
 
+// Matches any character outside Latin-1 / WinAnsi (e.g. Japanese, Korean, Chinese, Arabic, Thai, Cyrillic)
+// that jsPDF's built-in Helvetica font cannot encode.
+export const NON_WINANSI_REGEX = /[^\u0000-\u00FF]/;
+
 // Minimal 1x1 transparent PNG Base64 for Node.js / SSR / headless test fallback
 export const MINIMAL_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 export const MINIMAL_PNG_DATA_URL = `data:image/png;base64,${MINIMAL_PNG_BASE64}`;
@@ -48,6 +52,130 @@ export function containsEmoji(text?: string | null): boolean {
 export const hasEmoji = containsEmoji;
 
 /**
+ * Checks whether text contains emojis or non-WinAnsi scripts (Japanese, Korean, Chinese, Arabic, etc.)
+ * that require Canvas 2D rasterization for accurate PDF rendering.
+ */
+export function needsCanvasRasterization(text?: string | null): boolean {
+    if (!text || typeof text !== 'string') return false;
+    return containsEmoji(text) || NON_WINANSI_REGEX.test(text);
+}
+
+const SCRIPT_FONT_RULES: Array<{ regex: RegExp; family: string }> = [
+    { regex: /[\u1B80-\u1BBF\u1CC0-\u1CCF]/, family: 'Noto Sans Sundanese' },
+    { regex: /[\uA980-\uA9DF]/, family: 'Noto Sans Javanese' },
+    { regex: /[\u1B00-\u1B7F]/, family: 'Noto Sans Balinese' },
+    { regex: /[\u1BC0-\u1BFF]/, family: 'Noto Sans Batak' },
+    { regex: /[\u1A00-\u1A1F]/, family: 'Noto Sans Buginese' },
+    { regex: /[\uA930-\uA95F]/, family: 'Noto Sans Rejang' },
+    { regex: /[\u0600-\u06FF\u0750-\u077F]/, family: 'Noto Sans Arabic' },
+    { regex: /[\u0E00-\u0E7F]/, family: 'Noto Sans Thai' },
+    { regex: /[\u3040-\u30FF\u4E00-\u9FFF]/, family: 'Noto Sans JP' },
+    { regex: /[\uAC00-\uD7AF\u1100-\u11FF]/, family: 'Noto Sans KR' },
+    { regex: /[\u0900-\u097F]/, family: 'Noto Sans Devanagari' },
+];
+
+const DEFAULT_UNICODE_FONT_STACK = [
+    'Helvetica',
+    'Arial',
+    '"Noto Sans Sundanese"',
+    '"Noto Sans Javanese"',
+    '"Noto Sans Balinese"',
+    '"Noto Sans Batak"',
+    '"Noto Sans Buginese"',
+    '"Noto Sans Rejang"',
+    '"Noto Sans Arabic"',
+    '"Noto Sans Thai"',
+    '"Noto Sans JP"',
+    '"Noto Sans KR"',
+    '"Noto Sans Devanagari"',
+    '"Noto Sans"',
+    '"Hiragino Sans"',
+    '"Yu Gothic"',
+    '"Meiryo"',
+    '"Segoe UI"',
+    'sans-serif',
+].join(', ');
+
+const loadedFontFamilies = new Set<string>();
+
+/**
+ * Dynamically loads required Google Noto Sans fonts when rare/regional scripts
+ * (Sundanese, Javanese, Balinese, Japanese, Arabic, etc.) are present before PDF export.
+ */
+export async function ensurePdfFontsForTexts(texts: Array<string | null | undefined>): Promise<void> {
+    if (typeof document === 'undefined') return;
+
+    const combined = texts.filter(Boolean).join(' ');
+    if (!NON_WINANSI_REGEX.test(combined)) return;
+
+    const neededRules = SCRIPT_FONT_RULES.filter(
+        (rule) => rule.regex.test(combined) && !loadedFontFamilies.has(rule.family)
+    );
+
+    if (neededRules.length === 0) return;
+
+    const query = neededRules
+        .map((r) => `family=${encodeURIComponent(r.family)}:wght@400;700`)
+        .join('&');
+    const href = `https://fonts.googleapis.com/css2?${query}&display=swap`;
+
+    // Wait for the stylesheet to finish loading so @font-face rules are registered in document.fonts
+    await new Promise<void>((resolve) => {
+        const existing = document.querySelector<HTMLLinkElement>(`link[href="${href}"]`);
+        if (existing && existing.dataset.loaded === 'true') {
+            resolve();
+            return;
+        }
+
+        const link = existing || document.createElement('link');
+        const timeout = setTimeout(resolve, 4000);
+        const done = () => {
+            clearTimeout(timeout);
+            link.dataset.loaded = 'true';
+            resolve();
+        };
+
+        link.addEventListener('load', done, { once: true });
+        link.addEventListener('error', () => {
+            clearTimeout(timeout);
+            resolve();
+        }, { once: true });
+
+        if (!existing) {
+            link.rel = 'stylesheet';
+            link.href = href;
+            document.head.appendChild(link);
+        }
+    });
+
+    // Pass actual script characters as the 2nd argument to document.fonts.load()
+    // so Google Fonts unicode-range subsets (e.g. U+1B80-1BBF for Sundanese) are actually fetched.
+    try {
+        const loadPromises = neededRules.map(async (rule) => {
+            const match = combined.match(new RegExp(rule.regex.source, 'g'));
+            const sampleText = match ? match.slice(0, 12).join('') : combined.slice(0, 12);
+
+            const [normalFaces, boldFaces] = await Promise.all([
+                document.fonts.load(`normal 16px "${rule.family}"`, sampleText),
+                document.fonts.load(`bold 16px "${rule.family}"`, sampleText),
+            ]);
+
+            const allFaces = [...normalFaces, ...boldFaces];
+            if (allFaces.some((face) => face.status === 'loaded')) {
+                loadedFontFamilies.add(rule.family);
+            }
+        });
+
+        await Promise.race([
+            Promise.all(loadPromises),
+            new Promise((resolve) => setTimeout(resolve, 5000)),
+        ]);
+    } catch {
+        // Fallback silently if offline
+    }
+}
+
+/**
  * Splits a string into grapheme clusters so multi-codepoint emojis (e.g. ❤️, ZWJ, flags) stay intact.
  */
 function splitGraphemes(text: string): string[] {
@@ -63,14 +191,14 @@ function splitGraphemes(text: string): string[] {
  * Returns null if the text contains no emojis (enables pure vector text bypass).
  */
 export function rasterizeEmojiText(text: string, options: EmojiRasterOptions = {}): EmojiRasterResult | null {
-    if (!containsEmoji(text)) {
+    if (!needsCanvasRasterization(text)) {
         return null;
     }
 
     const scale = options.scale || 4; // 4x scale for 300+ DPI razor sharpness
     const fontSize = options.fontSize || 10;
     const fontWeight = options.fontWeight || 'normal';
-    const fontFamily = options.fontFamily || 'Helvetica, Arial, sans-serif';
+    const fontFamily = options.fontFamily || DEFAULT_UNICODE_FONT_STACK;
     const emojiFontFamily = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
     const textColor = options.textColor || '#1e293b';
 
@@ -114,11 +242,23 @@ export function rasterizeEmojiText(text: string, options: EmojiRasterOptions = {
         const emojiFontSpec = `${fontWeight} ${scaledEmojiSize}px ${emojiFontFamily}`;
 
         const graphemes = splitGraphemes(text);
-        const segments = graphemes.map((g) => {
+        // Group adjacent non-emoji graphemes into contiguous runs so combining marks
+        // (e.g. Sundanese, Javanese, Arabic, Thai, Devanagari) shape properly.
+        const runs: Array<{ text: string; isEmoji: boolean }> = [];
+        for (const g of graphemes) {
             const isEmoji = containsEmoji(g);
-            ctx.font = isEmoji ? emojiFontSpec : textFontSpec;
-            const width = ctx.measureText(g).width;
-            return { char: g, isEmoji, width };
+            const last = runs[runs.length - 1];
+            if (last && !last.isEmoji && !isEmoji) {
+                last.text += g;
+            } else {
+                runs.push({ text: g, isEmoji });
+            }
+        }
+
+        const segments = runs.map((run) => {
+            ctx.font = run.isEmoji ? emojiFontSpec : textFontSpec;
+            const width = ctx.measureText(run.text).width;
+            return { char: run.text, isEmoji: run.isEmoji, width };
         });
 
         const totalMeasuredWidth = segments.reduce((sum, seg) => sum + seg.width, 0);
@@ -194,7 +334,7 @@ export function createAutoTableEmojiHooks(doc: any, defaultOptions?: EmojiRaster
                 ? data.cell.text.join(' ')
                 : String(data.cell.raw ?? '');
 
-            if (containsEmoji(rawText)) {
+            if (needsCanvasRasterization(rawText)) {
                 const raster = rasterizeEmojiText(rawText, {
                     fontSize: data.cell.styles?.fontSize || defaultOptions?.fontSize || 9,
                     scale: defaultOptions?.scale || 4,
@@ -281,13 +421,64 @@ export function createAutoTableEmojiHooks(doc: any, defaultOptions?: EmojiRaster
     };
 }
 
+export function drawPdfText(
+    doc: any,
+    text: string,
+    x: number,
+    y: number,
+    options?: {
+        align?: 'left' | 'center' | 'right';
+        fontSize?: number;
+        fontWeight?: 'normal' | 'bold' | number;
+        textColor?: string;
+        maxWidth?: number;
+    }
+) {
+    if (!text) return;
+
+    if (!needsCanvasRasterization(text)) {
+        doc.text(text, x, y, options?.align ? { align: options.align } : undefined);
+        return;
+    }
+
+    const fontSize = options?.fontSize || (typeof doc.getFontSize === 'function' ? doc.getFontSize() : 10);
+    const raster = rasterizeEmojiText(text, {
+        fontSize,
+        scale: 4,
+        fontWeight: options?.fontWeight || 'normal',
+        textColor: options?.textColor || '#0f172a',
+    });
+
+    if (!raster || typeof doc.addImage !== 'function') {
+        doc.text(text, x, y, options?.align ? { align: options.align } : undefined);
+        return;
+    }
+
+    const scaleFactor = doc?.internal?.scaleFactor || 72 / 25.4;
+    let drawWidth = (raster.naturalWidth || fontSize * 3) / scaleFactor;
+    let drawHeight = (raster.naturalHeight || fontSize * 1.35) / scaleFactor;
+
+    if (options?.maxWidth && drawWidth > options.maxWidth) {
+        const ratio = options.maxWidth / drawWidth;
+        drawWidth = options.maxWidth;
+        drawHeight = drawHeight * ratio;
+    }
+
+    let drawX = x;
+    if (options?.align === 'center') drawX = x - drawWidth / 2;
+    else if (options?.align === 'right') drawX = x - drawWidth;
+
+    const drawY = y - drawHeight * 0.78;
+    doc.addImage(raster.dataUrl, 'PNG', drawX, drawY, drawWidth, drawHeight);
+}
+
 /**
  * Simulator function for test suites and headless verification.
  */
 export function simulateAutoTableEmojiHooks(cell: any, docMock?: any) {
     const rawText = Array.isArray(cell.text) ? cell.text.join(' ') : String(cell.text || cell.raw || '');
 
-    if (hasEmoji(rawText)) {
+    if (needsCanvasRasterization(rawText)) {
         const rasterResult = rasterizeEmojiText(rawText);
         cell.raw = cell.raw || {};
         cell.rawEmojiImage = rasterResult?.dataUrl || MINIMAL_PNG_DATA_URL;

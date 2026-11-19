@@ -1,18 +1,7 @@
 import { Image as ImageIcon, FileText, UploadCloud, ExternalLink, Loader2, RotateCcw, AlertCircle } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { UPLOADS_URL } from "~/api/client";
-import type { DesainOrderItem } from "~/types";
-
-interface DesainMockupLayoutWorkspaceProps {
-    order: DesainOrderItem;
-    uploading: boolean;
-    isDragging: boolean;
-    setIsDragging: (dragging: boolean) => void;
-    onUploadMockup: (fileOrEvent: File | React.ChangeEvent<HTMLInputElement>) => Promise<void>;
-    onCancelMockup: () => Promise<void>;
-    onUploadLayout: (fileOrEvent: File | React.ChangeEvent<HTMLInputElement>) => Promise<void>;
-    onCancelLayout: () => Promise<void>;
-}
+import type { DesainMockupLayoutWorkspaceProps } from "~/features/desain/types";
 
 function resolveMediaUrl(rawUrl?: string | null): string | null {
     if (!rawUrl) return null;
@@ -101,6 +90,7 @@ export function DesainMockupLayoutWorkspace({
 
     return (
         <div className="space-y-6">
+            {/* Mockup Hasil Desain */}
             {showMockupSection && (
                 <div className="bg-white p-5 md:p-7 rounded-3xl border border-slate-200/80 shadow-xs space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -256,6 +246,7 @@ export function DesainMockupLayoutWorkspace({
                 </div>
             )}
 
+            {/* Mockup Layout Pola Cetak */}
             {showLayoutSection && (
                 <div className="bg-white p-5 md:p-7 rounded-3xl border border-slate-200/80 shadow-xs space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">

@@ -2,15 +2,22 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { adminApi } from "~/api/admin";
 import { useAuth } from "~/hooks/useAuth";
+import { resolveBahanRouteContext } from "~/hooks/useBahanBaju";
 import type { BahanBajuToast } from "~/types/bahanBaju";
 
 export function useBahanBajuCreate() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
-    
-    const isGudang = location.pathname.startsWith("/gudang");
-    const backPath = isGudang ? "/gudang" : "/admin/bahan-baju";
+
+    const {
+        isGudang,
+        isDesain,
+        basePath: backPath,
+        entryBadgeLabel,
+        actorRoleLabel,
+        actorName,
+    } = resolveBahanRouteContext(location.pathname, user);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState<BahanBajuToast | null>(null);
 
@@ -89,7 +96,7 @@ export function useBahanBajuCreate() {
             formData.append("status", status);
             formData.append("harga", String(harga));
             formData.append("hargaBeli", String(hargaBeli));
-            formData.append("actor", (user as any)?.staff?.nama || (user as any)?.username || (isGudang ? "Staf Gudang" : "Admin"));
+            formData.append("actor", actorRoleLabel);
             if (image) {
                 formData.append("image", image);
             }
@@ -110,6 +117,10 @@ export function useBahanBajuCreate() {
 
     return {
         isGudang,
+        isDesain,
+        entryBadgeLabel,
+        actorRoleLabel,
+        actorName,
         backPath,
         isSubmitting,
         toast,

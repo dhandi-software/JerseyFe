@@ -239,7 +239,7 @@ export function PlayerTableMobile({
                                         htmlFor={`field-player-number-${detail.id}`}
                                         className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 block text-center"
                                     >
-                                        No. Punggung
+                                        No. Punggung <span className="text-[9px] font-normal normal-case text-neutral-400">(Opsional)</span>
                                     </label>
                                     <Input 
                                         id={`field-player-number-${detail.id}`}
@@ -248,10 +248,7 @@ export function PlayerTableMobile({
                                         placeholder="00" 
                                         maxLength={3}
                                         inputMode="numeric"
-                                        className={cn(
-                                            "h-11 rounded-xl border-neutral-200 focus:ring-[#D25026]/20 focus:border-[#D25026] bg-white text-xs font-bold text-center text-neutral-900 placeholder:text-neutral-400 px-2 transition-all",
-                                            showValidation && !detail.number.trim() && "border-red-500 bg-red-50/40 ring-2 ring-red-500/20"
-                                        )}
+                                        className="h-11 rounded-xl border-neutral-200 focus:ring-[#D25026]/20 focus:border-[#D25026] bg-white text-xs font-bold text-center text-neutral-900 placeholder:text-neutral-400 px-2 transition-all"
                                     />
                                 </div>
                             </div>

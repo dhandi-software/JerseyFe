@@ -57,6 +57,10 @@ export default [
     layout("routes/desain/layout.tsx", [
         ...prefix("desain", [
             index("routes/desain/dashboard.tsx"),
+            route("bahan-baju", "routes/desain/bahan-baju.tsx"),
+            route("bahan-baju/create", "routes/desain/bahan-baju-create.tsx"),
+            route("bahan-baju/edit/:id", "routes/desain/bahan-baju-edit.$id.tsx"),
+            route("bahan-baju/detail/:id", "routes/desain/bahan-baju-detail.$id.tsx"),
             route("profile", "routes/desain/profile.tsx"),
         ]),
     ]),
@@ -88,4 +92,3 @@ export default [
     // Catch-all for undefined routes
     route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
-

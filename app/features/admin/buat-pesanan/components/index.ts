@@ -11,3 +11,5 @@ export * from "./DesignAndShippingSectionDesktop";
 export * from "./DesignAndShippingSectionMobile";
 export * from "./NavigationFooterDesktop";
 export * from "./NavigationFooterMobile";
+export * from "./MaterialImagePreviewModal";
+export * from "./Step1ConfirmDialog";

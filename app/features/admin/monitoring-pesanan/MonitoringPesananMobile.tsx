@@ -239,7 +239,7 @@ export function MonitoringPesananMobile() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <Input
                         type="text"
-                        placeholder="Cari nama di dalam pesanan..."
+                        placeholder="Cari nama customer..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-10 pr-4 py-2.5 bg-white border-slate-200 rounded-xl w-full text-xs font-medium focus:ring-1 focus:ring-[#D25026]"
@@ -315,10 +315,6 @@ export function MonitoringPesananMobile() {
                 ) : (
                     paginatedOrders.map((order) => {
                         const isExpanded = expandedOrderRowId === order.rawId;
-                        const q = debouncedSearchQuery.toLowerCase().trim();
-                        const matchedMembers = q ? (order.details || []).filter((d: any) => 
-                            d.playerName?.toLowerCase().includes(q) || d.playerNumber?.toString().toLowerCase().includes(q)
-                        ) : [];
                         const matchedBahan = findOrderBahan(order, bahanList);
                         const productImageUrl = resolveUploadImageUrl(matchedBahan?.imageUrl);
 
@@ -384,13 +380,6 @@ export function MonitoringPesananMobile() {
                                     </div>
                                 </div>
 
-                                {/* Matched member indicator on mobile */}
-                                {matchedMembers.length > 0 && (
-                                    <div className="text-[10px] font-bold text-[#D25026] bg-[#FFF0EB] px-2.5 py-1 rounded-lg border border-[#D25026]/20">
-                                        Cocok Anggota: {matchedMembers[0].playerName} {matchedMembers[0].playerNumber ? `(${matchedMembers[0].playerNumber})` : ""}
-                                    </div>
-                                )}
-
                                 {/* Storage Location for completed orders on mobile */}
                                 {order.status === "SELESAI" && (
                                     <div
@@ -450,22 +439,20 @@ export function MonitoringPesananMobile() {
 
                                         {isExpanded && (
                                             <div className="space-y-2 pt-1 animate-in fade-in duration-150">
-                                                {order.details.length > 3 && (
-                                                    <div className="relative">
-                                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
-                                                        <input
-                                                            type="text"
-                                                            value={subSearchQueries[order.rawId] || ""}
-                                                            onChange={(e) => setSubSearch(order.rawId, e.target.value)}
-                                                            placeholder="Cari nama atau nomor..."
-                                                            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#D25026] text-slate-800"
-                                                        />
-                                                    </div>
-                                                )}
+                                                <div className="relative">
+                                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" />
+                                                    <input
+                                                        type="text"
+                                                        value={subSearchQueries[order.rawId] || ""}
+                                                        onChange={(e) => setSubSearch(order.rawId, e.target.value)}
+                                                        placeholder="Cari nama atau nomor anggota..."
+                                                        className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#D25026] text-slate-800"
+                                                    />
+                                                </div>
 
                                                 <div className="space-y-1.5 max-h-[280px] overflow-y-auto custom-scrollbar pr-1">
                                                     {(() => {
-                                                        const subQ = (subSearchQueries[order.rawId] || q || "").toLowerCase().trim();
+                                                        const subQ = (subSearchQueries[order.rawId] || "").toLowerCase().trim();
                                                         const memberList = order.details.filter((m: any) => {
                                                             if (!subQ) return true;
                                                             return (m.playerName && m.playerName.toLowerCase().includes(subQ)) ||

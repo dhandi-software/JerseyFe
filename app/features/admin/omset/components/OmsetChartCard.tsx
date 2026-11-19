@@ -1,267 +1,509 @@
-import { ChevronDown, TrendingUp } from "lucide-react";
+import { useState } from "react";
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip
+    AreaChart,
+    Area,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    ResponsiveContainer,
+    Tooltip,
 } from "recharts";
 import { cn } from "~/lib/utils";
-import type { TimeView, SalesDataItem, MonthOption } from "~/types";
+import type {
+    BahanPerformanceRow,
+    ExpenseBreakdownItem,
+    RevenueBreakdownItem,
+    FinanceSummaryData,
+    SalesDataItem,
+    TimeView,
+    PieChartMode,
+} from "../types";
+
+const REVENUE_COLORS = ["#0d946d", "#10b981", "#059669", "#34d399", "#14b8a6"];
+const EXPENSE_COLORS = ["#173f66", "#b35d3c", "#e7a845", "#c2410c", "#64748b"];
 
 interface OmsetChartCardProps {
     loading: boolean;
+    error?: string | null;
     isMounted: boolean;
     activeData: SalesDataItem[];
-    currentTotal: number;
     timeView: TimeView;
-    setTimeView: (view: TimeView) => void;
-    selectedYear?: number;
-    setSelectedYear: (year?: number) => void;
-    selectedMonth?: number;
-    setSelectedMonth: (month?: number) => void;
-    showYearDropdown: boolean;
-    setShowYearDropdown: (show: boolean) => void;
-    showMonthDropdown: boolean;
-    setShowMonthDropdown: (show: boolean) => void;
-    yearDropdownRef: React.RefObject<HTMLDivElement | null>;
-    monthDropdownRef: React.RefObject<HTMLDivElement | null>;
-    chartScrollRef: React.RefObject<HTMLDivElement | null>;
-    years: number[];
-    filteredMonths: MonthOption[];
+    summary: FinanceSummaryData;
+    expenseBreakdown: ExpenseBreakdownItem[];
+    revenueBreakdown: RevenueBreakdownItem[];
+    bahanPerformance: BahanPerformanceRow[];
+    onRetry?: () => void;
+}
+
+function formatCompactIdr(amount: number): string {
+    const abs = Math.abs(Number(amount) || 0);
+    if (abs >= 1_000_000_000) {
+        return `Rp${(amount / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
+    }
+    if (abs >= 1_000_000) {
+        return `Rp${(amount / 1_000_000).toFixed(1).replace(".", ",")} jt`;
+    }
+    if (abs >= 1_000) {
+        return `Rp${Math.round(amount / 1_000).toLocaleString("id-ID")} rb`;
+    }
+    return `Rp${Math.round(amount).toLocaleString("id-ID")}`;
 }
 
 export function OmsetChartCard({
     loading,
+    error,
     isMounted,
     activeData,
-    currentTotal,
     timeView,
-    setTimeView,
-    selectedYear,
-    setSelectedYear,
-    selectedMonth,
-    setSelectedMonth,
-    showYearDropdown,
-    setShowYearDropdown,
-    showMonthDropdown,
-    setShowMonthDropdown,
-    yearDropdownRef,
-    monthDropdownRef,
-    chartScrollRef,
-    years,
-    filteredMonths
+    summary,
+    expenseBreakdown,
+    revenueBreakdown,
+    bahanPerformance,
+    onRetry,
 }: OmsetChartCardProps) {
-    const isChartEmpty = activeData.length === 0 || currentTotal === 0 || activeData.every(item => Number(item.pv || 0) === 0);
+    const [chartMode, setChartMode] = useState<PieChartMode>("pemasukan");
+
+    const chartTitle =
+        timeView === "daily"
+            ? "Arus Kas Harian"
+            : timeView === "weekly"
+                ? "Arus Kas Mingguan"
+                : timeView === "yearly"
+                    ? "Arus Kas Tahunan"
+                    : timeView === "all"
+                        ? "Arus Kas Keseluruhan (Tahun ke Tahun)"
+                        : "Arus Kas Bulanan";
+
+    const chartSubtitle =
+        timeView === "all"
+            ? "Perbandingan akumulasi pemasukan pesanan dan pengeluaran modal bahan baku dari tahun ke tahun"
+            : "Perbandingan pemasukan pesanan dan pengeluaran modal bahan baku";
+
+    const hasCashflowActivity = activeData.some(
+        (d) => Number(d.pemasukan || d.pv || 0) > 0 || Number(d.pengeluaran || 0) > 0
+    );
+
+    // Compute pie slices based on chartMode
+    const { slices, centerTitle, centerAmount, centerColor, emptyText, colors } = (() => {
+        if (chartMode === "pemasukan") {
+            const rawItems: Array<{ nama: string; total: number; percentage: number }> =
+                revenueBreakdown.length > 0
+                    ? revenueBreakdown
+                    : summary.totalPemasukan > 0
+                        ? [
+                            {
+                                nama: "Penjualan Jersey & Custom",
+                                total: summary.orderPemasukan || summary.totalPemasukan,
+                                percentage: 100,
+                            },
+                        ]
+                        : [];
+
+            const total = summary.totalPemasukan > 0
+                ? summary.totalPemasukan
+                : rawItems.reduce((acc, curr) => acc + curr.total, 0);
+
+            return {
+                slices: rawItems.slice(0, 5),
+                centerTitle: "Total Masuk",
+                centerAmount: formatCompactIdr(total),
+                centerColor: "text-[#0d946d]",
+                emptyText: "Belum ada pemasukan pada periode ini.",
+                colors: REVENUE_COLORS,
+            };
+        }
+
+        if (chartMode === "pengeluaran") {
+            const rawItems: Array<{ nama: string; total: number; percentage: number }> =
+                expenseBreakdown.length > 0
+                    ? expenseBreakdown
+                    : bahanPerformance.length > 0
+                        ? bahanPerformance
+                            .filter((b) => Number(b.totalModal) > 0)
+                            .slice(0, 5)
+                            .map((b) => ({
+                                nama: b.nama,
+                                total: Number(b.totalModal),
+                                percentage: 0,
+                            }))
+                        : [];
+
+            const total = summary.totalPengeluaran > 0
+                ? summary.totalPengeluaran
+                : rawItems.reduce((acc, curr) => acc + curr.total, 0);
+
+            return {
+                slices: rawItems.slice(0, 5),
+                centerTitle: "Total Keluar",
+                centerAmount: formatCompactIdr(total),
+                centerColor: "text-[#b35d3c]",
+                emptyText: "Belum ada pengeluaran pada periode ini.",
+                colors: EXPENSE_COLORS,
+            };
+        }
+
+        // Mode "arus_kas" (Pemasukan vs Pengeluaran ratio)
+        const totalIn = summary.totalPemasukan;
+        const totalOut = summary.totalPengeluaran;
+        const net = summary.netProfit;
+        const grandTotal = totalIn + totalOut;
+
+        const cashflowSlices = grandTotal > 0
+            ? [
+                {
+                    nama: "Pemasukan (Kas Masuk)",
+                    total: totalIn,
+                    percentage: Math.round((totalIn / grandTotal) * 100),
+                },
+                {
+                    nama: "Pengeluaran (Kas Keluar)",
+                    total: totalOut,
+                    percentage: Math.round((totalOut / grandTotal) * 100),
+                },
+            ]
+            : [];
+
+        return {
+            slices: cashflowSlices,
+            centerTitle: "Laba Bersih",
+            centerAmount: formatCompactIdr(net),
+            centerColor: net >= 0 ? "text-[#0d946d]" : "text-[#b35d3c]",
+            emptyText: "Belum ada aktivitas kas pada periode ini.",
+            colors: ["#0d946d", "#b35d3c"],
+        };
+    })();
+
+    // Donut SVG circumference and stroke offset math
+    const radius = 54;
+    const circumference = 2 * Math.PI * radius;
+    const totalSliceValue = slices.reduce((sum, i) => sum + i.total, 0);
+    let cumulativeFraction = 0;
 
     return (
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col min-h-[350px]">
-            <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Grafik Pergerakan Omset
-                    </span>
-                    <h3 className="text-slate-900 text-lg font-black mt-1">
-                        Tren Transaksi
-                        {(selectedYear || selectedMonth) && (
-                            <span className="ml-2 text-sm font-normal text-slate-500 normal-case">
-                                (Total: <span className="font-bold text-[#D25026]">Rp {currentTotal.toLocaleString('id-ID')}</span>)
-                            </span>
-                        )}
-                    </h3>
+        <section
+            aria-label="Grafik arus kas dan komposisi keuangan"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full"
+        >
+            {/* Left 8 cols: Area Chart Arus Kas */}
+            <article className="lg:col-span-8 bg-white border border-[#e3e9ee] rounded-2xl shadow-xs flex flex-col overflow-hidden">
+                <div className="border-b border-[#edf1f3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4">
+                    <div>
+                        <h2 className="font-['Manrope',sans-serif] font-bold text-base text-[#14283e]">
+                            {chartTitle}
+                        </h2>
+                        <p className="font-['DM_Sans',sans-serif] text-xs text-[#4a5b6c] mt-0.5">
+                            {chartSubtitle}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-5 shrink-0 text-xs font-medium">
+                        <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#18a77b]" />
+                            <span className="text-[#4a5b6c]">Pemasukan</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#e2a23b]" />
+                            <span className="text-[#4a5b6c]">Pengeluaran</span>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Dropdown Filters */}
-                <div className="flex items-center gap-2">
-                    {/* Filter Tahun */}
-                    <div ref={yearDropdownRef} className="relative">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setShowYearDropdown(!showYearDropdown);
-                                setShowMonthDropdown(false);
-                            }}
-                            className="flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 px-3 py-2 rounded-xl transition-all duration-200 min-w-[125px] text-left cursor-pointer"
+                <div className="p-5 flex-1 flex flex-col justify-center min-h-[260px]">
+                    {loading || !isMounted ? (
+                        <div
+                            role="status"
+                            className="w-full h-[220px] rounded-xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 p-4 text-center"
                         >
-                            <span className="text-slate-700 text-xs font-bold">
-                                {selectedYear ? `Tahun ${selectedYear}` : "Semua Tahun"}
-                            </span>
-                            <ChevronDown className={cn("w-3.5 h-3.5 text-slate-400 transition-transform duration-200", showYearDropdown && "rotate-180")} />
-                        </button>
-
-                        {showYearDropdown && (
-                            <div className="absolute right-0 mt-2.5 w-40 bg-white border border-slate-150 rounded-xl shadow-xl z-50 py-1 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                            <div className="w-6 h-6 rounded-full border-2 border-slate-900 border-t-transparent animate-spin" />
+                            <p className="text-xs font-semibold text-slate-500">
+                                Memuat grafik arus kas periode terpilih...
+                            </p>
+                        </div>
+                    ) : error ? (
+                        <div
+                            role="alert"
+                            className="w-full h-[220px] rounded-xl bg-rose-50 border border-rose-200 flex flex-col items-center justify-center gap-2 p-4 text-center"
+                        >
+                            <p className="text-xs font-bold text-rose-800">
+                                Gagal memuat grafik arus kas: {error}
+                            </p>
+                            {onRetry && (
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        setSelectedYear(undefined);
-                                        setSelectedMonth(undefined);
-                                        setTimeView('monthly');
-                                        setShowYearDropdown(false);
-                                    }}
-                                    className={cn(
-                                        "w-full text-left px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#FFF0EB]/50 hover:text-[#D25026]",
-                                        selectedYear === undefined ? "bg-[#FFF0EB]/30 text-[#D25026] font-bold" : "text-slate-600"
-                                    )}
+                                    onClick={onRetry}
+                                    className="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-semibold hover:bg-rose-800 transition-colors cursor-pointer"
                                 >
-                                    Semua Tahun
+                                    Coba Lagi
                                 </button>
-                                {years.map((y) => (
-                                    <button
-                                        type="button"
-                                        key={y}
-                                        onClick={() => {
-                                            setSelectedYear(y);
-                                            setShowYearDropdown(false);
+                            )}
+                        </div>
+                    ) : !hasCashflowActivity ? (
+                        <div className="w-full h-[220px] rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col items-center justify-center p-4 text-center space-y-1">
+                            <p className="text-sm font-bold text-[#14283e]">
+                                Belum ada pergerakan kas pada periode ini
+                            </p>
+                            <p className="text-xs text-slate-500 max-w-sm">
+                                Grafik akan memplot pemasukan dari pesanan masuk dan pengeluaran modal bahan baku saat ada transaksi.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="w-full h-[230px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart
+                                    data={activeData}
+                                    margin={{ top: 12, right: 12, left: -16, bottom: 0 }}
+                                >
+                                    <defs>
+                                        <linearGradient id="gradPemasukan" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#0d946d" stopOpacity={0.25} />
+                                            <stop offset="95%" stopColor="#0d946d" stopOpacity={0.0} />
+                                        </linearGradient>
+                                        <linearGradient id="gradPengeluaran" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="5%" stopColor="#e2a23b" stopOpacity={0.25} />
+                                            <stop offset="95%" stopColor="#e2a23b" stopOpacity={0.0} />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf1f3" />
+                                    <XAxis
+                                        dataKey="label"
+                                        tickLine={false}
+                                        axisLine={{ stroke: "#e3e9ee" }}
+                                        tick={{ fill: "#6f8091", fontSize: 11 }}
+                                        dy={6}
+                                    />
+                                    <YAxis
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tick={{ fill: "#6f8091", fontSize: 10 }}
+                                        tickFormatter={(val) => formatCompactIdr(Number(val) || 0)}
+                                    />
+                                    <Tooltip
+                                        content={({ active, payload }) => {
+                                            if (!active || !payload || !payload.length) return null;
+                                            const item = payload[0].payload as SalesDataItem;
+                                            const masuk = item.pemasukan || item.pv || 0;
+                                            const keluar = item.pengeluaran || 0;
+                                            const laba = masuk - keluar;
+                                            return (
+                                                <div className="bg-slate-900 text-white rounded-xl p-3 shadow-xl text-xs space-y-1.5 min-w-[170px] border border-slate-700">
+                                                    <p className="font-bold text-slate-200 border-b border-slate-800 pb-1">
+                                                        {item.label || item.name}
+                                                    </p>
+                                                    <div className="flex justify-between items-center text-emerald-400">
+                                                        <span>Pemasukan:</span>
+                                                        <span className="font-semibold">
+                                                            Rp {masuk.toLocaleString("id-ID")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-amber-400">
+                                                        <span>Pengeluaran:</span>
+                                                        <span className="font-semibold">
+                                                            Rp {keluar.toLocaleString("id-ID")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex justify-between items-center text-slate-300 pt-1 border-t border-slate-800">
+                                                        <span>Laba Bersih:</span>
+                                                        <span
+                                                            className={cn(
+                                                                "font-bold",
+                                                                laba >= 0 ? "text-emerald-400" : "text-rose-400"
+                                                            )}
+                                                        >
+                                                            {laba >= 0 ? "+" : "−"}Rp {Math.abs(laba).toLocaleString("id-ID")}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            );
                                         }}
-                                        className={cn(
-                                            "w-full text-left px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#FFF0EB]/50 hover:text-[#D25026]",
-                                            selectedYear === y ? "bg-[#FFF0EB]/30 text-[#D25026] font-bold" : "text-slate-600"
-                                        )}
-                                    >
-                                        Tahun {y}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                                    />
+                                    <Area
+                                        type="monotone"
+                                        dataKey="pemasukan"
+                                        stroke="#0d946d"
+                                        strokeWidth={2.5}
+                                        fill="url(#gradPemasukan)"
+                                    />
+                                    <Area
+                                        type="monotone"
+                                        dataKey="pengeluaran"
+                                        stroke="#e2a23b"
+                                        strokeWidth={2}
+                                        strokeDasharray="4 4"
+                                        fill="url(#gradPengeluaran)"
+                                    />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                    )}
+                </div>
+            </article>
+
+            {/* Right 4 cols: Pie / Donut Chart with Pemasukan & Pengeluaran Toggle */}
+            <article className="lg:col-span-4 bg-white border border-[#e3e9ee] rounded-2xl shadow-xs flex flex-col overflow-hidden">
+                {/* Header with Segment Toggle */}
+                <div className="border-b border-[#edf1f3] px-5 py-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-['Manrope',sans-serif] font-bold text-sm text-[#14283e]">
+                            Komposisi Finansial
+                        </h2>
+                        <span className="text-[11px] text-slate-500 font-medium">
+                            {chartMode === "pemasukan"
+                                ? "Kategori Masuk"
+                                : chartMode === "pengeluaran"
+                                    ? "Kategori Keluar"
+                                    : "Rasio Kas"}
+                        </span>
                     </div>
 
-                    {/* Filter Bulan */}
-                    <div ref={monthDropdownRef} className={cn("relative", !selectedYear && "opacity-50 pointer-events-none")}>
+                    {/* Segment Switcher */}
+                    <div
+                        role="tablist"
+                        aria-label="Pilih tampilan komposisi"
+                        className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl gap-1 text-center"
+                    >
                         <button
                             type="button"
-                            onClick={() => {
-                                if (selectedYear) {
-                                    setShowMonthDropdown(!showMonthDropdown);
-                                    setShowYearDropdown(false);
-                                }
-                            }}
-                            className="flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 px-3 py-2 rounded-xl transition-all duration-200 min-w-[130px] text-left cursor-pointer"
-                            disabled={!selectedYear}
+                            role="tab"
+                            aria-selected={chartMode === "pemasukan"}
+                            onClick={() => setChartMode("pemasukan")}
+                            className={cn(
+                                "py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer",
+                                chartMode === "pemasukan"
+                                    ? "bg-white text-emerald-700 shadow-xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                            )}
                         >
-                            <span className="text-slate-700 text-xs font-bold">
-                                {selectedMonth ? filteredMonths.find(m => m.value === selectedMonth)?.label || "Semua Bulan" : "Semua Bulan"}
-                            </span>
-                            <ChevronDown className={cn("w-3.5 h-3.5 text-slate-400 transition-transform duration-200", showMonthDropdown && "rotate-180")} />
+                            Pemasukan
                         </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={chartMode === "pengeluaran"}
+                            onClick={() => setChartMode("pengeluaran")}
+                            className={cn(
+                                "py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer",
+                                chartMode === "pengeluaran"
+                                    ? "bg-white text-amber-800 shadow-xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                            )}
+                        >
+                            Pengeluaran
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={chartMode === "arus_kas"}
+                            onClick={() => setChartMode("arus_kas")}
+                            className={cn(
+                                "py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer",
+                                chartMode === "arus_kas"
+                                    ? "bg-white text-slate-900 shadow-xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                            )}
+                        >
+                            Arus Kas
+                        </button>
+                    </div>
+                </div>
 
-                        {showMonthDropdown && selectedYear && (
-                            <div className="absolute right-0 mt-2.5 w-44 bg-white border border-slate-150 rounded-xl shadow-xl z-50 py-1 max-h-60 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-150">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSelectedMonth(undefined);
-                                        setTimeView('monthly');
-                                        setShowMonthDropdown(false);
-                                    }}
-                                    className={cn(
-                                        "w-full text-left px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#FFF0EB]/50 hover:text-[#D25026]",
-                                        selectedMonth === undefined ? "bg-[#FFF0EB]/30 text-[#D25026] font-bold" : "text-slate-600"
-                                    )}
+                {/* Donut Chart Visual & Legend */}
+                <div className="p-5 flex-1 flex flex-col items-center justify-center">
+                    {slices.length === 0 ? (
+                        <div className="py-10 text-center space-y-1">
+                            <p className="text-xs font-semibold text-slate-500">
+                                {emptyText}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="w-full flex flex-col items-center gap-4">
+                            {/* SVG Donut */}
+                            <div className="relative size-[132px] shrink-0">
+                                <svg
+                                    viewBox="0 0 132 132"
+                                    className="size-full -rotate-90 transform"
+                                    aria-hidden="true"
                                 >
-                                    Semua Bulan
-                                </button>
-                                {filteredMonths.map((m) => (
-                                    <button
-                                        type="button"
-                                        key={m.value}
-                                        onClick={() => {
-                                            setSelectedMonth(m.value);
-                                            setShowMonthDropdown(false);
-                                        }}
-                                        className={cn(
-                                            "w-full text-left px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#FFF0EB]/50 hover:text-[#D25026]",
-                                            selectedMonth === m.value ? "bg-[#FFF0EB]/30 text-[#D25026] font-bold" : "text-slate-600"
-                                        )}
-                                    >
-                                        {m.label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
+                                    <circle
+                                        cx="66"
+                                        cy="66"
+                                        r={radius}
+                                        fill="transparent"
+                                        stroke="#f1f5f9"
+                                        strokeWidth="16"
+                                    />
+                                    {slices.map((item, idx) => {
+                                        const fraction = totalSliceValue > 0 ? item.total / totalSliceValue : 0;
+                                        const strokeDasharray = `${fraction * circumference} ${circumference}`;
+                                        const strokeDashoffset = -cumulativeFraction * circumference;
+                                        cumulativeFraction += fraction;
+                                        const strokeColor = colors[idx % colors.length];
 
-            {loading || !isMounted ? (
-                <div className="w-full h-[250px] flex flex-col items-center justify-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-                    <div className="w-8 h-8 rounded-full border-4 border-[#D25026] border-t-transparent animate-spin mb-2" />
-                    <span className="text-slate-400 text-xs font-semibold">Memuat Grafik...</span>
-                </div>
-            ) : isChartEmpty ? (
-                <div className="w-full h-[250px] flex flex-col items-center justify-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 p-6 text-center">
-                    <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3 shrink-0">
-                        <TrendingUp className="w-6 h-6 text-slate-400" />
-                    </div>
-                    <span className="text-slate-800 text-sm font-bold w-full text-center block">Belum ada data transaksi</span>
-                    <p className="text-slate-500 text-xs mt-1.5 w-full text-center leading-relaxed">
-                        Data grafik omset akan otomatis tampil setelah ada transaksi penjualan.
-                    </p>
-                </div>
-            ) : (
-                <div ref={chartScrollRef} className="flex-1 w-full overflow-x-auto pb-2 custom-scrollbar min-w-0">
-                    <div className={cn(
-                        "h-[250px] relative -ml-4",
-                        timeView === 'daily' ? 'w-[900px] min-w-full' :
-                        timeView === 'lifetime' ? 'w-[1200px] min-w-full' :
-                        timeView === 'monthly' ? 'w-[650px] min-w-full' : 'w-full'
-                    )}>
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={activeData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="colorPv" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <XAxis
-                                    dataKey="name"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 10 }}
-                                    dy={10}
-                                />
-                                <YAxis
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 10 }}
-                                    tickFormatter={(val) => `${val / 1000}k`}
-                                />
-                                <Tooltip
-                                    contentStyle={{ borderRadius: '1rem', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                                    formatter={(value: any) => [`Rp ${Number(value).toLocaleString('id-ID')}`, 'Omset']}
-                                    labelStyle={{ color: '#64748b', fontWeight: 'bold' }}
-                                />
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <Area
-                                    type="linear"
-                                    dataKey="pv"
-                                    stroke="#22c55e"
-                                    strokeWidth={2}
-                                    fillOpacity={1}
-                                    fill="url(#colorPv)"
-                                    dot={(props: any) => {
-                                        const { cx, cy, payload, index } = props;
-                                        if (index === 0) {
-                                            return <circle key={`dot-${index}`} cx={cx} cy={cy} r={3} fill="#22c55e" stroke="#fff" strokeWidth={1} />;
-                                        }
-                                        const prevVal = activeData[index - 1]?.pv || 0;
-                                        const currentVal = payload.pv || 0;
-                                        const isPointDecrease = currentVal < prevVal;
                                         return (
                                             <circle
-                                                key={`dot-${index}`}
-                                                cx={cx}
-                                                cy={cy}
-                                                r={3}
-                                                fill={isPointDecrease ? "#ef4444" : "#22c55e"}
-                                                stroke="#fff"
-                                                strokeWidth={1}
+                                                key={item.nama}
+                                                cx="66"
+                                                cy="66"
+                                                r={radius}
+                                                fill="transparent"
+                                                stroke={strokeColor}
+                                                strokeWidth="16"
+                                                strokeDasharray={strokeDasharray}
+                                                strokeDashoffset={strokeDashoffset}
+                                                strokeLinecap="butt"
+                                                className="transition-all duration-300"
                                             />
                                         );
-                                    }}
-                                />
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    </div>
+                                    })}
+                                </svg>
+                                {/* Center Badge */}
+                                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                        {centerTitle}
+                                    </span>
+                                    <span className={cn("text-sm font-extrabold font-['Manrope',sans-serif]", centerColor)}>
+                                        {centerAmount}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Legend Breakdown */}
+                            <div className="w-full space-y-2 divide-y divide-slate-100 text-xs">
+                                {slices.map((item, idx) => {
+                                    const dotColor = colors[idx % colors.length];
+                                    const pct =
+                                        totalSliceValue > 0
+                                            ? Math.round((item.total / totalSliceValue) * 100)
+                                            : item.percentage || 0;
+
+                                    return (
+                                        <div
+                                            key={item.nama}
+                                            className="pt-2 flex items-center justify-between gap-2"
+                                        >
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span
+                                                    className="size-2.5 rounded-full shrink-0"
+                                                    style={{ backgroundColor: dotColor }}
+                                                />
+                                                <span className="text-slate-800 font-medium truncate max-w-[130px] sm:max-w-[160px]">
+                                                    {item.nama}
+                                                </span>
+                                            </div>
+                                            <div className="text-right shrink-0 flex items-center gap-2">
+                                                <span className="text-[11px] font-semibold text-slate-500">
+                                                    {pct}%
+                                                </span>
+                                                <span className="font-bold text-slate-900 text-xs">
+                                                    Rp {Math.round(item.total).toLocaleString("id-ID")}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
                 </div>
-            )}
-        </div>
+            </article>
+        </section>
     );
 }

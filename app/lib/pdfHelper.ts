@@ -1,9 +1,24 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { parsePlayerSizeAndSleeve } from './sizeUtils';
-import { createAutoTableEmojiHooks } from './emojiCanvasHelper';
+import { createAutoTableEmojiHooks, drawPdfText, ensurePdfFontsForTexts } from './emojiCanvasHelper';
 
 export const generateInvoicePDF = async (order: any) => {
+    const preMemberItems = (order.details && order.details.length > 0)
+        ? order.details
+        : (order.playerInfo || []);
+    await ensurePdfFontsForTexts([
+        order.customer,
+        order.customerName,
+        (order.user as any)?.customer?.nama,
+        (order.user as any)?.username,
+        order.shippingAddress,
+        order.materialName,
+        order.details?.[0]?.productTitle,
+        order.product,
+        ...preMemberItems.map((p: any) => p.name || p.playerName),
+    ]);
+
     const doc = new jsPDF();
     const invoiceCode = String(order.orderId || (typeof order.id === "string" ? order.id : "") || order.id || "ORD-0001");
     
@@ -77,11 +92,13 @@ export const generateInvoicePDF = async (order: any) => {
     doc.setFont("helvetica", "bold");
     const customerName = order.customer || order.customerName || (order.user as any)?.customer?.nama || (order.user as any)?.username || "Customer";
     const customerPhone = order.customerPhone || (order.user as any)?.customer?.phone;
-    if (customerPhone) {
-        doc.text(`${customerName} - ${customerPhone}`, 14, 66);
-    } else {
-        doc.text(customerName, 14, 66);
-    }
+    const customerDisplay = customerPhone ? `${customerName} - ${customerPhone}` : customerName;
+    drawPdfText(doc, customerDisplay, 14, 66, {
+        fontSize: 11,
+        fontWeight: 'bold',
+        textColor: '#0f172a',
+        maxWidth: 88
+    });
     doc.setFontSize(9);
     doc.setTextColor(100, 100, 100);
     doc.setFont("helvetica", "normal");
@@ -91,8 +108,15 @@ export const generateInvoicePDF = async (order: any) => {
     } else {
         addressToPrint = `Ambil di tempat (Self-Pickup):\nJalan raya cikande kopo. Kp padaharan, Ds Rancasumur rt 001 rw 001 kecamatan kopo. Kabupaten Serang. Provinsi Banten 42178`;
     }
-    const addressLines = doc.splitTextToSize(addressToPrint, 80);
-    doc.text(addressLines, 14, 72);
+    const addressLines: string[] = doc.splitTextToSize(addressToPrint, 80);
+    addressLines.forEach((line, idx) => {
+        drawPdfText(doc, line, 14, 72 + idx * 4.2, {
+            fontSize: 9,
+            fontWeight: 'normal',
+            textColor: '#646464',
+            maxWidth: 84
+        });
+    });
 
     // From
     doc.setFontSize(9);
@@ -133,6 +157,12 @@ export const generateInvoicePDF = async (order: any) => {
         [materialName, totalUnit.toString(), `Rp ${basePrice.toLocaleString('id-ID')}`, `Rp ${subtotal.toLocaleString('id-ID')}`]
     ];
 
+    const summaryEmojiHooks = createAutoTableEmojiHooks(doc, {
+        fontSize: 9,
+        scale: 4,
+        textColor: '#323232'
+    });
+
     autoTable(doc, {
         startY: 100,
         head: [['DESKRIPSI', 'QTY', 'HARGA SATUAN', 'SUBTOTAL']],
@@ -145,7 +175,9 @@ export const generateInvoicePDF = async (order: any) => {
             1: { halign: 'center' },
             2: { halign: 'right' },
             3: { halign: 'right', fontStyle: 'bold', textColor: [15, 23, 42] }
-        }
+        },
+        didParseCell: summaryEmojiHooks.didParseCell,
+        didDrawCell: summaryEmojiHooks.didDrawCell
     });
 
     let finalY = (doc as any).lastAutoTable.finalY || 100;

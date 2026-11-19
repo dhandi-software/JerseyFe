@@ -91,16 +91,6 @@ export function HomeMobile() {
                 onScrollToAbout={scrollToAbout}
             />
 
-            <HomeCompanyProfileBanner
-                companyProfile={companyProfile}
-                variant="mobile"
-            />
-
-            <HomeProductionWorkflowSection
-                stages={companyProfile.productionStages}
-                variant="mobile"
-            />
-
             <HomeCategoryStripSection
                 categories={categoriesStrip}
                 activeCategoryId={activeCategoryStrip}
@@ -111,7 +101,7 @@ export function HomeMobile() {
             <section
                 id="katalog-produk"
                 aria-label="Katalog Produk FCSV"
-                className="space-y-4"
+                className="space-y-4 scroll-mt-20"
             >
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-baseline gap-2">
@@ -272,6 +262,16 @@ export function HomeMobile() {
                     </div>
                 )}
             </section>
+
+            <HomeCompanyProfileBanner
+                companyProfile={companyProfile}
+                variant="mobile"
+            />
+
+            <HomeProductionWorkflowSection
+                stages={companyProfile.productionStages}
+                variant="mobile"
+            />
         </div>
     );
 }

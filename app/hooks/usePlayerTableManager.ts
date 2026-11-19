@@ -302,7 +302,7 @@ export function usePlayerTableManager({
 
     const validatePlayerRows = () => {
         const invalidIndex = customDetails.findIndex(
-            d => !d.name.trim() || !d.number.trim() || !d.size
+            d => !d.name.trim() || !d.size
         );
         return {
             isValid: invalidIndex === -1,

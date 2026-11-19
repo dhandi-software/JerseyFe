@@ -2,15 +2,26 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router";
 import { adminApi } from "~/api/admin";
 import { UPLOADS_URL } from "~/api/client";
+import { useAuth } from "~/hooks/useAuth";
+import { resolveBahanRouteContext } from "~/hooks/useBahanBaju";
 import type { BahanBajuToast } from "~/types/bahanBaju";
 
 export function useBahanBajuEdit() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { user } = useAuth();
     const { id } = useParams<{ id: string }>();
 
-    const isGudang = location.pathname.startsWith("/gudang");
-    const backPath = isGudang ? "/gudang" : "/admin/bahan-baju";
+    const {
+        isGudang,
+        isDesain,
+        basePath: backPath,
+        actorRoleLabel,
+        actorName,
+    } = resolveBahanRouteContext(location.pathname, user);
+    const editPrefix = isGudang
+        ? "/gudang/bahan-baju/edit"
+        : `${backPath}/edit`;
 
     const [loading, setLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,9 +65,6 @@ export function useBahanBajuEdit() {
                         setNumericId(bahan.id);
                         setBahanUuid(bahan.uuid || String(bahan.id));
                         if (bahan.uuid && id !== bahan.uuid) {
-                            const editPrefix = isGudang
-                                ? "/gudang/bahan-baju/edit"
-                                : "/admin/bahan-baju/edit";
                             navigate(`${editPrefix}/${bahan.uuid}`, {
                                 replace: true,
                             });
@@ -86,7 +94,7 @@ export function useBahanBajuEdit() {
             }
         };
         fetchBahan();
-    }, [id, navigate, backPath, isGudang]);
+    }, [id, navigate, backPath, editPrefix]);
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -162,6 +170,7 @@ export function useBahanBajuEdit() {
             formData.append("harga", String(harga));
             formData.append("hargaBeli", String(hargaBeli));
             formData.append("keterangan_ubah", keteranganUbah);
+            formData.append("actor", actorRoleLabel);
             if (deleteImage) {
                 formData.append("deleteImage", "true");
             }
@@ -189,6 +198,9 @@ export function useBahanBajuEdit() {
     return {
         id: bahanUuid || id,
         isGudang,
+        isDesain,
+        actorRoleLabel,
+        actorName,
         backPath,
         loading,
         isSubmitting,

@@ -1,111 +1,180 @@
-import { Award, HeartHandshake, Palette, Timer, Sparkles, Users } from "lucide-react";
+import { Link } from "react-router";
+import { useVisiMisi } from "~/hooks";
 
-export function VisiMisiSection() {
-    const missions = [
-        { 
-            title: "Kualitas Premium", 
-            description: "Menghadirkan produk jersey custom dengan kualitas bahan premium dan printing terbaik.", 
-            icon: Award 
-        },
-        { 
-            title: "Pelayanan Profesional", 
-            description: "Memberikan pelayanan yang cepat, ramah, dan profesional kepada setiap pelanggan.", 
-            icon: HeartHandshake 
-        },
-        { 
-            title: "Desain Unik & Modern", 
-            description: "Membantu pelanggan menciptakan desain jersey yang unik, modern, dan sesuai karakter tim.", 
-            icon: Palette 
-        },
-        { 
-            title: "Ketepatan Waktu", 
-            description: "Menjaga kualitas produksi dan ketepatan waktu pengerjaan setiap pesanan.", 
-            icon: Timer 
-        },
-        { 
-            title: "Inovasi Apparel", 
-            description: "Mengembangkan inovasi apparel olahraga yang nyaman, stylish, dan mengikuti tren masa kini.", 
-            icon: Sparkles 
-        },
-        { 
-            title: "Partner Terpercaya", 
-            description: "Menjadi partner terpercaya bagi komunitas, sekolah, instansi, dan club olahraga di seluruh Indonesia.", 
-            icon: Users 
-        },
-    ];
+export function VisiMisiSection({
+    variant = "desktop",
+}: {
+    variant?: "desktop" | "mobile";
+}) {
+    const isMobile = variant === "mobile";
+    const data = useVisiMisi();
 
     return (
-        <section className="w-full py-24 relative overflow-hidden flex justify-center">
-            {/* Background Image with Overlay */}
-            <div className="absolute inset-0 z-0">
-                <img 
-                    src="/images/jpg2.jpg" 
-                    alt="Background" 
-                    className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-white/30" />
-            </div>
-
-            <div className="container mx-auto px-4 md:px-6 relative z-10">
-                <div className="flex flex-col gap-16">
-                    {/* Header Section */}
-                    <div className="flex flex-col md:flex-row justify-between items-start gap-8">
-                        <div className="space-y-4 max-w-[42rem]">
-                            <h2 className="text-4xl md:text-6xl font-black text-neutral-900 italic uppercase tracking-tighter leading-tight">
-                                Visi & <br className="hidden md:block" />
-                                <span className="text-[#D25026]">Misi Perusahaan</span>
-                            </h2>
-                        </div>
+        <div
+            className={
+                isMobile
+                    ? "w-full bg-[#F8F9FB] px-4 py-6 font-sans"
+                    : "w-full bg-[#F8F9FB] py-8 sm:py-10 font-sans"
+            }
+        >
+            <div className="container mx-auto px-0 sm:px-4 md:px-6 max-w-[1440px] space-y-8 sm:space-y-10">
+                <header className="border-b border-slate-300 pb-6 sm:pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                    <div className="space-y-2.5 max-w-3xl">
+                        <h1 className="text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold text-slate-950 tracking-tight leading-tight">
+                            {data.headline}
+                        </h1>
+                        <p className="text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed">
+                            {data.subtitle}
+                        </p>
                     </div>
 
-                    <div className="flex flex-col gap-8 w-full">
-                        {/* Visi Sub-section */}
-                        <div className="bg-white/40 backdrop-blur-md rounded-[2.5rem] border border-white/20 p-8 md:p-10 shadow-xl flex flex-col justify-center w-full h-fit">
-                            <h3 className="text-2xl font-black text-[#D25026] italic uppercase tracking-tighter mb-4">
-                                Visi FCSV Apparel
-                            </h3>
-                            <p className="text-lg md:text-xl text-neutral-800 font-medium leading-relaxed italic">
-                                Menjadi brand custom jersey terpercaya di Indonesia yang menghadirkan apparel olahraga berkualitas, inovatif, dan berkarakter untuk mendukung identitas serta semangat setiap tim dan komunitas.
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <Link
+                            to="/#katalog-produk"
+                            className="min-h-[44px] px-4 rounded-xl bg-[#240B36] hover:bg-[#3B1258] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                        >
+                            Lihat Katalog Bahan
+                        </Link>
+                        <Link
+                            to="/customer/custom-jersey"
+                            className="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                        >
+                            Pesan Custom Jersey
+                        </Link>
+                    </div>
+                </header>
+
+                <section
+                    aria-label="Visi FCSV Apparel Indonesia"
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[5fr_7fr] gap-6 lg:gap-10 items-start"
+                >
+                    <div className="space-y-3">
+                        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 aspect-[16/10]">
+                            <img
+                                src="/images/jpg2.jpg"
+                                alt="Produksi Jersey di Workshop FCSV Apparel Indonesia"
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                            <strong className="font-bold text-slate-900">
+                                Workshop Produksi:{" "}
+                            </strong>
+                            {data.workshopAddress} ({data.operationalHours})
+                        </p>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div className="space-y-3">
+                            <h2 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight">
+                                {data.visionTitle}
+                            </h2>
+                            <blockquote className="text-[clamp(1.15rem,2vw,1.5rem)] font-bold text-[#240B36] leading-snug">
+                                "{data.visionStatement}"
+                            </blockquote>
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                {data.visionSupportingText}
                             </p>
                         </div>
 
-                        {/* Misi Sub-section */}
-                        <div className="bg-white/30 backdrop-blur-md rounded-[2.5rem] border border-white/10 p-8 md:p-10 shadow-xl flex flex-col w-full gap-6">
-                            <div className="space-y-2">
-                                <h3 className="text-2xl font-black text-neutral-900 italic uppercase tracking-tighter pl-4 border-l-4 border-[#D25026]">
-                                    Misi Kami
-                                </h3>
-                                <p className="text-base text-neutral-600 font-medium leading-relaxed">
-                                    Untuk mewujudkan visi tersebut, kami berkomitmen penuh untuk menjalankan langkah-langkah strategis dalam menghadirkan produk jersey berkualitas tinggi, inovasi tiada henti, dan pelayanan yang terbaik bagi setiap pelanggan.
-                                </p>
-                            </div>
-
-                            {/* Missions Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                                {missions.map((mission, idx) => (
+                        <div className="border-t border-slate-300 pt-5 space-y-3">
+                            <h3 className="text-sm font-bold text-slate-900">
+                                {data.pillarsTitle}
+                            </h3>
+                            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                                {data.pillars.map((pillar) => (
                                     <div
-                                        key={idx}
-                                        className="p-6 bg-white/50 backdrop-blur-md rounded-[2rem] border border-white/20 shadow-sm hover:shadow-md hover:bg-white/75 transition-all duration-500 group cursor-default w-full"
+                                        key={pillar.label}
+                                        className="border-t border-slate-200 sm:border-t-0 pt-3 sm:pt-0 space-y-1"
                                     >
-                                        <div className="shrink-0 w-12 h-12 bg-white rounded-xl flex items-center justify-center mb-4 shadow-sm group-hover:bg-[#D25026] group-hover:scale-110 transition-all duration-300">
-                                            <mission.icon className="w-6 h-6 text-neutral-800 group-hover:text-white transition-colors" />
-                                        </div>
-                                        <div className="flex flex-col gap-2">
-                                            <h3 className="text-base font-black text-neutral-900 italic uppercase tracking-tighter group-hover:text-[#D25026] transition-colors">
-                                                {mission.title}
-                                            </h3>
-                                            <p className="text-neutral-600 font-medium text-xs md:text-sm leading-relaxed">
-                                                {mission.description}
-                                            </p>
-                                        </div>
+                                        <dt className="text-xs font-bold text-[#5B1D99]">
+                                            {pillar.label}
+                                        </dt>
+                                        <dd className="text-xs sm:text-sm font-bold text-slate-950 leading-snug">
+                                            {pillar.value}
+                                        </dd>
+                                        <dd className="text-xs text-slate-600 leading-relaxed">
+                                            {pillar.description}
+                                        </dd>
                                     </div>
                                 ))}
-                            </div>
+                            </dl>
                         </div>
                     </div>
-                </div>
+                </section>
+
+                <section
+                    aria-label="Misi FCSV Apparel Indonesia"
+                    className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 lg:p-10 space-y-6"
+                >
+                    <div className="space-y-1.5 max-w-2xl">
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+                            {data.missionTitle}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            {data.missionSubtitle}
+                        </p>
+                    </div>
+
+                    <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                        {data.missions.map((mission) => (
+                            <li
+                                key={mission.number}
+                                className="border-t border-slate-200 pt-4 space-y-2"
+                            >
+                                <div className="flex items-baseline gap-2.5">
+                                    <span className="text-base sm:text-lg font-extrabold text-[#5B1D99] tabular-nums">
+                                        {mission.number}.
+                                    </span>
+                                    <h3 className="text-sm sm:text-base font-extrabold text-slate-950 leading-snug">
+                                        {mission.title}
+                                    </h3>
+                                </div>
+                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    {mission.description}
+                                </p>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                <section
+                    aria-label="Konsultasi Pemesanan Tim"
+                    className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 lg:px-9 flex flex-col md:flex-row md:items-center justify-between gap-5"
+                >
+                    <div className="space-y-1 max-w-2xl">
+                        <h2 className="text-base sm:text-lg font-bold text-slate-950">
+                            Konsultasikan Kebutuhan Seragam Tim Bersama Admin FCSV
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Kami siap membantu pemilihan bahan dryfit, simulasi rincian ukuran pemain, hingga jadwal pengerjaan sesuai agenda tim Anda.
+                        </p>
+                    </div>
+
+                    <div
+                        className={
+                            isMobile
+                                ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full"
+                                : "flex flex-wrap items-center gap-3 shrink-0"
+                        }
+                    >
+                        <a
+                            href={data.whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[44px] px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                        >
+                            Chat WhatsApp ({data.whatsappDisplay})
+                        </a>
+                        <Link
+                            to="/contact"
+                            className="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                        >
+                            Halaman Kontak
+                        </Link>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
     );
 }
-

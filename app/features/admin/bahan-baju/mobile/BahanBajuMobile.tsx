@@ -8,6 +8,7 @@ import { useBahanBaju } from "~/hooks/useBahanBaju";
 
 export function BahanBajuMobile() {
     const {
+        basePath,
         activeTab,
         setActiveTab,
         bahanList,
@@ -84,7 +85,7 @@ export function BahanBajuMobile() {
                         {activeTab === "penyubliman" && (
                             <div className="space-y-4 w-full">
                                 <Button 
-                                    onClick={() => navigate("/admin/bahan-baju/create")}
+                                    onClick={() => navigate(`${basePath}/create`)}
                                     className="w-full h-14 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-black uppercase tracking-widest text-[11px] shadow-lg shadow-slate-900/10 active:scale-95 transition-all"
                                 >
                                     <Plus className="w-4 h-4 mr-2" /> Tambah Bahan Baru
@@ -132,14 +133,14 @@ export function BahanBajuMobile() {
                                                 <div className="flex gap-2 pt-3 border-t border-slate-50 mt-1">
                                                         <Button 
                                                         variant="outline" 
-                                                        onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
+                                                        onClick={() => navigate(`${basePath}/detail/${item.uuid || item.id}`)}
                                                         className="flex-1 h-10 rounded-xl border-slate-100 text-slate-600 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold uppercase tracking-widest"
                                                     >
                                                         <Eye className="w-3.5 h-3.5 mr-1.5" /> Detail
                                                     </Button>
                                                     <Button 
                                                         variant="outline" 
-                                                        onClick={() => navigate(`/admin/bahan-baju/edit/${item.uuid || item.id}`)}
+                                                        onClick={() => navigate(`${basePath}/edit/${item.uuid || item.id}`)}
                                                         className="flex-1 h-10 rounded-xl border-orange-100 text-orange-600 bg-orange-50/50 hover:bg-orange-100 text-[10px] font-bold uppercase tracking-widest"
                                                     >
                                                         <Edit className="w-3.5 h-3.5 mr-1.5" /> Edit
@@ -167,7 +168,7 @@ export function BahanBajuMobile() {
                         {activeTab === "katalog" && (
                             <div className="space-y-4 w-full">
                                 <Button 
-                                    onClick={() => navigate("/admin/bahan-baju/create")}
+                                    onClick={() => navigate(`${basePath}/create`)}
                                     className="w-full h-14 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-black uppercase tracking-widest text-[11px] shadow-lg shadow-slate-900/10 active:scale-95 transition-all"
                                 >
                                     <Plus className="w-4 h-4 mr-2" /> Tambah Bahan Baru
@@ -226,14 +227,14 @@ export function BahanBajuMobile() {
                                                 <div className="flex gap-2 pt-3 border-t border-slate-50 mt-1">
                                                         <Button 
                                                         variant="outline" 
-                                                        onClick={() => navigate(`/admin/bahan-baju/detail/${item.uuid || item.id}`)}
+                                                        onClick={() => navigate(`${basePath}/detail/${item.uuid || item.id}`)}
                                                         className="flex-1 h-10 rounded-xl border-slate-100 text-slate-600 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold uppercase tracking-widest"
                                                     >
                                                         <Eye className="w-3.5 h-3.5 mr-1.5" /> Detail
                                                     </Button>
                                                     <Button 
                                                         variant="outline" 
-                                                        onClick={() => navigate(`/admin/bahan-baju/edit/${item.uuid || item.id}`)}
+                                                        onClick={() => navigate(`${basePath}/edit/${item.uuid || item.id}`)}
                                                         className="flex-1 h-10 rounded-xl border-orange-100 text-orange-600 bg-orange-50/50 hover:bg-orange-100 text-[10px] font-bold uppercase tracking-widest"
                                                     >
                                                         <Edit className="w-3.5 h-3.5 mr-1.5" /> Edit
