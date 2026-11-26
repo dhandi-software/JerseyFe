@@ -1,9 +1,9 @@
 import {
     PackageCheck,
     Sparkles,
-    Info,
     RotateCcw,
     Check,
+    LayoutGrid,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import type { HomeFilterSidebarProps } from "~/types";
@@ -25,19 +25,27 @@ export function HomeCatalogFilterSidebar({
     return (
         <aside
             aria-label="Filter Katalog Produk"
-            className="w-full lg:w-[280px] shrink-0 flex flex-col gap-2"
+            className="w-full lg:w-[290px] shrink-0 flex flex-col gap-3"
         >
-            <div className="bg-[#F6F6F9] border border-slate-200/80 rounded-3xl p-4 space-y-5">
-                <div className="space-y-3">
-                    <div className="bg-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs border border-slate-100 min-h-[52px]">
+            <div className="bg-[#120E1E] border border-white/10 rounded-3xl p-5 space-y-5">
+                <div className="flex items-center gap-2.5 px-1">
+                    <div className="w-9 h-9 rounded-xl bg-purple-600/25 border border-purple-400/30 text-[#B4F000] flex items-center justify-center shrink-0">
+                        <LayoutGrid className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-base font-bold text-white tracking-tight">
+                        Semua Kategori
+                    </h3>
+                </div>
+
+                <div className="space-y-2.5">
+                    <div className="bg-white/5 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-white/10 min-h-[52px]">
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-7 h-7 rounded-lg bg-blue-700 text-white flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
                                 <PackageCheck className="w-4 h-4" />
                             </div>
-                            <span className="text-xs font-semibold text-slate-800 truncate">
+                            <span className="text-[15px] font-semibold text-slate-100 truncate">
                                 Ready Stock
                             </span>
-                            <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         </div>
                         <button
                             type="button"
@@ -46,30 +54,29 @@ export function HomeCatalogFilterSidebar({
                             aria-label="Filter Ready Stock"
                             onClick={onToggleOnlyAvailable}
                             className={cn(
-                                "w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]",
-                                onlyAvailable ? "bg-[#5B1D99]" : "bg-slate-300",
+                                "w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                                onlyAvailable ? "bg-[#B4F000]" : "bg-white/15",
                             )}
                         >
                             <span
                                 className={cn(
-                                    "w-5 h-5 rounded-full bg-white shadow-xs transition-transform",
+                                    "w-5 h-5 rounded-full shadow-xs transition-transform",
                                     onlyAvailable
-                                        ? "translate-x-5"
-                                        : "translate-x-0",
+                                        ? "translate-x-5 bg-slate-950"
+                                        : "translate-x-0 bg-white",
                                 )}
                             />
                         </button>
                     </div>
 
-                    <div className="bg-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs border border-slate-100 min-h-[52px]">
+                    <div className="bg-white/5 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-white/10 min-h-[52px]">
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-7 h-7 rounded-lg bg-[#240B36] text-white flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
                                 <Sparkles className="w-4 h-4" />
                             </div>
-                            <span className="text-xs font-semibold text-slate-800 truncate">
+                            <span className="text-[15px] font-semibold text-slate-100 truncate">
                                 Produk Unggulan
                             </span>
-                            <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         </div>
                         <button
                             type="button"
@@ -78,16 +85,16 @@ export function HomeCatalogFilterSidebar({
                             aria-label="Filter Produk Unggulan"
                             onClick={onToggleOnlyFeatured}
                             className={cn(
-                                "w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]",
-                                onlyFeatured ? "bg-[#5B1D99]" : "bg-slate-300",
+                                "w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                                onlyFeatured ? "bg-[#B4F000]" : "bg-white/15",
                             )}
                         >
                             <span
                                 className={cn(
-                                    "w-5 h-5 rounded-full bg-white shadow-xs transition-transform",
+                                    "w-5 h-5 rounded-full shadow-xs transition-transform",
                                     onlyFeatured
-                                        ? "translate-x-5"
-                                        : "translate-x-0",
+                                        ? "translate-x-5 bg-slate-950"
+                                        : "translate-x-0 bg-white",
                                 )}
                             />
                         </button>
@@ -96,13 +103,13 @@ export function HomeCatalogFilterSidebar({
 
                 {categoryOptions.length > 0 && (
                     <>
-                        <div className="h-px bg-slate-200/80" />
+                        <div className="h-px bg-white/10" />
 
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-bold text-slate-900 tracking-wide">
+                        <div className="space-y-2.5">
+                            <h4 className="text-sm font-bold text-slate-200 tracking-wide px-1">
                                 Kategori Jersey
-                            </h3>
-                            <div className="space-y-2">
+                            </h4>
+                            <div className="space-y-1">
                                 {categoryOptions.map((opt) => {
                                     const checked = selectedCategories.includes(
                                         opt.label,
@@ -114,24 +121,24 @@ export function HomeCatalogFilterSidebar({
                                             onClick={() =>
                                                 onToggleCategory(opt.label)
                                             }
-                                            className="w-full min-h-[40px] flex items-center gap-2.5 text-left group cursor-pointer py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                                            className="w-full min-h-[42px] flex items-center gap-2.5 text-left group cursor-pointer px-1.5 py-1.5 rounded-xl hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                                         >
                                             <span
                                                 className={cn(
-                                                    "w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0",
+                                                    "w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
                                                     checked
-                                                        ? "bg-[#5B1D99] border-[#5B1D99] text-white"
-                                                        : "bg-white border-slate-300 group-hover:border-[#5B1D99]",
+                                                        ? "bg-[#B4F000] border-[#B4F000] text-slate-950"
+                                                        : "bg-transparent border-slate-500 group-hover:border-[#B4F000]",
                                                 )}
                                             >
                                                 {checked && (
-                                                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                                    <Check className="w-3 h-3 stroke-[3]" />
                                                 )}
                                             </span>
-                                            <span className="text-xs font-medium text-slate-800 group-hover:text-slate-950 truncate">
+                                            <span className="text-[15px] font-medium text-slate-100 group-hover:text-white truncate">
                                                 {opt.label}
                                             </span>
-                                            <span className="text-xs text-slate-600 font-semibold shrink-0">
+                                            <span className="text-sm text-slate-400 font-semibold shrink-0 ml-auto">
                                                 ({opt.count})
                                             </span>
                                         </button>
@@ -144,13 +151,13 @@ export function HomeCatalogFilterSidebar({
 
                 {materialOptions.length > 0 && (
                     <>
-                        <div className="h-px bg-slate-200/80" />
+                        <div className="h-px bg-white/10" />
 
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-bold text-slate-900 tracking-wide">
-                                Jenis Bahan Kain
-                            </h3>
-                            <div className="space-y-2">
+                        <div className="space-y-2.5">
+                            <h4 className="text-sm font-bold text-slate-200 tracking-wide px-1">
+                                Jenis Bahan
+                            </h4>
+                            <div className="space-y-1">
                                 {materialOptions.map((opt) => {
                                     const checked = selectedMaterials.includes(
                                         opt.label,
@@ -162,24 +169,24 @@ export function HomeCatalogFilterSidebar({
                                             onClick={() =>
                                                 onToggleMaterial(opt.label)
                                             }
-                                            className="w-full min-h-[40px] flex items-center gap-2.5 text-left group cursor-pointer py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                                            className="w-full min-h-[42px] flex items-center gap-2.5 text-left group cursor-pointer px-1.5 py-1.5 rounded-xl hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                                         >
                                             <span
                                                 className={cn(
-                                                    "w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0",
+                                                    "w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
                                                     checked
-                                                        ? "bg-[#5B1D99] border-[#5B1D99] text-white"
-                                                        : "bg-white border-slate-300 group-hover:border-[#5B1D99]",
+                                                        ? "bg-[#B4F000] border-[#B4F000] text-slate-950"
+                                                        : "bg-transparent border-slate-500 group-hover:border-[#B4F000]",
                                                 )}
                                             >
                                                 {checked && (
-                                                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                                    <Check className="w-3 h-3 stroke-[3]" />
                                                 )}
                                             </span>
-                                            <span className="text-xs font-medium text-slate-800 group-hover:text-slate-950 truncate">
+                                            <span className="text-[15px] font-medium text-slate-100 group-hover:text-white truncate">
                                                 {opt.label}
                                             </span>
-                                            <span className="text-xs text-slate-600 font-semibold shrink-0">
+                                            <span className="text-sm text-slate-400 font-semibold shrink-0 ml-auto">
                                                 ({opt.count})
                                             </span>
                                         </button>
@@ -190,20 +197,24 @@ export function HomeCatalogFilterSidebar({
                     </>
                 )}
 
-                <div className="h-px bg-slate-200/80" />
+                <div className="h-px bg-white/10" />
 
                 <button
                     type="button"
                     onClick={onResetFilters}
-                    className="w-full min-h-[44px] flex items-center justify-center gap-2 text-xs font-bold text-[#5B1D99] hover:text-[#240B36] transition-colors cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                    className="w-full min-h-[44px] flex items-center justify-center gap-2 text-sm font-bold text-purple-300 hover:text-[#B4F000] transition-colors cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                 >
-                    <span>Reset semua filter</span>
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset Semua Filter</span>
+                    <RotateCcw className="w-4 h-4" />
                 </button>
             </div>
 
-            <div className="bg-[#EAECEF] text-slate-800 font-bold text-xs sm:text-sm rounded-2xl py-3.5 px-4 text-center">
-                Ditemukan {totalMatched} produk
+            <div className="bg-[#120E1E] border border-white/10 text-slate-200 font-semibold text-sm rounded-2xl py-3.5 px-4 text-center">
+                Ditemukan{" "}
+                <span className="text-[#B4F000] font-extrabold">
+                    {totalMatched}
+                </span>{" "}
+                produk
             </div>
         </aside>
     );

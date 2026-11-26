@@ -14,6 +14,9 @@ import { cn } from "~/lib/utils";
 import { useAuth } from "~/hooks/useAuth";
 
 import { useDashboardGudang } from "~/hooks/useDashboardGudang";
+import { BahanActionDropdown } from "~/features/admin/bahan-baju/components/BahanActionDropdown";
+import { BahanThumbnail } from "~/features/admin/bahan-baju/components/BahanThumbnail";
+import { BahanBajuPagination } from "~/features/admin/bahan-baju/components/BahanBajuPagination";
 import type {
     GudangTab,
     GudangStockFilter,
@@ -69,6 +72,8 @@ export function DashboardGudangDesktop() {
         toggleSort,
         sortedBahan,
         filteredHistory,
+        bahanPagination,
+        historyPagination,
         totalMaterialsCount,
         availableStockCount,
         lowStockCount,
@@ -285,40 +290,26 @@ export function DashboardGudangDesktop() {
                                                 </th>
                                                 <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[160px]">Harga Beli</th>
                                                 <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[160px] text-center">Bukti Nota</th>
-                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[320px]">Aksi</th>
+                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[96px] text-center">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-50">
-                                            {sortedBahan.length > 0 ? (
-                                                sortedBahan.map((item) => (
+                                            {bahanPagination.paginatedItems.length > 0 ? (
+                                                bahanPagination.paginatedItems.map((item) => (
                                                     <tr key={`penyubliman-${item.id}`} className="hover:bg-slate-50/30 transition-colors group">
-                                                        <td className="px-8 py-5 align-top">
-                                                            {item.imageUrl ? (
-                                                                <div 
-                                                                    onClick={() => setPreviewImage(UPLOADS_URL + item.imageUrl)}
-                                                                    className="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 group-hover:scale-105 transition-all duration-300 cursor-zoom-in shadow-sm"
-                                                                >
-                                                                    <img 
-                                                                        src={UPLOADS_URL + item.imageUrl} 
-                                                                        alt={item.nama} 
-                                                                        className="w-full h-full object-cover" 
-                                                                        onError={(e) => {
-                                                                            (e.target as HTMLImageElement).src = 'https://placehold.co/100x100?text=Error';
-                                                                        }}
-                                                                    />
-                                                                </div>
-                                                            ) : (
-                                                                <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 border border-slate-200">
-                                                                    <ImageIcon className="w-6 h-6 opacity-40" />
-                                                                </div>
-                                                            )}
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <BahanThumbnail
+                                                                imageUrl={item.imageUrl}
+                                                                alt={item.nama}
+                                                                onPreview={setPreviewImage}
+                                                            />
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="font-bold text-slate-800 text-sm mt-2">{item.nama}</div>
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <div className="font-bold text-slate-800 text-sm">{item.nama}</div>
                                                             <span className="text-[10px] font-mono text-slate-400 block mt-1">ID Ref: #{item.id}</span>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top text-center">
-                                                            <div className="flex flex-col items-center justify-center gap-1 mt-2">
+                                                        <td className="px-8 py-5 align-middle text-center">
+                                                            <div className="flex flex-col items-center justify-center gap-1">
                                                                 <span className={cn(
                                                                     "inline-flex py-1 px-3 rounded-lg text-[10px] font-black border uppercase tracking-wider",
                                                                     item.status === "Habis"
@@ -331,66 +322,41 @@ export function DashboardGudangDesktop() {
                                                                 </span>
                                                             </div>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="font-extrabold text-orange-600 text-sm mt-2">
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <div className="font-extrabold text-orange-600 text-sm">
                                                                 Rp {new Intl.NumberFormat('id-ID').format(item.hargaBeli || 0)}
                                                             </div>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top text-center">
+                                                        <td className="px-8 py-5 align-middle text-center">
                                                             {item.buktiNotaUrl ? (
                                                                 <a 
                                                                     href={UPLOADS_URL + item.buktiNotaUrl} 
                                                                     target="_blank" 
                                                                     rel="noopener noreferrer"
-                                                                    className="inline-flex items-center justify-center px-3 py-1.5 mt-2 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 text-xs font-bold hover:bg-blue-100 transition-colors"
+                                                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 text-xs font-bold hover:bg-blue-100 transition-colors"
                                                                 >
                                                                     Lihat Nota
                                                                 </a>
                                                             ) : (
-                                                                <span className="text-xs text-slate-400 italic block mt-3">-</span>
+                                                                <span className="text-xs text-slate-400 italic">-</span>
                                                             )}
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="flex items-center gap-2 mt-2">
-                                                                <button 
-                                                                    onClick={() => setSelectedDetailItem(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shadow-sm flex items-center justify-center"
-                                                                    title="Lihat detail bahan"
-                                                                >
-                                                                    <Eye className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Detail</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenAdjust(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-[#FFF0EB] hover:bg-[#FFE0D5] text-[#D25026] border border-[#FFD9CD] transition-all flex items-center justify-center"
-                                                                    title="Sesuaikan stok bahan"
-                                                                >
-                                                                    <Save className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Stok</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenEdit(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all flex items-center justify-center"
-                                                                    title="Edit bahan"
-                                                                >
-                                                                    <Edit className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Edit</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenDelete(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-650 border border-red-200 transition-all flex items-center justify-center"
-                                                                    title="Hapus bahan"
-                                                                >
-                                                                    <Trash2 className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Hapus</span>
-                                                                </button>
+                                                        <td className="px-8 py-5 align-middle text-center">
+                                                            <div className="inline-flex justify-center">
+                                                                <BahanActionDropdown
+                                                                    itemName={item.nama}
+                                                                    onView={() => setSelectedDetailItem(item)}
+                                                                    onAdjustStock={() => handleOpenAdjust(item)}
+                                                                    onEdit={() => handleOpenEdit(item)}
+                                                                    onDelete={() => handleOpenDelete(item)}
+                                                                />
                                                             </div>
                                                         </td>
                                                     </tr>
                                                 ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan={7} className="px-8 py-20 text-center">
+                                                    <td colSpan={6} className="px-8 py-20 text-center">
                                                         <div className="flex flex-col items-center justify-center text-slate-400 gap-3">
                                                             <Package className="w-12 h-12 text-slate-200" />
                                                             <p className="text-sm font-bold italic uppercase tracking-wider">Tidak ada bahan baku yang cocok</p>
@@ -401,6 +367,20 @@ export function DashboardGudangDesktop() {
                                         </tbody>
                                     </table>
                                 </div>
+                                <BahanBajuPagination
+                                    currentPage={bahanPagination.currentPage}
+                                    totalPages={bahanPagination.totalPages}
+                                    totalItems={bahanPagination.totalItems}
+                                    startItem={bahanPagination.startItem}
+                                    endItem={bahanPagination.endItem}
+                                    pages={bahanPagination.pages}
+                                    hasPrev={bahanPagination.hasPrev}
+                                    hasNext={bahanPagination.hasNext}
+                                    itemLabel="bahan"
+                                    onPageChange={bahanPagination.goToPage}
+                                    onPrev={bahanPagination.prevPage}
+                                    onNext={bahanPagination.nextPage}
+                                />
                             </div>
                         </div>
                     )}
@@ -482,50 +462,36 @@ export function DashboardGudangDesktop() {
                                                         <ChevronsUpDown className="w-3.5 h-3.5 opacity-60" />
                                                     </div>
                                                 </th>
-                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[320px]">Aksi</th>
+                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest italic w-[96px] text-center">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-50">
-                                            {sortedBahan.length > 0 ? (
-                                                sortedBahan.map((item) => (
+                                            {bahanPagination.paginatedItems.length > 0 ? (
+                                                bahanPagination.paginatedItems.map((item) => (
                                                     <tr key={item.id} className="hover:bg-slate-50/30 transition-colors group">
-                                                        <td className="px-8 py-5 align-top">
-                                                            {item.imageUrl ? (
-                                                                <div 
-                                                                    onClick={() => setPreviewImage(UPLOADS_URL + item.imageUrl)}
-                                                                    className="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 group-hover:scale-105 transition-all duration-300 cursor-zoom-in shadow-sm"
-                                                                >
-                                                                    <img 
-                                                                        src={UPLOADS_URL + item.imageUrl} 
-                                                                        alt={item.nama} 
-                                                                        className="w-full h-full object-cover" 
-                                                                        onError={(e) => {
-                                                                            (e.target as HTMLImageElement).src = 'https://placehold.co/100x100?text=Error';
-                                                                        }}
-                                                                    />
-                                                                </div>
-                                                            ) : (
-                                                                <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 border border-slate-200">
-                                                                    <ImageIcon className="w-6 h-6 opacity-40" />
-                                                                </div>
-                                                            )}
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <BahanThumbnail
+                                                                imageUrl={item.imageUrl}
+                                                                alt={item.nama}
+                                                                onPreview={setPreviewImage}
+                                                            />
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="font-bold text-slate-800 text-sm mt-2">{item.nama}</div>
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <div className="font-bold text-slate-800 text-sm">{item.nama}</div>
                                                             <span className="text-[10px] font-mono text-slate-400 block mt-1">ID Ref: #{item.id}</span>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="font-extrabold text-[#D25026] text-sm mt-2">
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <div className="font-extrabold text-[#D25026] text-sm">
                                                                 Rp {new Intl.NumberFormat('id-ID').format(item.harga || 0)}
                                                             </div>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="text-xs text-slate-500 leading-relaxed mt-2 line-clamp-2 italic">
+                                                        <td className="px-8 py-5 align-middle">
+                                                            <div className="text-xs text-slate-500 leading-relaxed line-clamp-2 italic">
                                                                 {item.deskripsi || "Tidak ada deskripsi"}
                                                             </div>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top text-center">
-                                                            <div className="flex flex-col items-center justify-center gap-1 mt-2">
+                                                        <td className="px-8 py-5 align-middle text-center">
+                                                            <div className="flex flex-col items-center justify-center gap-1">
                                                                 <span className={cn(
                                                                     "inline-flex py-1 px-3 rounded-lg text-[10px] font-black border uppercase tracking-wider",
                                                                     item.status === "Habis"
@@ -538,47 +504,22 @@ export function DashboardGudangDesktop() {
                                                                 </span>
                                                             </div>
                                                         </td>
-                                                        <td className="px-8 py-5 align-top">
-                                                            <div className="flex items-center gap-2 mt-2">
-                                                                <button 
-                                                                    onClick={() => setSelectedDetailItem(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all shadow-sm flex items-center justify-center"
-                                                                    title="Lihat detail bahan"
-                                                                >
-                                                                    <Eye className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Detail</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenAdjust(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-[#FFF0EB] hover:bg-[#FFE0D5] text-[#D25026] border border-[#FFD9CD] transition-all flex items-center justify-center"
-                                                                    title="Sesuaikan stok bahan"
-                                                                >
-                                                                    <Save className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Stok</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenEdit(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all flex items-center justify-center"
-                                                                    title="Edit bahan"
-                                                                >
-                                                                    <Edit className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Edit</span>
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => handleOpenDelete(item)}
-                                                                    className="h-10 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-650 border border-red-200 transition-all flex items-center justify-center"
-                                                                    title="Hapus bahan"
-                                                                >
-                                                                    <Trash2 className="w-3.5 h-3.5 mr-1" />
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider">Hapus</span>
-                                                                </button>
+                                                        <td className="px-8 py-5 align-middle text-center">
+                                                            <div className="inline-flex justify-center">
+                                                                <BahanActionDropdown
+                                                                    itemName={item.nama}
+                                                                    onView={() => setSelectedDetailItem(item)}
+                                                                    onAdjustStock={() => handleOpenAdjust(item)}
+                                                                    onEdit={() => handleOpenEdit(item)}
+                                                                    onDelete={() => handleOpenDelete(item)}
+                                                                />
                                                             </div>
                                                         </td>
                                                     </tr>
                                                 ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan={7} className="px-8 py-20 text-center">
+                                                    <td colSpan={6} className="px-8 py-20 text-center">
                                                         <div className="flex flex-col items-center justify-center text-slate-400 gap-3">
                                                             <Package className="w-12 h-12 text-slate-200" />
                                                             <p className="text-sm font-bold italic uppercase tracking-wider">Tidak ada bahan baku yang cocok</p>
@@ -589,6 +530,20 @@ export function DashboardGudangDesktop() {
                                         </tbody>
                                     </table>
                                 </div>
+                                <BahanBajuPagination
+                                    currentPage={bahanPagination.currentPage}
+                                    totalPages={bahanPagination.totalPages}
+                                    totalItems={bahanPagination.totalItems}
+                                    startItem={bahanPagination.startItem}
+                                    endItem={bahanPagination.endItem}
+                                    pages={bahanPagination.pages}
+                                    hasPrev={bahanPagination.hasPrev}
+                                    hasNext={bahanPagination.hasNext}
+                                    itemLabel="bahan"
+                                    onPageChange={bahanPagination.goToPage}
+                                    onPrev={bahanPagination.prevPage}
+                                    onNext={bahanPagination.nextPage}
+                                />
                             </div>
                         </div>
                     )}
@@ -624,8 +579,8 @@ export function DashboardGudangDesktop() {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-50">
-                                            {filteredHistory.length > 0 ? (
-                                                filteredHistory.map((hist) => (
+                                            {historyPagination.paginatedItems.length > 0 ? (
+                                                historyPagination.paginatedItems.map((hist) => (
                                                     <tr key={hist.id} className="hover:bg-slate-50/30 transition-colors">
                                                         <td className="px-8 py-5 whitespace-nowrap align-top">
                                                             <div className="text-xs font-bold text-slate-500 mt-1">
@@ -669,6 +624,20 @@ export function DashboardGudangDesktop() {
                                         </tbody>
                                     </table>
                                 </div>
+                                <BahanBajuPagination
+                                    currentPage={historyPagination.currentPage}
+                                    totalPages={historyPagination.totalPages}
+                                    totalItems={historyPagination.totalItems}
+                                    startItem={historyPagination.startItem}
+                                    endItem={historyPagination.endItem}
+                                    pages={historyPagination.pages}
+                                    hasPrev={historyPagination.hasPrev}
+                                    hasNext={historyPagination.hasNext}
+                                    itemLabel="riwayat"
+                                    onPageChange={historyPagination.goToPage}
+                                    onPrev={historyPagination.prevPage}
+                                    onNext={historyPagination.nextPage}
+                                />
                             </div>
                         </div>
                     )}

@@ -75,4 +75,54 @@ export interface BahanBajuRouteContext {
     actorName: string;
 }
 
+export interface BahanActionDropdownProps {
+    itemName: string;
+    onView: () => void;
+    onEdit: () => void;
+    onDelete: () => void;
+    onAdjustStock?: () => void;
+    align?: "start" | "center" | "end";
+}
+
+export interface BahanThumbnailProps {
+    imageUrl?: string;
+    alt: string;
+    size?: "sm" | "md";
+    onPreview?: (fullUrl: string) => void;
+}
+
+export interface BahanBajuSummaryMetrics {
+    totalItems: number;
+    availableCount: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+    totalPurchaseValue: number;
+}
+
+export interface BahanHeroBannerProps {
+    onAddClick: () => void;
+    compact?: boolean;
+}
+
+export interface BahanStatsGridProps {
+    metrics: BahanBajuSummaryMetrics;
+    compact?: boolean;
+}
+
+export interface BahanBajuPaginationProps {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    startItem: number;
+    endItem: number;
+    pages: Array<number | "ellipsis">;
+    hasPrev: boolean;
+    hasNext: boolean;
+    itemLabel?: string;
+    onPageChange: (page: number) => void;
+    onPrev: () => void;
+    onNext: () => void;
+}
+
+
 

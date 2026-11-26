@@ -45,7 +45,7 @@ export function TrackingPesananDesktop() {
     } = useTrackingPesanan();
 
     return (
-        <div className="min-h-screen bg-slate-50 font-geist pb-20">
+        <div className="min-h-screen bg-[#0A0812] text-white font-sans pb-20">
             <TrackingHeroHeader
                 orderId={orderId}
                 onOrderIdChange={setOrderId}
@@ -54,11 +54,11 @@ export function TrackingPesananDesktop() {
                 variant="desktop"
             />
 
-            <div className="w-full pt-10 pb-20 px-8 lg:px-16 xl:px-24 relative z-20">
+            <div className="w-full pt-8 pb-20 px-6 lg:px-10 relative z-20">
                 {error && (
-                    <div className="bg-red-50 border border-red-100 p-6 rounded-[2rem] flex items-center gap-4 text-red-600 animate-in fade-in slide-in-from-top-4">
-                        <AlertCircle size={24} />
-                        <p className="font-bold text-sm italic uppercase tracking-tight">{error}</p>
+                    <div className="bg-rose-500/15 border border-rose-500/30 p-6 rounded-3xl flex items-center gap-4 text-rose-200 animate-in fade-in slide-in-from-top-4">
+                        <AlertCircle size={24} className="text-rose-400 shrink-0" />
+                        <p className="font-bold text-sm sm:text-base">{error}</p>
                     </div>
                 )}
 

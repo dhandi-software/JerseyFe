@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { adminApi } from "~/api/admin";
 import { useAuth } from "~/hooks/useAuth";
+import { usePagination } from "~/hooks/usePagination";
 import type {
     BahanBajuItem,
     BahanBajuHistoryItem,
@@ -10,7 +11,10 @@ import type {
     BahanBajuSortColumn,
     BahanBajuSortDirection,
     BahanBajuRouteContext,
+    BahanBajuSummaryMetrics,
 } from "~/types/bahanBaju";
+
+const BAHAN_PAGE_SIZE = 10;
 
 export function resolveBahanRouteContext(
     pathname: string,
@@ -69,15 +73,15 @@ export function useBahanBaju() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
-    const { basePath, portalTitle, actorRoleLabel } = resolveBahanRouteContext(
-        location.pathname,
-        user,
-    );
+    const { basePath, portalTitle, actorRoleLabel, actorName } =
+        resolveBahanRouteContext(location.pathname, user);
 
     const [activeTab, setActiveTab] = useState<BahanBajuTab>("penyubliman");
+    const [searchQuery, setSearchQuery] = useState("");
     const [bahanList, setBahanList] = useState<BahanBajuItem[]>([]);
     const [historyList, setHistoryList] = useState<BahanBajuHistoryItem[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [toast, setToast] = useState<BahanBajuToast | null>(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [bahanToDelete, setBahanToDelete] = useState<{
@@ -90,24 +94,37 @@ export function useBahanBaju() {
     const [sortDirection, setSortDirection] =
         useState<BahanBajuSortDirection>("asc");
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         setLoading(true);
+        setError(null);
         try {
             const resBahan = await adminApi.getBahanBaju();
             if (resBahan.status === "success") setBahanList(resBahan.data);
 
             const resHistory = await adminApi.getBahanBajuHistory();
             if (resHistory.status === "success") setHistoryList(resHistory.data);
-        } catch (error) {
-            console.error("Error fetching data:", error);
+        } catch (err) {
+            console.error("Error fetching data:", err);
+            setError("Gagal memuat data bahan baju. Periksa koneksi lalu coba lagi.");
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
+
+    useEffect(() => {
+        if (!previewImage) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setPreviewImage(null);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [previewImage]);
 
     const handleDeleteClick = (id: number, nama: string) => {
         setBahanToDelete({ id, nama });
@@ -166,6 +183,67 @@ export function useBahanBaju() {
         });
     }, [bahanList, sortColumn, sortDirection]);
 
+    const summaryMetrics = useMemo<BahanBajuSummaryMetrics>(() => {
+        const availableCount = bahanList.filter(
+            (item) => !item.status || item.status === "Tersedia",
+        ).length;
+        const lowStockCount = bahanList.filter(
+            (item) => item.status === "Menipis" || item.status === "Tipis",
+        ).length;
+        const outOfStockCount = bahanList.filter(
+            (item) => item.status === "Habis",
+        ).length;
+        const totalPurchaseValue = bahanList.reduce(
+            (sum, item) => sum + (Number(item.hargaBeli) || 0),
+            0,
+        );
+
+        return {
+            totalItems: bahanList.length,
+            availableCount,
+            lowStockCount,
+            outOfStockCount,
+            totalPurchaseValue,
+        };
+    }, [bahanList]);
+
+    const filteredBahanList = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return sortedBahanList;
+        return sortedBahanList.filter(
+            (item) =>
+                item.nama.toLowerCase().includes(q) ||
+                (item.deskripsi || "").toLowerCase().includes(q) ||
+                (item.uuid || "").toLowerCase().includes(q) ||
+                (item.status || "").toLowerCase().includes(q),
+        );
+    }, [sortedBahanList, searchQuery]);
+
+    const filteredHistoryList = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return historyList;
+        return historyList.filter(
+            (hist) =>
+                (hist.namaBahan || hist.bahan?.nama || "")
+                    .toLowerCase()
+                    .includes(q) ||
+                (hist.aksi || "").toLowerCase().includes(q) ||
+                (hist.actor || "").toLowerCase().includes(q) ||
+                (hist.keterangan || "").toLowerCase().includes(q),
+        );
+    }, [historyList, searchQuery]);
+
+    const bahanPagination = usePagination(filteredBahanList, BAHAN_PAGE_SIZE);
+    const historyPagination = usePagination(
+        filteredHistoryList,
+        BAHAN_PAGE_SIZE,
+    );
+
+    useEffect(() => {
+        bahanPagination.resetPage();
+        historyPagination.resetPage();
+    }, [searchQuery, activeTab]);
+
     const toggleSort = (col: "nama" | "stok" | "harga" | "tanggal") => {
         if (sortColumn === col) {
             setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -173,17 +251,27 @@ export function useBahanBaju() {
             setSortColumn(col);
             setSortDirection("asc");
         }
+        bahanPagination.resetPage();
     };
 
     return {
         basePath,
         portalTitle,
+        actorName,
+        actorRoleLabel,
         activeTab,
         setActiveTab,
+        searchQuery,
+        setSearchQuery,
         bahanList,
         historyList,
         sortedBahanList,
+        summaryMetrics,
+        bahanPagination,
+        historyPagination,
         loading,
+        error,
+        retryFetch: fetchData,
         toast,
         setToast,
         isDeleteModalOpen,

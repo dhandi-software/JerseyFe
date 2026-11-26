@@ -20,7 +20,7 @@ export default function LandingLayout() {
                 <Header isMobile={isMobile} />
                 {!isArticlePage && <Navbar />}
             </div>
-            <main>
+            <main className="bg-[#0A0812] text-white">
                 <Outlet
                     context={{ isMobile: isMobile } satisfies ContextType}
                 />

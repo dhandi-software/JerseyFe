@@ -1,22 +1,50 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "~/hooks/useAuth";
-import { Eye, EyeOff, ShieldCheck, Mail, Lock } from "lucide-react";
+import {
+    getDashboardPathForRole,
+    isDestinationAuthorizedForRole,
+} from "~/context/AuthContext";
+import { Eye, EyeOff, ShieldCheck, Mail, Lock, Info } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "~/lib/utils";
 
 export function LoginDesktop() {
     const location = useLocation();
+    const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(false);
     const [errors, setErrors] = useState({ email: false, password: false });
     const [loginError, setLoginError] = useState<string | null>(null);
     const [showPassword, setShowPassword] = useState(false);
-    const { login, isLoading } = useAuth();
+    const { login, isLoading, isAuthenticated, user } = useAuth();
+
+    const fromLocation = (location.state as any)?.from;
+    const fromPath: string | null =
+        typeof fromLocation === "string"
+            ? fromLocation
+            : fromLocation?.pathname || null;
+    const isFromCustomJersey = Boolean(
+        fromPath && fromPath.startsWith("/customer/custom-jersey"),
+    );
+
+    useEffect(() => {
+        if (!isLoading && isAuthenticated && user) {
+            const fromSearch =
+                typeof fromLocation === "object" && fromLocation?.search
+                    ? fromLocation.search
+                    : "";
+            if (isDestinationAuthorizedForRole(fromPath, user.role)) {
+                navigate(`${fromPath}${fromSearch}`, { replace: true });
+            } else {
+                navigate(getDashboardPathForRole(user.role), { replace: true });
+            }
+        }
+    }, [isLoading, isAuthenticated, user, fromPath, fromLocation, navigate]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -61,6 +89,13 @@ export function LoginDesktop() {
                         Secure Environment Authorization
                     </p>
                 </header>
+
+                {isFromCustomJersey && !loginError && (
+                    <div className="mb-6 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center gap-3 text-indigo-800 text-[13px] font-semibold">
+                        <Info className="w-4 h-4 shrink-0 text-indigo-600" />
+                        <span>Silakan login terlebih dahulu untuk melanjutkan pemesanan Custom Jersey.</span>
+                    </div>
+                )}
 
                 {loginError && (
                     <motion.div 

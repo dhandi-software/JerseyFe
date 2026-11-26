@@ -17,6 +17,9 @@ import { cn } from "~/lib/utils";
 import { useAuth } from "~/hooks/useAuth";
 
 import { useDashboardGudang } from "~/hooks/useDashboardGudang";
+import { BahanActionDropdown } from "~/features/admin/bahan-baju/components/BahanActionDropdown";
+import { BahanThumbnail } from "~/features/admin/bahan-baju/components/BahanThumbnail";
+import { BahanBajuPagination } from "~/features/admin/bahan-baju/components/BahanBajuPagination";
 import type {
     GudangTab,
     GudangStockFilter,
@@ -82,6 +85,8 @@ export function DashboardGudangMobile() {
         deleteLoading,
         filteredBahan,
         filteredHistory,
+        bahanPagination,
+        historyPagination,
         availableStockCount,
         lowStockCount,
         fetchData,
@@ -245,25 +250,30 @@ export function DashboardGudangMobile() {
 
                             {/* Card Lists */}
                             <div className="space-y-3">
-                                {filteredBahan.length > 0 ? (
-                                    filteredBahan.map((item) => (
+                                {bahanPagination.paginatedItems.length > 0 ? (
+                                    bahanPagination.paginatedItems.map((item) => (
                                         <div key={item.id} className="bg-white p-4 rounded-2xl shadow-sm border border-transparent flex flex-col gap-3 group">
                                             <div className="flex gap-3">
-                                                {item.imageUrl ? (
-                                                    <div 
-                                                        onClick={() => setPreviewImage(UPLOADS_URL + item.imageUrl)}
-                                                        className="w-16 h-16 rounded-xl overflow-hidden border cursor-zoom-in shrink-0"
-                                                    >
-                                                        <img src={UPLOADS_URL + item.imageUrl} alt={item.nama} className="w-full h-full object-cover" />
-                                                    </div>
-                                                ) : (
-                                                    <div className="w-16 h-16 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400 shrink-0">
-                                                        <ImageIcon className="w-5 h-5 opacity-40" />
-                                                    </div>
-                                                )}
+                                                <BahanThumbnail
+                                                    imageUrl={item.imageUrl}
+                                                    alt={item.nama}
+                                                    size="sm"
+                                                    onPreview={setPreviewImage}
+                                                />
                                                 <div className="min-w-0 flex-1">
-                                                    <h4 className="font-bold text-slate-800 text-sm truncate">{item.nama}</h4>
-                                                    <span className="text-[9px] font-mono text-slate-400 block mt-0.5">ID: #{item.id}</span>
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <h4 className="font-bold text-slate-800 text-sm truncate">{item.nama}</h4>
+                                                            <span className="text-[9px] font-mono text-slate-400 block mt-0.5">ID: #{item.id}</span>
+                                                        </div>
+                                                        <BahanActionDropdown
+                                                            itemName={item.nama}
+                                                            onView={() => setSelectedDetailItem(item)}
+                                                            onAdjustStock={() => handleOpenAdjust(item)}
+                                                            onEdit={() => handleOpenEdit(item)}
+                                                            onDelete={() => handleOpenDelete(item)}
+                                                        />
+                                                    </div>
                                                     <div className="flex flex-col gap-1 mt-1">
                                                         <span className="text-xs font-black text-orange-600">
                                                             Rp {new Intl.NumberFormat('id-ID').format(item.hargaBeli || 0)} <span className="text-[9px] text-slate-400 font-normal ml-0.5">/ modal</span>
@@ -290,47 +300,11 @@ export function DashboardGudangMobile() {
                                                     href={UPLOADS_URL + item.buktiNotaUrl} 
                                                     target="_blank" 
                                                     rel="noopener noreferrer"
-                                                    className="w-full h-8 mt-1 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 text-[10px] font-black uppercase tracking-wider flex items-center justify-center hover:bg-blue-100 transition-colors"
+                                                    className="w-full h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 text-[10px] font-black uppercase tracking-wider flex items-center justify-center hover:bg-blue-100 transition-colors"
                                                 >
                                                     Lihat Nota Pembelian
                                                 </a>
                                             )}
-
-                                            {/* Action Buttons */}
-                                            <div className="flex flex-col gap-2 pt-2.5 border-t border-slate-100">
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <button
-                                                        onClick={() => setSelectedDetailItem(item)}
-                                                        className="h-9 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-650 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        Detail
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleOpenAdjust(item)}
-                                                        className="h-9 rounded-xl bg-[#FFF0EB] hover:bg-[#FFE0D5] text-[#D25026] text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-[#FFD9CD]"
-                                                    >
-                                                        <Save className="w-3.5 h-3.5" />
-                                                        Stok
-                                                    </button>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <button
-                                                        onClick={() => handleOpenEdit(item)}
-                                                        className="h-9 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-amber-250"
-                                                    >
-                                                        <Edit className="w-3.5 h-3.5" />
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleOpenDelete(item)}
-                                                        className="h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-red-200"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                        Hapus
-                                                    </button>
-                                                </div>
-                                            </div>
                                         </div>
                                     ))
                                 ) : (
@@ -340,6 +314,25 @@ export function DashboardGudangMobile() {
                                     </div>
                                 )}
                             </div>
+
+                            {(bahanPagination.totalItems >= 10 || bahanPagination.totalPages > 1) && (
+                                <div className="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                                    <BahanBajuPagination
+                                        currentPage={bahanPagination.currentPage}
+                                        totalPages={bahanPagination.totalPages}
+                                        totalItems={bahanPagination.totalItems}
+                                        startItem={bahanPagination.startItem}
+                                        endItem={bahanPagination.endItem}
+                                        pages={bahanPagination.pages}
+                                        hasPrev={bahanPagination.hasPrev}
+                                        hasNext={bahanPagination.hasNext}
+                                        itemLabel="bahan"
+                                        onPageChange={bahanPagination.goToPage}
+                                        onPrev={bahanPagination.prevPage}
+                                        onNext={bahanPagination.nextPage}
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -380,25 +373,30 @@ export function DashboardGudangMobile() {
 
                             {/* Card Lists */}
                             <div className="space-y-3">
-                                {filteredBahan.length > 0 ? (
-                                    filteredBahan.map((item) => (
+                                {bahanPagination.paginatedItems.length > 0 ? (
+                                    bahanPagination.paginatedItems.map((item) => (
                                         <div key={`katalog-${item.id}`} className="bg-white p-4 rounded-2xl shadow-sm border border-transparent flex flex-col gap-3 group">
                                             <div className="flex gap-3">
-                                                {item.imageUrl ? (
-                                                    <div 
-                                                        onClick={() => setPreviewImage(UPLOADS_URL + item.imageUrl)}
-                                                        className="w-16 h-16 rounded-xl overflow-hidden border cursor-zoom-in shrink-0"
-                                                    >
-                                                        <img src={UPLOADS_URL + item.imageUrl} alt={item.nama} className="w-full h-full object-cover" />
-                                                    </div>
-                                                ) : (
-                                                    <div className="w-16 h-16 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400 shrink-0">
-                                                        <ImageIcon className="w-5 h-5 opacity-40" />
-                                                    </div>
-                                                )}
+                                                <BahanThumbnail
+                                                    imageUrl={item.imageUrl}
+                                                    alt={item.nama}
+                                                    size="sm"
+                                                    onPreview={setPreviewImage}
+                                                />
                                                 <div className="min-w-0 flex-1">
-                                                    <h4 className="font-bold text-slate-800 text-sm truncate">{item.nama}</h4>
-                                                    <span className="text-[9px] font-mono text-slate-400 block mt-0.5">ID: #{item.id}</span>
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <h4 className="font-bold text-slate-800 text-sm truncate">{item.nama}</h4>
+                                                            <span className="text-[9px] font-mono text-slate-400 block mt-0.5">ID: #{item.id}</span>
+                                                        </div>
+                                                        <BahanActionDropdown
+                                                            itemName={item.nama}
+                                                            onView={() => setSelectedDetailItem(item)}
+                                                            onAdjustStock={() => handleOpenAdjust(item)}
+                                                            onEdit={() => handleOpenEdit(item)}
+                                                            onDelete={() => handleOpenDelete(item)}
+                                                        />
+                                                    </div>
                                                     <div className="flex flex-col gap-1 mt-1">
                                                         <span className="text-xs font-black text-[#D25026]">
                                                             Rp {new Intl.NumberFormat('id-ID').format(item.harga || 0)} <span className="text-[9px] text-slate-400 font-normal ml-0.5">/ harga jual</span>
@@ -418,42 +416,6 @@ export function DashboardGudangMobile() {
                                                     </div>
                                                 </div>
                                             </div>
-
-                                            {/* Action Buttons */}
-                                            <div className="flex flex-col gap-2 pt-2.5 border-t border-slate-100">
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <button
-                                                        onClick={() => setSelectedDetailItem(item)}
-                                                        className="h-9 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-650 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        Detail
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleOpenAdjust(item)}
-                                                        className="h-9 rounded-xl bg-[#FFF0EB] hover:bg-[#FFE0D5] text-[#D25026] text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-[#FFD9CD]"
-                                                    >
-                                                        <Save className="w-3.5 h-3.5" />
-                                                        Stok
-                                                    </button>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <button
-                                                        onClick={() => handleOpenEdit(item)}
-                                                        className="h-9 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-amber-250"
-                                                    >
-                                                        <Edit className="w-3.5 h-3.5" />
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleOpenDelete(item)}
-                                                        className="h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 border border-red-200"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                        Hapus
-                                                    </button>
-                                                </div>
-                                            </div>
                                         </div>
                                     ))
                                 ) : (
@@ -463,6 +425,25 @@ export function DashboardGudangMobile() {
                                     </div>
                                 )}
                             </div>
+
+                            {(bahanPagination.totalItems >= 10 || bahanPagination.totalPages > 1) && (
+                                <div className="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                                    <BahanBajuPagination
+                                        currentPage={bahanPagination.currentPage}
+                                        totalPages={bahanPagination.totalPages}
+                                        totalItems={bahanPagination.totalItems}
+                                        startItem={bahanPagination.startItem}
+                                        endItem={bahanPagination.endItem}
+                                        pages={bahanPagination.pages}
+                                        hasPrev={bahanPagination.hasPrev}
+                                        hasNext={bahanPagination.hasNext}
+                                        itemLabel="bahan"
+                                        onPageChange={bahanPagination.goToPage}
+                                        onPrev={bahanPagination.prevPage}
+                                        onNext={bahanPagination.nextPage}
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -485,8 +466,8 @@ export function DashboardGudangMobile() {
 
                             {/* Logs list mobile */}
                             <div className="space-y-3">
-                                {filteredHistory.length > 0 ? (
-                                    filteredHistory.map((hist) => (
+                                {historyPagination.paginatedItems.length > 0 ? (
+                                    historyPagination.paginatedItems.map((hist) => (
                                         <div key={hist.id} className="bg-white p-4 rounded-2xl shadow-sm border border-transparent space-y-2.5">
                                             <div className="flex justify-between items-start">
                                                 <div>
@@ -527,6 +508,25 @@ export function DashboardGudangMobile() {
                                     </div>
                                 )}
                             </div>
+
+                            {(historyPagination.totalItems >= 10 || historyPagination.totalPages > 1) && (
+                                <div className="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                                    <BahanBajuPagination
+                                        currentPage={historyPagination.currentPage}
+                                        totalPages={historyPagination.totalPages}
+                                        totalItems={historyPagination.totalItems}
+                                        startItem={historyPagination.startItem}
+                                        endItem={historyPagination.endItem}
+                                        pages={historyPagination.pages}
+                                        hasPrev={historyPagination.hasPrev}
+                                        hasNext={historyPagination.hasNext}
+                                        itemLabel="riwayat"
+                                        onPageChange={historyPagination.goToPage}
+                                        onPrev={historyPagination.prevPage}
+                                        onNext={historyPagination.nextPage}
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
 

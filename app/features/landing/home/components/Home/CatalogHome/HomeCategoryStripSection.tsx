@@ -26,7 +26,7 @@ export function HomeCategoryStripSection({
                     type="button"
                     onClick={handleScrollLeft}
                     aria-label="Geser kategori ke kiri"
-                    className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#2B2738] hover:bg-[#191C1F] text-white items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                    className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#1C162E] border border-white/15 hover:border-[#B4F000] text-white items-center justify-center shadow-lg cursor-pointer transition-colors"
                 >
                     <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -51,32 +51,32 @@ export function HomeCategoryStripSection({
                             type="button"
                             onClick={() => onSelectCategory(cat.id)}
                             className={cn(
-                                "group shrink-0 rounded-2xl p-4 flex flex-col justify-between text-left transition-all cursor-pointer",
+                                "group shrink-0 rounded-2xl p-4 flex flex-col justify-between text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
                                 isMobile
-                                    ? "w-[155px] h-[110px]"
-                                    : "w-[184px] h-[120px]",
+                                    ? "w-[172px] h-[122px]"
+                                    : "w-[214px] h-[136px]",
                                 isActive
-                                    ? "bg-white border-2 border-[#5B1D99] shadow-sm"
-                                    : "bg-white border border-slate-200/80 hover:border-purple-300 hover:shadow-xs",
+                                    ? "bg-[#1A132C] border-2 border-[#B4F000] shadow-sm"
+                                    : "bg-[#120E1E] border border-white/10 hover:border-purple-400/40",
                             )}
                         >
                             <div className="flex items-start justify-between gap-2 w-full">
                                 <span
                                     className={cn(
-                                        "text-xs sm:text-sm font-semibold leading-snug line-clamp-2",
+                                        "text-base lg:text-lg font-semibold leading-snug line-clamp-2",
                                         isActive
-                                            ? "text-slate-950 font-bold"
-                                            : "text-slate-800 group-hover:text-purple-900",
+                                            ? "text-white font-bold"
+                                            : "text-slate-200 group-hover:text-white",
                                     )}
                                 >
                                     {cat.label}
                                 </span>
                                 <span
                                     className={cn(
-                                        "text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0",
+                                        "text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full shrink-0",
                                         isActive
-                                            ? "bg-purple-100 text-purple-900"
-                                            : "bg-slate-100 text-slate-600",
+                                            ? "bg-[#B4F000] text-slate-950"
+                                            : "bg-white/10 text-slate-300",
                                     )}
                                 >
                                     {cat.count}
@@ -86,13 +86,13 @@ export function HomeCategoryStripSection({
                             <div className="flex items-center justify-between w-full pt-2">
                                 <div
                                     className={cn(
-                                        "w-9 h-9 rounded-xl flex items-center justify-center transition-colors",
+                                        "w-11 h-11 rounded-xl flex items-center justify-center transition-colors",
                                         isActive
-                                            ? "bg-purple-50 text-[#5B1D99]"
-                                            : "bg-slate-50 text-[#5B1D99] group-hover:bg-purple-50",
+                                            ? "bg-[#B4F000]/15 text-[#B4F000]"
+                                            : "bg-white/5 text-purple-300 group-hover:text-[#B4F000]",
                                     )}
                                 >
-                                    <IconComponent className="w-5 h-5 stroke-[1.8]" />
+                                    <IconComponent className="w-6 h-6 stroke-[1.8]" />
                                 </div>
                             </div>
                         </button>
@@ -105,7 +105,7 @@ export function HomeCategoryStripSection({
                     type="button"
                     onClick={handleScrollRight}
                     aria-label="Geser kategori ke kanan"
-                    className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#2B2738] hover:bg-[#191C1F] text-white items-center justify-center shadow-md cursor-pointer transition-transform active:scale-95"
+                    className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#1C162E] border border-white/15 hover:border-[#B4F000] text-white items-center justify-center shadow-lg cursor-pointer transition-colors"
                 >
                     <ChevronRight className="w-5 h-5" />
                 </button>

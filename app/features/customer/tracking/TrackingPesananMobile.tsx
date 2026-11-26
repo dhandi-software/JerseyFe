@@ -45,7 +45,7 @@ export function TrackingPesananMobile() {
     } = useTrackingPesanan();
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans pb-20 w-full overflow-x-hidden">
+        <div className="min-h-screen bg-[#0A0812] text-white font-sans pb-20 w-full overflow-x-hidden">
             <TrackingHeroHeader
                 orderId={orderId}
                 onOrderIdChange={setOrderId}
@@ -56,9 +56,9 @@ export function TrackingPesananMobile() {
 
             <div className="px-4 pt-5 pb-16 relative z-20 space-y-4 w-full">
                 {error && (
-                    <div className="bg-red-50 border border-red-100 p-4 rounded-xl flex items-center gap-3 text-red-600">
-                        <AlertCircle size={18} />
-                        <p className="font-bold text-xs">{error}</p>
+                    <div className="bg-rose-500/15 border border-rose-500/30 p-4 rounded-2xl flex items-center gap-3 text-rose-200">
+                        <AlertCircle size={18} className="text-rose-400 shrink-0" />
+                        <p className="font-bold text-sm">{error}</p>
                     </div>
                 )}
 

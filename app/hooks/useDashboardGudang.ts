@@ -5,6 +5,7 @@ import { orderService } from "~/services/orderService";
 import { sortPlayersBySize } from "~/lib/sizeUtils";
 import { UPLOADS_URL } from "~/api/client";
 import { useAuth } from "~/hooks/useAuth";
+import { usePagination } from "~/hooks/usePagination";
 import type {
     GudangTab,
     GudangStockFilter,
@@ -12,6 +13,8 @@ import type {
     GudangEditFormState,
     UseDashboardGudangReturn,
 } from "~/types";
+
+const GUDANG_PAGE_SIZE = 10;
 
 export function useDashboardGudang(): UseDashboardGudangReturn {
     const { user } = useAuth();
@@ -429,6 +432,17 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         );
     });
 
+    const bahanPagination = usePagination(sortedBahan, GUDANG_PAGE_SIZE);
+    const historyPagination = usePagination(filteredHistory, GUDANG_PAGE_SIZE);
+
+    useEffect(() => {
+        bahanPagination.resetPage();
+    }, [searchQuery, stockFilter, sortColumn, sortDirection]);
+
+    useEffect(() => {
+        historyPagination.resetPage();
+    }, [logSearchQuery]);
+
     const totalMaterialsCount = bahanList.length;
     const totalKetersediaanKg = 0;
     const totalKetersediaanMeter = 0;
@@ -513,6 +527,8 @@ export function useDashboardGudang(): UseDashboardGudangReturn {
         filteredBahan,
         sortedBahan,
         filteredHistory,
+        bahanPagination,
+        historyPagination,
         totalMaterialsCount,
         availableStockCount,
         totalKetersediaanKg,

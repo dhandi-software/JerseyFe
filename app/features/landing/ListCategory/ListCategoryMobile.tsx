@@ -1,133 +1,291 @@
-import { Search, Layers } from "lucide-react";
-import { CardProduct } from "~/components/template/CardProduct";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router";
+import {
+    Search,
+    SlidersHorizontal,
+    ChevronDown,
+    ShoppingCart,
+    RotateCcw,
+    AlertCircle,
+    PackageSearch,
+    PackageOpen,
+    ChevronLeft,
+    ChevronRight,
+} from "lucide-react";
 import { cn } from "~/lib/utils";
-import { CategoryProductGridSkeleton } from "./CategoryProductSkeleton";
-import { CategoryEmptyState } from "./CategoryEmptyState";
-import { CategoryPagination } from "./CategoryPagination";
-import { useListCategory, MOBILE_ITEMS_PER_PAGE } from "~/hooks";
+import { useHomeCatalog } from "~/hooks";
+import { usePagination } from "~/hooks/usePagination";
+import { useCart } from "~/context/CartContext";
+import {
+    HomeCatalogFilterSidebar,
+    HomeCatalogProductCard,
+} from "~/features/landing/home/components/Home/CatalogHome";
+
+const CATALOG_MOBILE_PAGE_SIZE = 8;
 
 export function ListCategoryMobile() {
+    const [searchParams] = useSearchParams();
+    const { totalCount } = useCart();
     const {
-        materials,
-        filteredProducts,
-        paginatedProducts,
-        currentPage,
-        totalPages,
-        startItemIndex,
-        endItemIndex,
-        handlePageChange,
+        categoryFilterOptions,
+        materialFilterOptions,
+        allCatalogItems,
+        filteredCatalogItems,
         loading,
         error,
+        selectedCategories,
+        selectedMaterials,
+        onlyAvailable,
+        onlyFeatured,
         searchQuery,
+        minPriceInput,
+        maxPriceInput,
+        mobileFilterOpen,
+        addedCartIds,
         setSearchQuery,
-        selectedCategory,
-        setSelectedCategory,
-        categories,
-        handleViewDetail,
-        refetch,
-    } = useListCategory(MOBILE_ITEMS_PER_PAGE);
+        setMinPriceInput,
+        setMaxPriceInput,
+        setOnlyAvailable,
+        setOnlyFeatured,
+        setMobileFilterOpen,
+        handleToggleCategoryCheckbox,
+        handleToggleMaterialCheckbox,
+        handleResetFilters,
+        handleAddToCart,
+        handleToggleWishlist,
+        isProductInWishlist,
+        fetchProducts,
+    } = useHomeCatalog();
+
+    const urlQuery = searchParams.get("q") || "";
+    useEffect(() => {
+        if (urlQuery) {
+            setSearchQuery(urlQuery);
+        }
+    }, [urlQuery, setSearchQuery]);
+
+    const pagination = usePagination(
+        filteredCatalogItems,
+        CATALOG_MOBILE_PAGE_SIZE,
+    );
+
+    useEffect(() => {
+        pagination.resetPage();
+    }, [
+        searchQuery,
+        selectedCategories,
+        selectedMaterials,
+        onlyAvailable,
+        onlyFeatured,
+    ]);
+
+    const activeFilterCount =
+        (onlyAvailable ? 1 : 0) +
+        (onlyFeatured ? 1 : 0) +
+        selectedCategories.length +
+        selectedMaterials.length;
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] p-4 font-sans flex flex-col gap-5 pb-12">
-            <div className="flex items-start justify-between gap-3 px-1 pt-1">
-                <div>
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tight uppercase">
-                        List Category
-                    </h1>
-                    <p className="text-xs font-medium text-slate-600 mt-1">
-                        Katalog Bahan & Koleksi Jersey Admin FCSV
-                    </p>
-                </div>
-                <div className="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center gap-1.5 shrink-0">
-                    <Layers className="w-3.5 h-3.5 text-[#B83B14]" />
-                    <span className="text-[11px] font-bold text-slate-700">
-                        {loading ? "..." : `${materials.length} Bahan`}
-                    </span>
-                </div>
-            </div>
+        <div className="min-h-screen bg-[#0A0812] text-white px-4 py-5 font-sans flex flex-col gap-5 pb-14">
+            {/* Mobile Catalog Header */}
+            <header className="rounded-2xl border border-white/10 bg-[#120E1E] p-4 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h1 className="text-xl font-black text-white tracking-tight">
+                                Katalog Produk
+                            </h1>
+                            <span className="px-2 py-0.5 rounded-full bg-[#B4F000] text-slate-950 text-xs font-extrabold">
+                                {loading ? "..." : allCatalogItems.length}
+                            </span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                            Koleksi bahan &amp; jersey custom FCSV Apparel
+                        </p>
+                    </div>
 
-            <div className="flex flex-col gap-3">
-                <div className="relative group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-slate-900 transition-colors pointer-events-none" />
-                    <input
-                        type="text"
-                        aria-label="Cari bahan atau produk jersey"
-                        placeholder="Cari nama atau spesifikasi bahan..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full min-h-[46px] pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 transition-all text-slate-900 placeholder:text-slate-500"
-                    />
+                    <Link
+                        to="/customer/custom-jersey"
+                        aria-label="Keranjang pemesanan"
+                        className="min-h-[42px] px-3.5 rounded-xl bg-[#B4F000] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
+                    >
+                        <ShoppingCart className="w-4 h-4" />
+                        <span>{totalCount}</span>
+                    </Link>
                 </div>
 
-                <div
-                    role="tablist"
-                    aria-label="Filter kategori bahan"
-                    className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
-                >
-                    {categories.map((cat) => (
-                        <button
-                            key={cat}
-                            type="button"
-                            role="tab"
-                            aria-selected={selectedCategory === cat}
-                            onClick={() => setSelectedCategory(cat)}
+                {/* Search + Collapsible Filter Trigger */}
+                <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                            type="search"
+                            aria-label="Cari bahan atau model jersey"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Cari bahan atau model jersey..."
+                            className="w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-[#0A0812] border border-white/15 text-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                        />
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setMobileFilterOpen((prev) => !prev)}
+                        aria-expanded={mobileFilterOpen}
+                        className={cn(
+                            "min-h-[44px] px-3.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors",
+                            mobileFilterOpen || activeFilterCount > 0
+                                ? "bg-purple-600/25 border-[#B4F000]/60 text-white"
+                                : "bg-[#0A0812] border-white/15 text-slate-200",
+                        )}
+                    >
+                        <SlidersHorizontal className="w-4 h-4 text-[#B4F000]" />
+                        <span>Filter</span>
+                        {activeFilterCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#B4F000] text-slate-950 text-[10px] font-black">
+                                {activeFilterCount}
+                            </span>
+                        )}
+                        <ChevronDown
                             className={cn(
-                                "min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900",
-                                selectedCategory === cat
-                                    ? "bg-slate-900 text-white shadow-xs"
-                                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100",
+                                "w-4 h-4 transition-transform",
+                                mobileFilterOpen && "rotate-180",
                             )}
+                        />
+                    </button>
+                </div>
+            </header>
+
+            {/* Collapsible Filter Panel */}
+            {mobileFilterOpen && (
+                <HomeCatalogFilterSidebar
+                    totalMatched={filteredCatalogItems.length}
+                    onlyAvailable={onlyAvailable}
+                    onToggleOnlyAvailable={() =>
+                        setOnlyAvailable((prev) => !prev)
+                    }
+                    onlyFeatured={onlyFeatured}
+                    onToggleOnlyFeatured={() =>
+                        setOnlyFeatured((prev) => !prev)
+                    }
+                    categoryOptions={categoryFilterOptions}
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={handleToggleCategoryCheckbox}
+                    materialOptions={materialFilterOptions}
+                    selectedMaterials={selectedMaterials}
+                    onToggleMaterial={handleToggleMaterialCheckbox}
+                    minPriceInput={minPriceInput}
+                    maxPriceInput={maxPriceInput}
+                    onMinPriceChange={setMinPriceInput}
+                    onMaxPriceChange={setMaxPriceInput}
+                    onResetFilters={handleResetFilters}
+                    variant="mobile"
+                />
+            )}
+
+            {/* Content States */}
+            {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[1, 2, 3, 4].map((n) => (
+                        <div
+                            key={n}
+                            className="h-[360px] rounded-2xl bg-[#120E1E] border border-white/10 p-4 flex flex-col justify-between animate-pulse"
                         >
-                            {cat}
-                        </button>
+                            <div className="aspect-[4/3] w-full bg-white/5 rounded-xl" />
+                            <div className="space-y-2.5">
+                                <div className="h-5 w-3/4 bg-white/10 rounded" />
+                                <div className="h-11 w-full bg-[#B4F000]/20 rounded-xl" />
+                            </div>
+                        </div>
                     ))}
                 </div>
-            </div>
-
-            {loading ? (
-                <CategoryProductGridSkeleton
-                    count={4}
-                    className="grid-cols-2 gap-3 mt-1"
-                />
             ) : error ? (
-                <CategoryEmptyState
-                    type="error"
-                    errorMessage={error}
-                    onRetry={refetch}
-                />
-            ) : materials.length === 0 ? (
-                <CategoryEmptyState type="no-data" />
-            ) : filteredProducts.length === 0 ? (
-                <CategoryEmptyState
-                    type="not-found"
-                    searchQuery={searchQuery}
-                    onReset={() => {
-                        setSearchQuery("");
-                        setSelectedCategory("Semua");
-                    }}
-                />
+                <div className="bg-[#120E1E] border border-rose-500/30 rounded-2xl p-6 text-center space-y-3">
+                    <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
+                    <h2 className="text-base font-bold text-white">
+                        Gagal Memuat Katalog
+                    </h2>
+                    <p className="text-xs text-slate-400">{error}</p>
+                    <button
+                        type="button"
+                        onClick={fetchProducts}
+                        className="min-h-[44px] px-4 rounded-xl bg-[#B4F000] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5"
+                    >
+                        <RotateCcw className="w-4 h-4" />
+                        <span>Muat Ulang</span>
+                    </button>
+                </div>
+            ) : allCatalogItems.length === 0 ? (
+                <div className="bg-[#120E1E] border border-dashed border-white/15 rounded-2xl p-8 text-center space-y-3">
+                    <PackageOpen className="w-9 h-9 text-[#B4F000] mx-auto" />
+                    <h2 className="text-base font-bold text-white">
+                        Belum Ada Produk Katalog
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                        Produk akan tampil otomatis setelah admin menambahkannya.
+                    </p>
+                </div>
+            ) : filteredCatalogItems.length === 0 ? (
+                <div className="bg-[#120E1E] border border-white/10 rounded-2xl p-6 text-center space-y-3">
+                    <PackageSearch className="w-8 h-8 text-[#B4F000] mx-auto" />
+                    <h2 className="text-base font-bold text-white">
+                        Produk Tidak Ditemukan
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                        Coba ubah pencarian atau reset filter untuk melihat semua koleksi.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="min-h-[44px] px-4 rounded-xl bg-[#B4F000] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5"
+                    >
+                        <RotateCcw className="w-4 h-4" />
+                        <span>Reset Filter</span>
+                    </button>
+                </div>
             ) : (
-                <div className="flex flex-col">
-                    <div className="grid grid-cols-2 gap-3 mt-1">
-                        {paginatedProducts.map((product) => (
-                            <CardProduct
-                                key={product.id}
-                                product={product}
-                                onPreview={handleViewDetail}
-                                className="rounded-2xl sm:rounded-3xl"
+                <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {pagination.paginatedItems.map((item) => (
+                            <HomeCatalogProductCard
+                                key={item.id}
+                                item={item}
+                                isAddedToCart={Boolean(addedCartIds[item.id])}
+                                isWishlisted={isProductInWishlist(item.id)}
+                                onAddToCart={handleAddToCart}
+                                onToggleWishlist={handleToggleWishlist}
+                                variant="mobile"
                             />
                         ))}
                     </div>
 
-                    <CategoryPagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        totalItems={filteredProducts.length}
-                        startItemIndex={startItemIndex}
-                        endItemIndex={endItemIndex}
-                        onPageChange={handlePageChange}
-                    />
-                </div>
+                    {pagination.totalPages > 1 && (
+                        <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#120E1E] px-4 py-3">
+                            <button
+                                type="button"
+                                onClick={pagination.prevPage}
+                                disabled={!pagination.hasPrev}
+                                className="min-h-[40px] px-3 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white inline-flex items-center gap-1 disabled:opacity-40"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                                <span>Prev</span>
+                            </button>
+                            <span className="text-xs font-semibold text-slate-300">
+                                Hal {pagination.currentPage} /{" "}
+                                {pagination.totalPages}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={pagination.nextPage}
+                                disabled={!pagination.hasNext}
+                                className="min-h-[40px] px-3 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white inline-flex items-center gap-1 disabled:opacity-40"
+                            >
+                                <span>Next</span>
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

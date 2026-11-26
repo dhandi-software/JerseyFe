@@ -1,19 +1,19 @@
 import { useNavigate } from "react-router";
-import { 
-    ChevronLeft, 
-    User, 
-    ShoppingCart, 
-    CheckCircle2 
+import {
+    ChevronLeft,
+    User,
+    ShoppingCart,
+    CheckCircle2
 } from "lucide-react";
 import { Toast } from "~/components/ui/toast";
 import { useAuth } from "~/context/AuthContext";
 import { cn } from "~/lib/utils";
 import { useBuatPesanan } from "~/hooks/useBuatPesanan";
-import { 
-    CustomerDataSection, 
-    MaterialStockAlert, 
-    PlayerTableMobile, 
-    DesignAndShippingSectionMobile, 
+import {
+    CustomerDataSection,
+    MaterialStockAlert,
+    PlayerTableMobile,
+    DesignAndShippingSectionMobile,
     NavigationFooterMobile,
     MaterialImagePreviewModal,
     Step1ConfirmDialog
@@ -101,9 +101,9 @@ export function BuatPesananMobile({ title }: { title: string }) {
         <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-['Inter']">
             {/* Header Mobile */}
             <div className="bg-white border-b border-neutral-100 p-4 sticky top-0 z-50 flex items-center justify-between">
-                <button 
+                <button
                     type="button"
-                    onClick={() => step === 1 ? navigate("/admin/monitoring-pesanan") : setStep(s => s - 1)} 
+                    onClick={() => step === 1 ? navigate("/admin/monitoring-pesanan") : setStep(s => s - 1)}
                     className="w-10 h-10 rounded-xl bg-neutral-50 flex items-center justify-center text-neutral-400 active:scale-95 transition-transform cursor-pointer"
                 >
                     <ChevronLeft className="w-5 h-5 text-neutral-900" />
@@ -139,8 +139,8 @@ export function BuatPesananMobile({ title }: { title: string }) {
                             )}
                             <div className={cn(
                                 "w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black z-10 transition-all",
-                                step === s.id ? "bg-black text-white shadow-lg" : 
-                                step > s.id ? "bg-[#D25026] text-white" : "bg-neutral-100 text-neutral-400"
+                                step === s.id ? "bg-black text-white shadow-lg" :
+                                    step > s.id ? "bg-[#D25026] text-white" : "bg-neutral-100 text-neutral-400"
                             )}>
                                 {step > s.id ? <CheckCircle2 className="w-4 h-4" /> : s.id}
                             </div>
@@ -168,10 +168,10 @@ export function BuatPesananMobile({ title }: { title: string }) {
                                 className="w-9 h-9 rounded-lg overflow-hidden border border-[#FFD9CD] bg-white shrink-0 cursor-pointer"
                                 title="Ketuk untuk lihat foto penuh"
                             >
-                                <img 
-                                    src={activeProduct.image} 
-                                    alt={activeProduct.title} 
-                                    className="w-full h-full object-cover" 
+                                <img
+                                    src={activeProduct.image}
+                                    alt={activeProduct.title}
+                                    className="w-full h-full object-cover"
                                 />
                             </button>
                         )}
@@ -185,7 +185,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
             <div className="flex-1 overflow-y-auto px-5 py-8 space-y-8">
                 {step === 1 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <CustomerDataSection 
+                        <CustomerDataSection
                             customerName={customerName}
                             onCustomerNameChange={setCustomerName}
                             customerPhone={customerPhone}
@@ -210,7 +210,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
                             variant="mobile"
                         />
 
-                        <MaterialStockAlert 
+                        <MaterialStockAlert
                             activeProduct={activeProduct}
                             isOverLimit={isOverLimit}
                             totalRequiredKg={totalRequiredKg}
@@ -219,7 +219,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
                             variant="mobile"
                         />
 
-                        <PlayerTableMobile 
+                        <PlayerTableMobile
                             customDetails={customDetails}
                             onDetailChange={handleDetailChange}
                             onRemoveMember={handleRemoveMember}
@@ -248,7 +248,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
                 )}
 
                 {step === 2 && (
-                    <DesignAndShippingSectionMobile 
+                    <DesignAndShippingSectionMobile
                         designNote={designNote}
                         onDesignNoteChange={setDesignNote}
                         designReferenceFile={designReferenceFile}
@@ -271,7 +271,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
             </div>
 
             {/* Bottom Sticky Action Footer */}
-            <NavigationFooterMobile 
+            <NavigationFooterMobile
                 step={step}
                 paymentType={paymentType}
                 effectiveRemainingAmount={effectiveRemainingAmount}
@@ -304,10 +304,10 @@ export function BuatPesananMobile({ title }: { title: string }) {
             />
 
             {toast.show && (
-                <Toast 
-                    title={toast.message} 
-                    variant={toast.variant} 
-                    onClose={() => setToast(prev => ({ ...prev, show: false }))} 
+                <Toast
+                    title={toast.message}
+                    variant={toast.variant}
+                    onClose={() => setToast(prev => ({ ...prev, show: false }))}
                 />
             )}
         </div>

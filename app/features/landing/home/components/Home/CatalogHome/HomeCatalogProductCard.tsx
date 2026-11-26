@@ -1,11 +1,5 @@
 import { Link } from "react-router";
-import {
-    Info,
-    Heart,
-    ShieldCheck,
-    Eye,
-    Layers,
-} from "lucide-react";
+import { Heart, ShieldCheck, Eye } from "lucide-react";
 import { cn } from "~/lib/utils";
 import type { HomeCatalogProductCardProps } from "~/types";
 
@@ -15,161 +9,115 @@ export function HomeCatalogProductCard({
     onToggleWishlist,
 }: HomeCatalogProductCardProps) {
     return (
-        <article className="relative bg-white rounded-3xl border border-slate-200/80 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
-            <div className="flex items-center justify-between pl-6 pt-3 pr-0">
-                <div className="flex items-center gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                        <ShieldCheck className="w-4 h-4 text-[#5B1D99]" />
+        <article className="relative h-full bg-[#120E1E] rounded-2xl border border-white/10 hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-950/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group">
+            {/* Top Badges + Wishlist */}
+            <div className="flex items-start justify-between gap-2 px-4 pt-4">
+                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/30 text-[13px] font-bold text-purple-100">
+                        <ShieldCheck className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                         <span>{item.brand}</span>
                     </span>
-                    <button
-                        type="button"
-                        onClick={() => onToggleWishlist(item)}
-                        aria-label={
-                            isWishlisted
-                                ? "Hapus dari Wishlist"
-                                : "Simpan ke Wishlist"
-                        }
-                        className={cn(
-                            "w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]",
-                            isWishlisted
-                                ? "bg-rose-50 text-rose-700"
-                                : "text-slate-600 hover:bg-slate-100 hover:text-rose-600",
-                        )}
-                    >
-                        <Heart
-                            className={cn(
-                                "w-4 h-4",
-                                isWishlisted && "fill-current text-rose-600",
-                            )}
-                        />
-                    </button>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#B4F000] text-slate-950 text-[13px] font-extrabold">
+                        {item.category}
+                    </span>
                 </div>
 
-                <div className="bg-[#F2F0FF] text-[#4A148C] text-xs font-bold px-4 py-1.5 rounded-bl-2xl max-w-[62%] truncate">
-                    {item.category}
-                </div>
+                <button
+                    type="button"
+                    onClick={() => onToggleWishlist(item)}
+                    aria-label={
+                        isWishlisted
+                            ? "Hapus dari Wishlist"
+                            : "Simpan ke Wishlist"
+                    }
+                    className={cn(
+                        "w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                        isWishlisted
+                            ? "bg-rose-500/20 text-rose-400"
+                            : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-rose-400",
+                    )}
+                >
+                    <Heart
+                        className={cn(
+                            "w-4 h-4",
+                            isWishlisted && "fill-current text-rose-400",
+                        )}
+                    />
+                </button>
             </div>
 
-            <div className="px-6 pt-3 pb-6 flex-1 flex flex-col justify-between gap-5">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-2 flex-1 min-w-0">
-                        <Link
-                            to={`/product/${item.id}`}
-                            className="block group-hover:text-[#5B1D99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99] rounded-md"
-                        >
-                            <h3 className="text-lg font-bold text-slate-900 leading-snug line-clamp-2">
-                                {item.title}
-                            </h3>
-                        </Link>
-                        <div className="space-y-0.5 text-xs text-slate-600 font-medium">
-                            <p>Status Bahan: {item.stockLabel}</p>
-                            <p>Material: {item.materialGroup}</p>
-                        </div>
-                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed pt-0.5">
-                            {item.description}
-                        </p>
-                    </div>
+            {/* Consistent 4:3 Jersey Image — object-contain so no part of the product image is ever cropped */}
+            <div className="px-4 pt-3">
+                <Link
+                    to={`/product/${item.id}`}
+                    aria-label={`Lihat detail ${item.title}`}
+                    className="relative w-full aspect-[4/3] rounded-xl bg-[#0B0814] border border-white/10 p-2 flex items-center justify-center overflow-hidden group/img focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                >
+                    <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg group-hover/img:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                            (e.target as HTMLImageElement).src =
+                                "/images/jersey_hero.webp";
+                        }}
+                    />
+                </Link>
+            </div>
 
-                    <div className="relative shrink-0">
-                        <Link
-                            to={`/product/${item.id}`}
-                            aria-label={`Lihat detail ${item.title}`}
-                            className="block w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden p-1 relative group/img focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
-                        >
-                            <img
-                                src={item.image}
-                                alt={item.title}
-                                className="w-full h-full object-cover rounded-xl group-hover/img:scale-105 transition-transform duration-300"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src =
-                                        "/images/jersey_hero.webp";
-                                }}
-                            />
-                            <span className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
-                                <Eye className="w-5 h-5 text-white" />
-                            </span>
-                        </Link>
-                        <span
-                            className={cn(
-                                "absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white shadow-xs whitespace-nowrap",
-                                !item.isAvailable
-                                    ? "bg-rose-700"
-                                    : item.isLowStock
-                                      ? "bg-amber-700"
-                                      : "bg-[#5B1D99]",
-                            )}
-                        >
-                            {!item.isAvailable
-                                ? "HABIS"
-                                : item.isLowStock
-                                  ? "TIPIS"
-                                  : "READY"}
-                        </span>
-                    </div>
+            {/* Content & Actions with Larger, Crisp Typography */}
+            <div className="px-4 pt-4 pb-4 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                    <Link
+                        to={`/product/${item.id}`}
+                        className="block group-hover:text-[#B4F000] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded"
+                    >
+                        <h3 className="text-xl font-extrabold text-white leading-snug line-clamp-1">
+                            {item.title}
+                        </h3>
+                    </Link>
+                    <p className="text-[15px] text-slate-300 line-clamp-2 leading-relaxed">
+                        {item.materialGroup} • {item.description}
+                    </p>
                 </div>
 
-                <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span
-                            className={cn(
-                                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold",
-                                !item.isAvailable
-                                    ? "bg-rose-50 text-rose-800 border border-rose-200"
-                                    : "bg-purple-50 text-[#4A148C] border border-purple-200",
-                            )}
-                        >
-                            <Layers className="w-3.5 h-3.5" />
-                            <span>{item.badgeLabel}</span>
-                        </span>
-
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-semibold">
-                            <span>Bisa Custom Desain Tim</span>
-                            <Info className="w-3.5 h-3.5 text-emerald-700" />
-                        </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                        <div>
-                            <span className="text-xs font-semibold text-slate-600 block">
-                                Kode Bahan
-                            </span>
-                            <span className="text-sm font-extrabold text-slate-900">
-                                {item.sku}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="text-xs font-semibold text-slate-600 block">
+                <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+                            <span className="text-sm font-semibold text-slate-400">
                                 Ketersediaan Bahan
                             </span>
                             <span
                                 className={cn(
-                                    "text-sm font-extrabold",
+                                    "px-3 py-1 rounded-full text-[13px] font-bold border shrink-0",
                                     !item.isAvailable
-                                        ? "text-rose-700"
+                                        ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
                                         : item.isLowStock
-                                          ? "text-amber-700"
-                                          : "text-emerald-700",
+                                            ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
                                 )}
                             >
-                                {item.stockLabel}
+                                {!item.isAvailable
+                                    ? "Stok Habis"
+                                    : item.isLowStock
+                                        ? "Stok Tipis"
+                                        : "Stok Ready"}
                             </span>
-                        </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <div className="grid grid-cols-2 gap-2.5">
                         <Link
                             to={`/product/${item.id}`}
-                            className="min-h-[48px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                            className="min-h-[46px] px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-[15px] font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                         >
                             <Eye className="w-4 h-4 shrink-0" />
-                            <span>View Detail</span>
+                            <span>Detail</span>
                         </Link>
 
                         {item.isAvailable ? (
                             <Link
                                 to={`/customer/custom-jersey/detail/${item.id}`}
-                                className="min-h-[48px] px-3 rounded-xl bg-[#240B36] hover:bg-[#3B1258] text-white text-xs sm:text-sm font-bold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B1D99]"
+                                className="min-h-[46px] px-3 rounded-xl bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 text-[15px] font-extrabold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                             >
                                 Pesan Jersey
                             </Link>
@@ -177,7 +125,7 @@ export function HomeCatalogProductCard({
                             <button
                                 type="button"
                                 disabled
-                                className="min-h-[48px] px-3 rounded-xl bg-slate-200 text-slate-500 text-xs sm:text-sm font-bold flex items-center justify-center text-center cursor-not-allowed"
+                                className="min-h-[46px] px-3 rounded-xl bg-white/10 text-slate-400 text-[15px] font-bold flex items-center justify-center text-center cursor-not-allowed"
                             >
                                 Bahan Habis
                             </button>

@@ -1,3 +1,5 @@
+import type { PaginationState } from "~/types/pagination";
+
 export type GudangTab = "penyubliman" | "katalog" | "pesanan" | "riwayat";
 export type GudangStockFilter = "all" | "low" | "empty";
 export type GudangAdjustAction = "TAMBAH" | "KURANG";
@@ -88,6 +90,8 @@ export interface UseDashboardGudangReturn {
     filteredBahan: any[];
     sortedBahan: any[];
     filteredHistory: any[];
+    bahanPagination: PaginationState<any>;
+    historyPagination: PaginationState<any>;
     totalMaterialsCount: number;
     availableStockCount: number;
     totalKetersediaanKg: number;

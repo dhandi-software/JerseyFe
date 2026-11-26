@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router";
-import { 
-    ChevronLeft, 
-    User, 
-    ShoppingCart, 
-    CheckCircle2, 
-    FileUp 
+import {
+    ChevronLeft,
+    User,
+    ShoppingCart,
+    CheckCircle2,
+    FileUp
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -13,13 +13,13 @@ import { useAuth } from "~/context/AuthContext";
 import { cn } from "~/lib/utils";
 import { useBuatPesanan } from "~/hooks/useBuatPesanan";
 import { formatRupiah } from "../utils";
-import { 
-    CustomerDataSection, 
-    MaterialStockAlert, 
-    PlayerTableDesktop, 
-    PasteListDialog, 
-    ResetTableDialog, 
-    DesignAndShippingSectionDesktop, 
+import {
+    CustomerDataSection,
+    MaterialStockAlert,
+    PlayerTableDesktop,
+    PasteListDialog,
+    ResetTableDialog,
+    DesignAndShippingSectionDesktop,
     NavigationFooterDesktop,
     MaterialImagePreviewModal,
     Step1ConfirmDialog
@@ -115,7 +115,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
             <header className="bg-white border-b border-neutral-100 sticky top-0 z-50">
                 <div className="w-full px-8 h-20 flex items-center justify-between">
                     <div className="flex items-center gap-6">
-                        <button 
+                        <button
                             type="button"
                             onClick={() => navigate("/admin/monitoring-pesanan")}
                             className="flex items-center gap-2 text-neutral-400 hover:text-black transition-colors font-bold text-sm group cursor-pointer"
@@ -124,7 +124,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                             BACK TO MONITORING
                         </button>
                         {step > 1 && (
-                            <button 
+                            <button
                                 type="button"
                                 onClick={() => setStep(prev => prev - 1)}
                                 className="flex items-center gap-2 text-neutral-400 hover:text-[#D25026] transition-colors font-bold text-sm group border-l border-neutral-200 pl-6 cursor-pointer"
@@ -201,8 +201,8 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                 <div key={s.id} className="flex items-center gap-4">
                                     <div className={cn(
                                         "w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500",
-                                        isActive ? "bg-black text-white" : 
-                                        isCompleted ? "bg-[#D25026] text-white" : "bg-neutral-50 text-neutral-300"
+                                        isActive ? "bg-black text-white" :
+                                            isCompleted ? "bg-[#D25026] text-white" : "bg-neutral-50 text-neutral-300"
                                     )}>
                                         {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                                     </div>
@@ -225,7 +225,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                     <div className="w-full">
                         {step === 1 && (
                             <div className="space-y-8 animate-in fade-in slide-in-from-left-8 duration-500">
-                                <CustomerDataSection 
+                                <CustomerDataSection
                                     customerName={customerName}
                                     onCustomerNameChange={setCustomerName}
                                     customerPhone={customerPhone}
@@ -271,10 +271,10 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                                             className="w-6 h-6 rounded-full overflow-hidden border border-[#FFD9CD] cursor-pointer shrink-0"
                                                             title="Klik untuk perbesar foto bahan"
                                                         >
-                                                            <img 
-                                                                src={activeProduct.image} 
-                                                                alt={activeProduct.title} 
-                                                                className="w-full h-full object-cover" 
+                                                            <img
+                                                                src={activeProduct.image}
+                                                                alt={activeProduct.title}
+                                                                className="w-full h-full object-cover"
                                                             />
                                                         </button>
                                                     )}
@@ -284,30 +284,30 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                         </div>
                                         <div className="flex gap-3 items-center flex-wrap">
                                             <div className="flex items-center gap-2 bg-white rounded-xl border border-neutral-200 p-1">
-                                                <Input 
-                                                    type="number" 
-                                                    placeholder="Jml Pemain" 
-                                                    value={playerCountInput} 
+                                                <Input
+                                                    type="number"
+                                                    placeholder="Jml Pemain"
+                                                    value={playerCountInput}
                                                     onChange={(e) => setPlayerCountInput(e.target.value)}
                                                     className="w-32 rounded-lg h-8 border-none focus-visible:ring-0 text-xs font-bold bg-transparent"
                                                 />
-                                                <Button 
-                                                    onClick={generateTable} 
-                                                    variant="default" 
+                                                <Button
+                                                    onClick={generateTable}
+                                                    variant="default"
                                                     className="rounded-lg h-8 px-4 bg-black text-white hover:bg-neutral-800 text-[10px] font-black uppercase tracking-widest italic transition-all shadow-sm cursor-pointer"
                                                 >
                                                     Buat Tabel
                                                 </Button>
                                             </div>
 
-                                            <ResetTableDialog 
+                                            <ResetTableDialog
                                                 isOpen={isResetDialogOpen}
                                                 onOpenChange={setIsResetDialogOpen}
                                                 onConfirm={resetTable}
                                                 variant="desktop"
                                             />
 
-                                            <PasteListDialog 
+                                            <PasteListDialog
                                                 isOpen={isPasteDialogOpen}
                                                 onOpenChange={setIsPasteDialogOpen}
                                                 pasteText={pasteText}
@@ -321,7 +321,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                         </div>
                                     </div>
 
-                                    <MaterialStockAlert 
+                                    <MaterialStockAlert
                                         activeProduct={activeProduct}
                                         isOverLimit={isOverLimit}
                                         totalRequiredKg={totalRequiredKg}
@@ -337,9 +337,9 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                                 <p className="text-sm font-black text-emerald-900 italic tracking-tighter">PDF IMPORTED: {pdfFile.name}</p>
                                                 <p className="text-[11px] text-emerald-600 font-medium">Data pemain siap diproses manual dari dokumen PDF ini.</p>
                                             </div>
-                                            <button 
+                                            <button
                                                 type="button"
-                                                onClick={() => setPdfFile(null)} 
+                                                onClick={() => setPdfFile(null)}
                                                 className="ml-auto text-emerald-400 hover:text-emerald-600 font-bold text-[10px] uppercase cursor-pointer"
                                             >
                                                 REMOVE
@@ -347,7 +347,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                                         </div>
                                     )}
 
-                                    <PlayerTableDesktop 
+                                    <PlayerTableDesktop
                                         customDetails={customDetails}
                                         onDetailChange={handleDetailChange}
                                         onRemoveMember={handleRemoveMember}
@@ -360,7 +360,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                         )}
 
                         {step === 2 && (
-                            <DesignAndShippingSectionDesktop 
+                            <DesignAndShippingSectionDesktop
                                 designNote={designNote}
                                 onDesignNoteChange={setDesignNote}
                                 designReferenceFile={designReferenceFile}
@@ -382,7 +382,7 @@ export function BuatPesananDesktop({ title }: { title: string }) {
                             />
                         )}
 
-                        <NavigationFooterDesktop 
+                        <NavigationFooterDesktop
                             step={step}
                             onBack={() => step === 1 ? navigate(-1) : setStep(prev => prev - 1)}
                             onNext={() => step === 2 ? handleSubmit() : handleNextStep()}
@@ -416,10 +416,10 @@ export function BuatPesananDesktop({ title }: { title: string }) {
             />
 
             {toast.show && (
-                <Toast 
-                    title={toast.message} 
-                    variant={toast.variant} 
-                    onClose={() => setToast(prev => ({ ...prev, show: false }))} 
+                <Toast
+                    title={toast.message}
+                    variant={toast.variant}
+                    onClose={() => setToast(prev => ({ ...prev, show: false }))}
                 />
             )}
         </div>

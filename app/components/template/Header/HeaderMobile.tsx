@@ -5,7 +5,7 @@ import { cn } from "~/lib/utils";
 import { useState, useEffect } from "react";
 import { products } from "~/data/catalog";
 import { useCart } from "~/context/CartContext";
-import { useAuth } from "~/context/AuthContext";
+import { useAuth, getDashboardPathForRole } from "~/context/AuthContext";
 import { useWishlist } from "~/hooks/useWishlist";
 
 export default function HeaderMobile() {
@@ -66,27 +66,27 @@ export default function HeaderMobile() {
     return (
         <>
             {/* Top Navigation Bar */}
-            <header className="w-full h-15 bg-white border-b border-neutral-100 px-3 flex items-center justify-between font-sans shadow-2xs">
+            <header className="w-full h-15 bg-[#0A0812] border-b border-white/10 px-3 flex items-center justify-between font-sans">
                 {/* Left: Hamburger & Brand */}
                 <div className="flex items-center gap-2">
                     <button
                         type="button"
                         aria-label="Buka Menu Navigasi"
                         onClick={() => setIsMenuOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-neutral-800 hover:bg-neutral-100 rounded-xl transition-colors active:scale-95 cursor-pointer"
+                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
                     >
                         <Menu className="w-5 h-5" />
                     </button>
 
                     <Link to="/" className="flex items-center gap-2 py-1">
-                        <div className="w-7 h-7 rounded-lg bg-neutral-900 p-1 flex items-center justify-center shrink-0 shadow-xs">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/10 p-1 flex items-center justify-center shrink-0">
                             <img
                                 src="/images/FCSV.png"
                                 alt="FCSV"
-                                className="h-4.5 w-auto object-contain"
+                                className="h-5 w-auto object-contain"
                             />
                         </div>
-                        <span className="text-base font-black text-neutral-900 tracking-tight uppercase leading-none">
+                        <span className="text-base font-black text-white tracking-tight uppercase leading-none">
                             FCSV
                         </span>
                     </Link>
@@ -98,7 +98,7 @@ export default function HeaderMobile() {
                         type="button"
                         aria-label="Cari Jersey"
                         onClick={() => setIsSearchOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 rounded-xl transition-colors active:scale-95 cursor-pointer"
+                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
                     >
                         <Search className="w-5 h-5" />
                     </button>
@@ -107,11 +107,11 @@ export default function HeaderMobile() {
                         type="button"
                         aria-label="Wishlist"
                         onClick={() => setIsWishlistOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
+                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
                     >
-                        <Heart className={cn("w-5 h-5 transition-colors", wishlist.length > 0 && "text-red-500 fill-red-500")} />
+                        <Heart className={cn("w-5 h-5 transition-colors", wishlist.length > 0 && "text-rose-400 fill-rose-400")} />
                         {wishlist.length > 0 && (
-                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white">
+                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center text-[9px] font-black">
                                 {wishlist.length}
                             </span>
                         )}
@@ -121,11 +121,11 @@ export default function HeaderMobile() {
                         type="button"
                         aria-label="Keranjang Belanja"
                         onClick={() => setIsCartOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
+                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
                     >
                         <ShoppingCart className="w-5 h-5" />
                         {totalCount > 0 && (
-                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#D25026] text-white rounded-full flex items-center justify-center text-[9px] font-black border-2 border-white">
+                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#B4F000] text-slate-950 rounded-full flex items-center justify-center text-[9px] font-black">
                                 {totalCount}
                             </span>
                         )}
@@ -170,7 +170,7 @@ export default function HeaderMobile() {
                             <div className="p-4 bg-neutral-50/80 border-b border-neutral-100">
                                 {isAuthenticated && user ? (
                                     <Link
-                                        to={user.role === "admin" ? "/admin/dashboard" : "/customer/profile"}
+                                        to={getDashboardPathForRole(user.role)}
                                         onClick={() => setIsMenuOpen(false)}
                                         className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs"
                                     >
