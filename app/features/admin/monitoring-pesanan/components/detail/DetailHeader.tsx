@@ -49,7 +49,7 @@ export function DetailHeader({
 
     if (mobileMode) {
         return (
-            <div className="p-5 bg-white border-b border-slate-100 sticky top-0 z-40">
+            <div className="p-4 bg-white border-b border-slate-100">
                 {onBack && (
                     <button 
                         onClick={onBack}

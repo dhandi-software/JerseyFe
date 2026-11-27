@@ -1,9 +1,13 @@
-import { useState, useMemo } from "react";
-import { Users, Plus, FileText, Search } from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import { Users, Plus, FileText, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { downloadPlayersPDF } from "~/lib/sizeUtils";
+import { usePagination } from "~/hooks/usePagination";
+import { cn } from "~/lib/utils";
 import type { MonitoringOrder, DesainOrderItem, OrderMember } from "~/types";
 import { AddMemberDialog, EditMemberDialog, MemberTableRow, MemberMobileCard, MemberBulkActions } from "./members";
+
+const MEMBERS_PAGE_SIZE = 10;
 
 interface OrderMembersSectionProps {
     order: MonitoringOrder | DesainOrderItem;
@@ -55,6 +59,12 @@ export function OrderMembersSection({
                 (m.playerSize && m.playerSize.toLowerCase().includes(q))
         );
     }, [memberItems, searchQuery]);
+
+    const pagination = usePagination(filteredMembers, MEMBERS_PAGE_SIZE);
+
+    useEffect(() => {
+        pagination.resetPage();
+    }, [searchQuery, order.rawId]);
 
     const readyBajuCount = memberItems.filter((m) => m.statusBaju).length;
     const readyCelanaCount = memberItems.filter((m) => m.statusCelana).length;
@@ -157,11 +167,11 @@ export function OrderMembersSection({
                             Tidak ada anggota yang cocok dengan pencarian
                         </div>
                     ) : (
-                        filteredMembers.map((m, idx) => (
+                        pagination.paginatedItems.map((m, idx) => (
                             <MemberMobileCard
                                 key={m.id || idx}
                                 member={m}
-                                index={idx}
+                                index={(pagination.currentPage - 1) * pagination.pageSize + idx}
                                 orderId={order.rawId}
                                 onToggleStatus={onToggleStatus}
                                 onOpenEdit={onEditMember ? handleOpenEdit : undefined}
@@ -173,9 +183,9 @@ export function OrderMembersSection({
                 </div>
             ) : (
                 <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div className="max-h-[440px] overflow-y-auto custom-scrollbar">
+                    <div className="overflow-x-auto custom-scrollbar">
                         <table className="w-full text-left relative">
-                            <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 shadow-xs">
+                            <thead className="bg-slate-50 border-b border-slate-200">
                                 <tr>
                                     <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest italic">NO</th>
                                     <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest italic">NAMA PEMAIN</th>
@@ -195,11 +205,11 @@ export function OrderMembersSection({
                                         </td>
                                     </tr>
                                 ) : (
-                                    filteredMembers.map((m, idx) => (
+                                    pagination.paginatedItems.map((m, idx) => (
                                         <MemberTableRow
                                             key={m.id || idx}
                                             member={m}
-                                            index={idx}
+                                            index={(pagination.currentPage - 1) * pagination.pageSize + idx}
                                             orderId={order.rawId}
                                             onToggleStatus={onToggleStatus}
                                             onOpenEdit={onEditMember ? handleOpenEdit : undefined}
@@ -212,6 +222,81 @@ export function OrderMembersSection({
                         </table>
                     </div>
                 </div>
+            )}
+
+            {pagination.totalPages > 1 && (
+                <nav
+                    aria-label="Navigasi halaman anggota"
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
+                >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                            Menampilkan{" "}
+                            <strong className="text-slate-800">
+                                {pagination.startItem}-{pagination.endItem}
+                            </strong>{" "}
+                            dari {pagination.totalItems} anggota
+                        </span>
+
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={pagination.prevPage}
+                                disabled={!pagination.hasPrev}
+                                className="min-h-[38px] px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                            >
+                                <ChevronLeft className="w-3.5 h-3.5" />
+                                <span>Prev</span>
+                            </button>
+
+                            <span className="px-2 text-xs font-bold text-slate-700 tabular-nums">
+                                {pagination.currentPage} / {pagination.totalPages}
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={pagination.nextPage}
+                                disabled={!pagination.hasNext}
+                                className="min-h-[38px] px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                            >
+                                <span>Next</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-1 flex-wrap pt-2 border-t border-slate-200/80">
+                        {pagination.pages.map((token, idx) =>
+                            token === "ellipsis" ? (
+                                <span
+                                    key={`ellipsis-${idx}`}
+                                    className="px-1.5 text-xs text-slate-400"
+                                >
+                                    ...
+                                </span>
+                            ) : (
+                                <button
+                                    key={token}
+                                    type="button"
+                                    onClick={() => pagination.goToPage(token)}
+                                    aria-current={
+                                        token === pagination.currentPage
+                                            ? "page"
+                                            : undefined
+                                    }
+                                    className={cn(
+                                        "min-w-[34px] h-8 px-2 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer",
+                                        token === pagination.currentPage
+                                            ? "bg-[#D25026] text-white"
+                                            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100",
+                                    )}
+                                >
+                                    {token}
+                                </button>
+                            ),
+                        )}
+                    </div>
+                </nav>
             )}
 
             {/* Modal Tambah Anggota */}

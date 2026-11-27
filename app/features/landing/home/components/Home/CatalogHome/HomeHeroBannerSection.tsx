@@ -194,7 +194,7 @@ export function HomeHeroBannerSection({
 
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0812]/92 via-[#0A0812]/60 via-48% to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0812]/40 via-[#0A0812]/20 via-40% to-transparent"
                 />
 
                 <div className="relative z-10 w-full px-6 lg:px-10 py-14 lg:py-20 min-h-[580px] lg:min-h-[650px] flex items-center">

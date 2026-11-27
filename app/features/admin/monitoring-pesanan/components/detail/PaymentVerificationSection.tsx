@@ -252,7 +252,7 @@ export function PaymentVerificationSection({
                             className="inline-flex items-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-[#D25026] text-white hover:bg-[#B34320] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#D25026]/40 text-xs font-black uppercase tracking-wider transition-colors shadow-xs cursor-pointer active:scale-95"
                         >
                             <Plus size={15} />
-                            <span>+ Tambah Angsuran DP</span>
+                            <span>Tambah Angsuran DP</span>
                         </button>
                     ) : (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
