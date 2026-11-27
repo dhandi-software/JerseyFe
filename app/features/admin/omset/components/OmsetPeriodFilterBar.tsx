@@ -1,4 +1,4 @@
-import { Menu, RotateCcw, Printer, Download } from "lucide-react";
+import { RotateCcw, Printer, Download, CalendarRange, ChevronDown } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { TIME_VIEW_TABS } from "../constants";
 import { OmsetPeriodDropdown } from "./OmsetPeriodDropdown";
@@ -40,94 +40,66 @@ export function OmsetPeriodFilterBar({
     onOpenReportModal,
     onExportPdf,
     isExportingPdf,
-    onOpenMobileMenu,
     refreshing = false,
     onRefresh,
     lastUpdatedLabel,
 }: OmsetPeriodFilterBarProps) {
     return (
-        <header className="sticky top-0 z-30 backdrop-blur-md bg-white/95 border-b border-[#e3e9ee] w-full">
-            <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 lg:py-0 lg:min-h-[76px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                {/* Brand & Title */}
+        <section className="bg-white border border-slate-200/80 rounded-2xl w-full p-4 lg:px-6 lg:py-5 shadow-2xs">
+            <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        {onOpenMobileMenu && (
-                            <button
-                                type="button"
-                                onClick={onOpenMobileMenu}
-                                aria-label="Buka menu navigasi"
-                                className="inline-flex lg:hidden items-center gap-1.5 h-10 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer"
-                            >
-                                <Menu className="w-5 h-5" />
-                                <span className="text-xs font-semibold">Menu</span>
-                            </button>
-                        )}
-                        <div
-                            className="grid place-items-center rounded-xl shrink-0 size-10 shadow-xs"
-                            style={{
-                                backgroundImage:
-                                    "linear-gradient(145deg, rgb(23, 63, 102) 6.17%, rgb(13, 118, 94) 93.83%)",
-                            }}
-                        >
-                            <span className="font-['Manrope',sans-serif] font-extrabold text-xs text-white">
-                                FA
-                            </span>
-                        </div>
-                        <div className="flex flex-col items-start">
-                            <span className="font-['Manrope',sans-serif] font-bold text-sm text-[#14283e]">
-                                FCSV Apparel
-                            </span>
-                            <span className="text-[11px] text-[#4a5b6c]">
-                                Finance &amp; Operations
-                            </span>
-                        </div>
+                    <div className="min-w-0">
+                        <h2 className="text-sm lg:text-base font-bold text-slate-900 truncate">
+                            Filter Laporan Keuangan
+                        </h2>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                            Menampilkan: <span className="font-semibold text-slate-800">{periodSelectorLabel}</span>
+                        </p>
                     </div>
 
-                    {/* Sync Status on Mobile */}
                     {onRefresh && (
                         <button
                             type="button"
                             onClick={onRefresh}
                             disabled={refreshing}
-                            className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
-                            title="Sinkronisasi data terkini"
+                            aria-label="Perbarui data omset"
+                            title={lastUpdatedLabel || "Perbarui data"}
+                            className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center active:bg-slate-100 cursor-pointer shrink-0"
                         >
-                            <RotateCcw className={cn("w-4 h-4", refreshing && "animate-spin text-emerald-600")} />
+                            <RotateCcw className={cn("w-4 h-4", refreshing && "animate-spin text-[#D25026]")} />
                         </button>
                     )}
                 </div>
 
-                {/* Filters & Actions */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                    {/* Time Frame Tabs */}
-                    <div
-                        role="tablist"
-                        aria-label="Rentang waktu laporan"
-                        className="inline-flex items-center bg-[#f4f7f8] border border-[#dbe3e8] rounded-xl p-1 gap-1"
-                    >
-                        {TIME_VIEW_TABS.map((tab) => {
-                            const isActive = timeView === tab.id;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={isActive}
-                                    onClick={() => setTimeView(tab.id)}
-                                    className={cn(
-                                        "h-9 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                                        isActive
-                                            ? "bg-[#173f66] text-white shadow-xs"
-                                            : "text-[#4a5b6c] hover:text-[#14283e] hover:bg-white/70"
-                                    )}
-                                >
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
+                <div className="flex flex-col lg:flex-row lg:items-end gap-3 w-full">
+                    <div className="w-full lg:w-[175px] shrink-0">
+                        <label htmlFor="omset-period-type" className="block text-[11px] font-semibold text-slate-500 mb-1">
+                            Periode Laporan
+                        </label>
+                        <div className="relative">
+                            <CalendarRange
+                                aria-hidden="true"
+                                className="w-4 h-4 text-[#D25026] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                            />
+                            <select
+                                id="omset-period-type"
+                                value={timeView}
+                                onChange={(e) => setTimeView(e.target.value as TimeView)}
+                                className="w-full min-h-[44px] appearance-none pl-9 pr-9 bg-white text-slate-900 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold shadow-2xs cursor-pointer [color-scheme:light] focus:outline-none focus:ring-2 focus:ring-[#D25026]/25 focus:border-[#D25026]"
+                            >
+                                {TIME_VIEW_TABS.map((tab) => (
+                                    <option key={tab.id} value={tab.id} className="bg-white text-slate-900">
+                                        {tab.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown
+                                aria-hidden="true"
+                                className="w-4 h-4 text-slate-500 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                            />
+                        </div>
                     </div>
 
-                    {/* Cascading Period Dropdown (Year -> Month -> Week -> Day) */}
                     <OmsetPeriodDropdown
                         timeView={timeView}
                         setTimeView={setTimeView}
@@ -142,48 +114,47 @@ export function OmsetPeriodFilterBar({
                         periodSelectorLabel={periodSelectorLabel}
                     />
 
-                    {/* Real-time Refresh Sync Button */}
-                    {onRefresh && (
+                    <div className="grid grid-cols-2 lg:flex items-center gap-2 pt-1 lg:pt-0 lg:ml-auto">
+                        {onRefresh && (
+                            <button
+                                type="button"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                className="hidden lg:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 bg-slate-50 border border-slate-200 hover:bg-white hover:border-slate-300 rounded-xl text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+                                title={lastUpdatedLabel || "Perbarui data"}
+                            >
+                                <RotateCcw className={cn("w-3.5 h-3.5", refreshing && "animate-spin text-[#D25026]")} />
+                                <span>{refreshing ? "Memuat..." : "Sinkron"}</span>
+                            </button>
+                        )}
+
                         <button
                             type="button"
-                            onClick={onRefresh}
-                            disabled={refreshing}
-                            className="hidden lg:inline-flex items-center gap-1.5 h-11 px-3 bg-white border border-slate-300 hover:border-slate-400 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors cursor-pointer"
-                            title={lastUpdatedLabel || "Perbarui data secara instan"}
+                            onClick={onOpenReportModal}
+                            aria-label="Cetak rincian laporan keuangan"
+                            className="min-h-[44px] px-3.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
-                            <RotateCcw className={cn("w-3.5 h-3.5", refreshing && "animate-spin text-emerald-600")} />
-                            <span>{refreshing ? "Memperbarui..." : "Sinkron"}</span>
+                            <Printer className="w-4 h-4 text-slate-600" />
+                            <span>Cetak</span>
                         </button>
-                    )}
 
-                    {/* Print / Full Report Modal Trigger */}
-                    <button
-                        type="button"
-                        onClick={onOpenReportModal}
-                        aria-label="Cetak rincian laporan keuangan"
-                        className="h-11 px-3.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl text-xs font-bold text-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                        <Printer className="w-4 h-4 text-slate-600" />
-                        <span>Cetak</span>
-                    </button>
-
-                    {/* Export PDF Button */}
-                    <button
-                        type="button"
-                        onClick={onExportPdf}
-                        disabled={isExportingPdf}
-                        className={cn(
-                            "h-11 px-4 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-xs transition-colors cursor-pointer",
-                            isExportingPdf
-                                ? "bg-slate-400 cursor-not-allowed"
-                                : "bg-[#173f66] hover:bg-[#12314f]"
-                        )}
-                    >
-                        <Download className="w-4 h-4" />
-                        <span>{isExportingPdf ? "Mengunduh..." : "Unduh PDF"}</span>
-                    </button>
+                        <button
+                            type="button"
+                            onClick={onExportPdf}
+                            disabled={isExportingPdf}
+                            className={cn(
+                                "min-h-[44px] px-4 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer",
+                                isExportingPdf
+                                    ? "bg-slate-400 cursor-not-allowed"
+                                    : "bg-[#D25026] hover:bg-[#B34320]"
+                            )}
+                        >
+                            <Download className="w-4 h-4" />
+                            <span>{isExportingPdf ? "Mengunduh..." : "Unduh PDF"}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </header>
+        </section>
     );
 }

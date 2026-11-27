@@ -58,9 +58,9 @@ export function OmsetMobile() {
     } = useOmset();
 
     return (
-        <main
+        <div
             tabIndex={-1}
-            className="w-full min-h-screen bg-[#f5f6f8] text-[#14283e] font-['DM_Sans',sans-serif] p-3 sm:p-4 pb-24 flex flex-col gap-4 focus:outline-none"
+            className="w-full min-h-full bg-[#FAFAFA] text-slate-900 p-4 pb-6 flex flex-col gap-4 focus:outline-none"
         >
             {/* Header & Filter Bar with mobile menu hamburger */}
             <OmsetPeriodFilterBar
@@ -157,6 +157,6 @@ export function OmsetMobile() {
                 isOpen={isReportModalOpen}
                 onClose={() => setIsReportModalOpen(false)}
             />
-        </main>
+        </div>
     );
 }

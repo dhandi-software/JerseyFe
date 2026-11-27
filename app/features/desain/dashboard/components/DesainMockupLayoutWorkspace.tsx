@@ -9,31 +9,17 @@ function resolveMediaUrl(rawUrl?: string | null): string | null {
     return `${UPLOADS_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
 }
 
-function ApprovalStatusBadge({ status }: { status?: string }) {
-    if (status === "APPROVED") {
+function ApprovalStatusBadge({ status, hasFile }: { status?: string; hasFile?: boolean }) {
+    if (hasFile || status === "APPROVED" || status === "SENT") {
         return (
             <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg text-xs font-bold">
-                Disetujui Pelanggan
-            </span>
-        );
-    }
-    if (status === "REVISI") {
-        return (
-            <span className="bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-lg text-xs font-bold">
-                Revisi Diminta
-            </span>
-        );
-    }
-    if (status === "SENT") {
-        return (
-            <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-lg text-xs font-bold">
-                Menunggu Persetujuan Pelanggan
+                Tersedia di Tracking
             </span>
         );
     }
     return (
         <span className="bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-lg text-xs font-bold">
-            Belum Dikirim
+            Belum Diunggah
         </span>
     );
 }
@@ -103,14 +89,14 @@ export function DesainMockupLayoutWorkspace({
                                     Mockup Hasil Desain
                                 </h3>
                                 <p className="text-xs text-slate-500 font-medium">
-                                    Unggah pratinjau desain jersey untuk ditinjau pelanggan
+                                    Unggah pratinjau desain jersey agar tampil di tracking pelanggan
                                 </p>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-slate-500">Status Mockup:</span>
-                            <ApprovalStatusBadge status={order.designStatus} />
+                            <ApprovalStatusBadge status={order.designStatus} hasFile={Boolean(mockupFullUrl)} />
                         </div>
                     </div>
 
@@ -184,7 +170,7 @@ export function DesainMockupLayoutWorkspace({
                                 <FilePreviewBox url={mockupFullUrl} label="Mockup" />
                             )}
 
-                            {order.status === "DESAIN" && order.isWorking && order.designStatus === "SENT" && (
+                            {order.status === "DESAIN" && order.isWorking && Boolean(mockupFullUrl) && (
                                 <div className="flex justify-end pt-1">
                                     <button
                                         type="button"
@@ -192,7 +178,7 @@ export function DesainMockupLayoutWorkspace({
                                         className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-200 transition-colors min-h-[44px] cursor-pointer"
                                     >
                                         <RotateCcw size={14} />
-                                        <span>Batalkan Kirim Mockup</span>
+                                        <span>Ganti / Batalkan Mockup</span>
                                     </button>
                                 </div>
                             )}
@@ -266,7 +252,7 @@ export function DesainMockupLayoutWorkspace({
 
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-slate-500">Status Layout:</span>
-                            <ApprovalStatusBadge status={order.layoutStatus} />
+                            <ApprovalStatusBadge status={order.layoutStatus} hasFile={Boolean(layoutFullUrl)} />
                         </div>
                     </div>
 
@@ -340,7 +326,7 @@ export function DesainMockupLayoutWorkspace({
                                 <FilePreviewBox url={layoutFullUrl} label="Layout" />
                             )}
 
-                            {order.status === "LAYOUT" && order.layoutStatus === "SENT" && (
+                            {order.status === "LAYOUT" && Boolean(layoutFullUrl) && (
                                 <div className="flex justify-end pt-1">
                                     <button
                                         type="button"
@@ -348,7 +334,7 @@ export function DesainMockupLayoutWorkspace({
                                         className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold border border-red-200 transition-colors min-h-[44px] cursor-pointer"
                                     >
                                         <RotateCcw size={14} />
-                                        <span>Batalkan Kirim Layout</span>
+                                        <span>Ganti / Batalkan Layout</span>
                                     </button>
                                 </div>
                             )}

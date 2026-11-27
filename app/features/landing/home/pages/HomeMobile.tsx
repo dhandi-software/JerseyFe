@@ -82,7 +82,7 @@ export function HomeMobile() {
     }, [location.hash]);
 
     return (
-        <div className="w-full bg-[#0A0812] text-white min-h-screen pb-8 font-sans">
+        <div className="w-full bg-[#0A0812] text-white min-h-screen pb-10 font-sans overflow-x-hidden">
             <HomeHeroBannerSection
                 companyProfile={companyProfile}
                 totalProducts={allCatalogItems.length}
@@ -91,7 +91,7 @@ export function HomeMobile() {
                 onScrollToAbout={scrollToAbout}
             />
 
-            <div className="px-4 pt-6 space-y-6">
+            <div className="px-4 pt-5 space-y-6">
                 <HomeCategoryStripSection
                     categories={categoriesStrip}
                     activeCategoryId={activeCategoryStrip}
@@ -111,10 +111,10 @@ export function HomeMobile() {
             >
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-baseline gap-2">
-                        <h2 className="text-2xl font-extrabold text-white tracking-tight">
+                        <h2 className="text-lg font-extrabold text-white tracking-tight">
                             Total Katalog Produk
                         </h2>
-                        <span className="text-2xl font-black text-[#B4F000]">
+                        <span className="text-lg font-black text-[#B4F000]">
                             {allCatalogItems.length}
                         </span>
                     </div>
@@ -122,13 +122,13 @@ export function HomeMobile() {
                     <button
                         type="button"
                         onClick={() => setMobileFilterOpen((prev) => !prev)}
-                        className="min-h-[46px] px-4 rounded-xl bg-[#120E1E] border border-white/15 text-sm font-bold text-white inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                        className="min-h-[40px] px-3 rounded-xl bg-[#120E1E] border border-white/15 text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
                     >
-                        <SlidersHorizontal className="w-5 h-5 text-[#B4F000]" />
+                        <SlidersHorizontal className="w-4 h-4 text-[#B4F000]" />
                         <span>Filter</span>
                         <ChevronDown
                             className={cn(
-                                "w-5 h-5 transition-transform",
+                                "w-4 h-4 transition-transform",
                                 mobileFilterOpen && "rotate-180",
                             )}
                         />
@@ -136,14 +136,14 @@ export function HomeMobile() {
                 </div>
 
                 <div className="relative w-full">
-                    <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                         type="text"
                         aria-label="Cari bahan atau model jersey"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Cari bahan atau model jersey..."
-                        className="w-full min-h-[48px] pl-11 pr-4 rounded-2xl bg-[#120E1E] border border-white/15 text-sm sm:text-base font-medium text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] focus-visible:border-[#B4F000]"
+                        className="w-full min-h-[42px] pl-10 pr-4 rounded-xl bg-[#120E1E] border border-white/15 text-xs font-medium text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] focus-visible:border-[#B4F000]"
                     />
                 </div>
 

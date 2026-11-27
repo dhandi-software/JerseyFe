@@ -8,7 +8,7 @@ import {
     getDashboardPathForRole,
     isDestinationAuthorizedForRole,
 } from "~/context/AuthContext";
-import { Eye, EyeOff, ShieldCheck, Mail, Lock, Info } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Mail, Lock, Info, ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "~/lib/utils";
 
@@ -77,6 +77,16 @@ export function LoginDesktop() {
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className="relative z-10 w-full max-w-[500px] flex flex-col bg-white/90 backdrop-blur-2xl rounded-[2.5rem] shadow-[0_48px_80px_-16px_rgba(0,0,0,0.4)] border border-white/20 p-8 lg:p-12 my-auto"
             >
+                <div className="mb-4">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Kembali ke Beranda</span>
+                    </Link>
+                </div>
+
                 {/* Branding Header */}
                 <header className="mb-8 flex flex-col items-center shrink-0">
                     <div className="w-14 h-14 bg-[#0F172A] rounded-2xl flex items-center justify-center shadow-xl mb-4 shadow-indigo-500/10 border border-white/10">

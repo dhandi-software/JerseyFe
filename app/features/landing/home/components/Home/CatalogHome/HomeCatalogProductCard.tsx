@@ -7,17 +7,30 @@ export function HomeCatalogProductCard({
     item,
     isWishlisted,
     onToggleWishlist,
+    variant = "desktop",
 }: HomeCatalogProductCardProps) {
+    const isMobile = variant === "mobile";
+
     return (
         <article className="relative h-full bg-[#120E1E] rounded-2xl border border-white/10 hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-950/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group">
             {/* Top Badges + Wishlist */}
-            <div className="flex items-start justify-between gap-2 px-4 pt-4">
+            <div className="flex items-start justify-between gap-2 px-4 pt-3.5">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/30 text-[13px] font-bold text-purple-100">
+                    <span
+                        className={cn(
+                            "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/30 font-bold text-purple-100",
+                            isMobile ? "text-[11px]" : "text-[13px]",
+                        )}
+                    >
                         <ShieldCheck className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                         <span>{item.brand}</span>
                     </span>
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#B4F000] text-slate-950 text-[13px] font-extrabold">
+                    <span
+                        className={cn(
+                            "inline-flex items-center px-2.5 py-1 rounded-full bg-[#B4F000] text-slate-950 font-extrabold",
+                            isMobile ? "text-[11px]" : "text-[13px]",
+                        )}
+                    >
                         {item.category}
                     </span>
                 </div>
@@ -31,7 +44,7 @@ export function HomeCatalogProductCard({
                             : "Simpan ke Wishlist"
                     }
                     className={cn(
-                        "w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                        "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
                         isWishlisted
                             ? "bg-rose-500/20 text-rose-400"
                             : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-rose-400",
@@ -66,58 +79,92 @@ export function HomeCatalogProductCard({
                 </Link>
             </div>
 
-            {/* Content & Actions with Larger, Crisp Typography */}
-            <div className="px-4 pt-4 pb-4 flex-1 flex flex-col justify-between gap-4">
-                <div className="space-y-1.5">
+            {/* Content & Actions */}
+            <div className="px-4 pt-3.5 pb-4 flex-1 flex flex-col justify-between gap-3.5">
+                <div className="space-y-1">
                     <Link
                         to={`/product/${item.id}`}
                         className="block group-hover:text-[#B4F000] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded"
                     >
-                        <h3 className="text-xl font-extrabold text-white leading-snug line-clamp-1">
+                        <h3
+                            className={cn(
+                                "font-extrabold text-white leading-snug line-clamp-1",
+                                isMobile ? "text-base" : "text-xl",
+                            )}
+                        >
                             {item.title}
                         </h3>
                     </Link>
-                    <p className="text-[15px] text-slate-300 line-clamp-2 leading-relaxed">
+                    <p
+                        className={cn(
+                            "text-slate-300 line-clamp-2 leading-relaxed",
+                            isMobile ? "text-xs" : "text-[15px]",
+                        )}
+                    >
                         {item.materialGroup} • {item.description}
                     </p>
                 </div>
 
-                <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                            <span className="text-sm font-semibold text-slate-400">
-                                Ketersediaan Bahan
-                            </span>
-                            <span
-                                className={cn(
-                                    "px-3 py-1 rounded-full text-[13px] font-bold border shrink-0",
-                                    !item.isAvailable
-                                        ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
-                                        : item.isLowStock
-                                            ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                                            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-                                )}
-                            >
-                                {!item.isAvailable
-                                    ? "Stok Habis"
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+                        <span
+                            className={cn(
+                                "font-semibold text-slate-400",
+                                isMobile ? "text-xs" : "text-sm",
+                            )}
+                        >
+                            Ketersediaan Bahan
+                        </span>
+                        <span
+                            className={cn(
+                                "rounded-full font-bold border shrink-0",
+                                isMobile
+                                    ? "px-2.5 py-0.5 text-[11px]"
+                                    : "px-3 py-1 text-[13px]",
+                                !item.isAvailable
+                                    ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
                                     : item.isLowStock
-                                        ? "Stok Tipis"
-                                        : "Stok Ready"}
-                            </span>
+                                      ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                                      : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                            )}
+                        >
+                            {!item.isAvailable
+                                ? "Stok Habis"
+                                : item.isLowStock
+                                  ? "Stok Tipis"
+                                  : "Stok Ready"}
+                        </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2">
                         <Link
                             to={`/product/${item.id}`}
-                            className="min-h-[46px] px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-[15px] font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                            className={cn(
+                                "px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                                isMobile
+                                    ? "min-h-[40px] text-xs"
+                                    : "min-h-[46px] text-[15px]",
+                            )}
                         >
-                            <Eye className="w-4 h-4 shrink-0" />
+                            <Eye
+                                className={
+                                    isMobile
+                                        ? "w-3.5 h-3.5 shrink-0"
+                                        : "w-4 h-4 shrink-0"
+                                }
+                            />
                             <span>Detail</span>
                         </Link>
 
                         {item.isAvailable ? (
                             <Link
                                 to={`/customer/custom-jersey/detail/${item.id}`}
-                                className="min-h-[46px] px-3 rounded-xl bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 text-[15px] font-extrabold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                                className={cn(
+                                    "px-3 rounded-xl bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 font-extrabold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                                    isMobile
+                                        ? "min-h-[40px] text-xs"
+                                        : "min-h-[46px] text-[15px]",
+                                )}
                             >
                                 Pesan Jersey
                             </Link>
@@ -125,7 +172,12 @@ export function HomeCatalogProductCard({
                             <button
                                 type="button"
                                 disabled
-                                className="min-h-[46px] px-3 rounded-xl bg-white/10 text-slate-400 text-[15px] font-bold flex items-center justify-center text-center cursor-not-allowed"
+                                className={cn(
+                                    "px-3 rounded-xl bg-white/10 text-slate-400 font-bold flex items-center justify-center text-center cursor-not-allowed",
+                                    isMobile
+                                        ? "min-h-[40px] text-xs"
+                                        : "min-h-[46px] text-[15px]",
+                                )}
                             >
                                 Bahan Habis
                             </button>

@@ -98,53 +98,25 @@ export function BuatPesananMobile({ title }: { title: string }) {
     } = buatPesanan;
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-['Inter']">
-            {/* Header Mobile */}
-            <div className="bg-white border-b border-neutral-100 p-4 sticky top-0 z-50 flex items-center justify-between">
-                <button
-                    type="button"
-                    onClick={() => step === 1 ? navigate("/admin/monitoring-pesanan") : setStep(s => s - 1)}
-                    className="w-10 h-10 rounded-xl bg-neutral-50 flex items-center justify-center text-neutral-400 active:scale-95 transition-transform cursor-pointer"
-                >
-                    <ChevronLeft className="w-5 h-5 text-neutral-900" />
-                </button>
-                <div className="text-center">
-                    <div className="flex items-center gap-1.5 justify-center">
-                        <div className="w-7 h-7 bg-[#D25026] rounded-lg flex items-center justify-center">
-                            <ShoppingCart className="text-white w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-black italic uppercase text-xs tracking-tighter text-neutral-900">
-                            {title || "Buat Pesanan"}
-                        </span>
-                    </div>
-                    <p className="text-[8px] font-black uppercase text-neutral-400 tracking-widest mt-1 italic leading-none">
-                        {user?.username || "Admin"}
-                    </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-neutral-50 flex items-center justify-center border border-neutral-100">
-                    <User className="w-4 h-4 text-neutral-300" />
-                </div>
-            </div>
-
-            {/* Stepper Progress Mobile */}
-            <div className="px-5 py-6 bg-white border-b border-neutral-100 shrink-0">
+        <div className="min-h-full bg-[#FAFAFA] flex flex-col">
+            <div className="px-4 py-3.5 bg-white border-b border-slate-200/80 shrink-0">
                 <div className="flex items-center justify-between">
                     {[
-                        { id: 1, label: "Players" },
-                        { id: 2, label: "Design & Pay" }
+                        { id: 1, label: "Data & Pemain" },
+                        { id: 2, label: "Desain & Bayar" }
                     ].map((s) => (
-                        <div key={s.id} className="flex flex-col items-center gap-2 flex-1 relative">
+                        <div key={s.id} className="flex flex-col items-center gap-1.5 flex-1 relative">
                             {s.id !== 1 && (
-                                <div className={cn("absolute left-0 right-1/2 top-4 h-0.5 -translate-x-1/2 w-full", step >= s.id ? "bg-[#D25026]" : "bg-neutral-100")} />
+                                <div className={cn("absolute left-0 right-1/2 top-4 h-0.5 -translate-x-1/2 w-full", step >= s.id ? "bg-[#D25026]" : "bg-slate-200")} />
                             )}
                             <div className={cn(
-                                "w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black z-10 transition-all",
-                                step === s.id ? "bg-black text-white shadow-lg" :
-                                    step > s.id ? "bg-[#D25026] text-white" : "bg-neutral-100 text-neutral-400"
+                                "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold z-10 transition-colors",
+                                step === s.id ? "bg-slate-950 text-white" :
+                                    step > s.id ? "bg-[#D25026] text-white" : "bg-slate-100 text-slate-400"
                             )}>
                                 {step > s.id ? <CheckCircle2 className="w-4 h-4" /> : s.id}
                             </div>
-                            <span className={cn("text-[9px] font-black uppercase tracking-widest italic", step === s.id ? "text-neutral-900" : "text-neutral-300")}>
+                            <span className={cn("text-xs font-bold", step === s.id ? "text-slate-900" : "text-slate-400")}>
                                 {s.label}
                             </span>
                         </div>

@@ -140,11 +140,11 @@ export function DashboardDesainDesktop() {
                                         <button
                                             type="button"
                                             onClick={() => handleUpdateStatus(selectedOrder.rawId, "LAYOUT")}
-                                            disabled={selectedOrder.designStatus !== "APPROVED"}
+                                            disabled={!selectedOrder.mockupUrl}
                                             className="inline-flex items-center gap-2 px-7 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] cursor-pointer shadow-xs"
                                             title={
-                                                selectedOrder.designStatus !== "APPROVED"
-                                                    ? "Menunggu persetujuan mockup desain dari pelanggan"
+                                                !selectedOrder.mockupUrl
+                                                    ? "Unggah mockup desain terlebih dahulu"
                                                     : "Lanjutkan ke tahap Layout"
                                             }
                                         >
@@ -167,11 +167,11 @@ export function DashboardDesainDesktop() {
                                     <button
                                         type="button"
                                         onClick={() => handleUpdateStatus(selectedOrder.rawId, "PRINT")}
-                                        disabled={selectedOrder.layoutStatus !== "APPROVED"}
+                                        disabled={!selectedOrder.layoutUrl}
                                         className="inline-flex items-center gap-2 px-7 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] cursor-pointer shadow-xs"
                                         title={
-                                            selectedOrder.layoutStatus !== "APPROVED"
-                                                ? "Menunggu persetujuan layout dari pelanggan"
+                                            !selectedOrder.layoutUrl
+                                                ? "Unggah file layout terlebih dahulu"
                                                 : "Lanjutkan ke tahap Print"
                                         }
                                     >

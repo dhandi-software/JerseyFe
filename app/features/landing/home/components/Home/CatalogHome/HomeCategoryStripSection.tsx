@@ -53,8 +53,8 @@ export function HomeCategoryStripSection({
                             className={cn(
                                 "group shrink-0 rounded-2xl p-4 flex flex-col justify-between text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
                                 isMobile
-                                    ? "w-[172px] h-[122px]"
-                                    : "w-[214px] h-[136px]",
+                                    ? "w-[138px] h-[88px] p-3"
+                                    : "w-[214px] h-[136px] p-4",
                                 isActive
                                     ? "bg-[#1A132C] border-2 border-[#B4F000] shadow-sm"
                                     : "bg-[#120E1E] border border-white/10 hover:border-purple-400/40",
@@ -63,7 +63,9 @@ export function HomeCategoryStripSection({
                             <div className="flex items-start justify-between gap-2 w-full">
                                 <span
                                     className={cn(
-                                        "text-base lg:text-lg font-semibold leading-snug line-clamp-2",
+                                        isMobile
+                                            ? "text-xs font-semibold leading-snug line-clamp-2"
+                                            : "text-base lg:text-lg font-semibold leading-snug line-clamp-2",
                                         isActive
                                             ? "text-white font-bold"
                                             : "text-slate-200 group-hover:text-white",
@@ -73,7 +75,7 @@ export function HomeCategoryStripSection({
                                 </span>
                                 <span
                                     className={cn(
-                                        "text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-full shrink-0",
+                                        "text-xs font-bold px-2 py-0.5 rounded-full shrink-0",
                                         isActive
                                             ? "bg-[#B4F000] text-slate-950"
                                             : "bg-white/10 text-slate-300",
@@ -83,16 +85,24 @@ export function HomeCategoryStripSection({
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between w-full pt-2">
+                            <div className="flex items-center justify-between w-full pt-1.5">
                                 <div
                                     className={cn(
-                                        "w-11 h-11 rounded-xl flex items-center justify-center transition-colors",
+                                        isMobile
+                                            ? "w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                                            : "w-11 h-11 rounded-xl flex items-center justify-center transition-colors",
                                         isActive
                                             ? "bg-[#B4F000]/15 text-[#B4F000]"
                                             : "bg-white/5 text-purple-300 group-hover:text-[#B4F000]",
                                     )}
                                 >
-                                    <IconComponent className="w-6 h-6 stroke-[1.8]" />
+                                    <IconComponent
+                                        className={
+                                            isMobile
+                                                ? "w-4 h-4 stroke-[1.8]"
+                                                : "w-6 h-6 stroke-[1.8]"
+                                        }
+                                    />
                                 </div>
                             </div>
                         </button>

@@ -85,17 +85,7 @@ export function TrackingPesananDesktop() {
                             fileUrl={order.mockupUrl}
                             status={order.designStatus}
                             feedback={order.designFeedback}
-                            canUnapprove={
-                                order.status === "DESAIN" || order.status === "LAYOUT"
-                            }
-                            submittingAction={submittingAction}
-                            showRevisiForm={showRevisiForm}
-                            onToggleRevisiForm={setShowRevisiForm}
-                            feedbackInput={feedbackInput}
-                            onFeedbackInputChange={setFeedbackInput}
-                            onApprove={handleApprove}
-                            onUnapprove={handleUnapproveDesign}
-                            onSubmitRevisi={handleRevisi}
+                            interactive={false}
                         />
 
                         <CustomerDesignApprovalCard

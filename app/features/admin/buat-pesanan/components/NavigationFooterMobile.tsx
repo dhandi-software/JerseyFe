@@ -26,49 +26,49 @@ export function NavigationFooterMobile({
     onNext
 }: NavigationFooterMobileProps) {
     return (
-        <div className="bg-white border-t border-neutral-100 p-4 sticky bottom-0 z-50">
-            <div className="flex justify-between items-center mb-3">
-                <div>
-                    <span className="text-[10px] font-black uppercase italic text-neutral-400 block">
-                        {paymentType === "DP" ? "Total Tagihan (DP Terpilih)" : "Total Tagihan"}
+        <div className="bg-white border-t border-slate-200 p-4 sticky bottom-16 md:bottom-0 z-30">
+            <div className="flex justify-between items-center mb-3 gap-2">
+                <div className="min-w-0">
+                    <span className="text-xs font-semibold text-slate-500 block">
+                        {paymentType === "DP" ? "Total Tagihan (DP)" : "Total Tagihan"}
                     </span>
                     {paymentType === "DP" && (
-                        <span className="text-[10px] font-bold text-rose-600 block">
+                        <span className="text-xs font-bold text-rose-600 block">
                             Sisa: {formatRupiah(effectiveRemainingAmount)}
                         </span>
                     )}
                 </div>
-                <div className="text-right">
-                    <span className="text-lg font-black italic tracking-tighter text-[#D25026]">
+                <div className="text-right shrink-0">
+                    <span className="text-lg font-bold tracking-tight text-[#D25026]">
                         {formatRupiah(totalCalculated)}
                     </span>
                     {paymentType === "DP" && (
-                        <span className="text-[10px] text-neutral-500 font-semibold block">
+                        <span className="text-xs text-slate-500 font-semibold block">
                             DP: {formatRupiah(effectivePaidAmount)}
                         </span>
                     )}
                 </div>
             </div>
             
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
                 <Button 
                     variant="outline" 
                     type="button"
                     onClick={onBack}
-                    className="flex-1 h-12 rounded-xl border-neutral-100 text-xs font-black uppercase italic cursor-pointer"
+                    className="flex-1 min-h-[48px] rounded-xl border-slate-200 text-xs font-bold cursor-pointer"
                 >
-                    {step === 1 ? "Exit" : "Back"}
+                    {step === 1 ? "Batal" : "Kembali"}
                 </Button>
                 <Button 
                     type="button"
                     onClick={onNext}
                     disabled={isUploading}
-                    className="flex-[2] h-12 rounded-xl bg-[#D25026] text-white text-xs font-black uppercase italic shadow-lg shadow-[#D25026]/20 cursor-pointer"
+                    className="flex-[2] min-h-[48px] rounded-xl bg-[#D25026] hover:bg-[#B34320] text-white text-xs font-bold cursor-pointer"
                 >
                     {isUploading ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                        step === 2 ? "Complete Order" : "Next Step"
+                        step === 2 ? "Simpan Pesanan" : "Lanjut"
                     )}
                 </Button>
             </div>

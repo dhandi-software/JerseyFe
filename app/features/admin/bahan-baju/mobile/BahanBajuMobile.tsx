@@ -69,17 +69,17 @@ export function BahanBajuMobile() {
                 itemName={bahanToDelete?.nama}
             />
 
-            <div className="bg-white px-4 py-4 border-b border-slate-100 sticky top-0 z-40 shadow-xs">
+            <div className="bg-white px-4 py-3.5 border-b border-slate-200/80">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
-                        <Package className="h-5 w-5" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                        <Package className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                        <h1 className="text-lg font-extrabold text-slate-900 leading-tight truncate">
-                            Management Bahan Baku
-                        </h1>
+                        <h2 className="text-base font-bold text-slate-900 leading-tight truncate">
+                            Stok Bahan Baku
+                        </h2>
                         <p className="text-xs text-slate-500 truncate">
-                            Kelola stok bahan baku dengan mudah
+                            Kelola daftar kain dan riwayat stok
                         </p>
                     </div>
                 </div>

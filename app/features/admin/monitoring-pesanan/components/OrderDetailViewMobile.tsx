@@ -1,4 +1,5 @@
-import { ChevronLeft } from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronDown, Loader2, Send } from "lucide-react";
 import { Toast } from "~/components/ui/toast";
 import { Button } from "~/components/ui/button";
 import {
@@ -11,7 +12,6 @@ import {
     ShippingInfoSection,
     OrderMembersSection,
     AlternativeBahanAlert,
-    HandoverDesignerModal
 } from "./detail";
 import { findOrderBahan } from "../utils";
 import type { MonitoringOrder, BahanItem, DesignerItem, ToastState } from "~/types";
@@ -68,7 +68,6 @@ export function OrderDetailViewMobile({
     toast,
     onCloseToast,
     bahanList,
-    designers,
     isRecommendModalOpen,
     setIsRecommendModalOpen,
     tempRecommendedIds,
@@ -83,16 +82,6 @@ export function OrderDetailViewMobile({
     isUploadingFinishing,
     handleUploadFinishing,
     handleUpdateStatus,
-    handleApproveDesign,
-    handleRevisiDesign,
-    handleApproveLayout,
-    handleRevisiLayout,
-    isAssignModalOpen,
-    setIsAssignModalOpen,
-    selectedDesignerId,
-    setSelectedDesignerId,
-    orderToAssign,
-    setOrderToAssign,
     handleUpdateNotesAndVideo,
     handleToggleMemberStatus,
     handleAddMember,
@@ -103,21 +92,42 @@ export function OrderDetailViewMobile({
     onAssignStorageLocation
 }: OrderDetailViewMobileProps) {
     const currentBahan = findOrderBahan(selectedOrder, bahanList);
+    const [submittingAction, setSubmittingAction] = useState<"DESAIN" | "DITOLAK" | null>(null);
+    const [confirmReject, setConfirmReject] = useState(false);
+
+    const isWaiting = (selectedOrder.status || "").toUpperCase() === "MENUNGGU"
+        || (selectedOrder.status || "").toUpperCase() === "MENUNGGU VERIFIKASI";
+
+    const runStatusAction = async (nextStatus: "DESAIN" | "DITOLAK") => {
+        if (submittingAction) return;
+        setSubmittingAction(nextStatus);
+        try {
+            await handleUpdateStatus(selectedOrder.rawId, nextStatus);
+            setConfirmReject(false);
+        } finally {
+            setSubmittingAction(null);
+        }
+    };
 
     return (
-        <div className="min-h-screen bg-slate-50 font-geist pb-32">
-            {toast && <Toast title={toast.title} variant={toast.variant} onClose={onCloseToast} />}
+        <div className={isWaiting ? "min-h-full bg-[#FAFAFA] pb-28" : "min-h-full bg-[#FAFAFA] pb-8"}>
+            {toast && (
+                <div className="fixed top-16 left-4 right-4 z-[9999]">
+                    <Toast title={toast.title} variant={toast.variant} onClose={onCloseToast} />
+                </div>
+            )}
 
-            <div className="p-4 space-y-4">
-                <button 
+            <div className="p-4 space-y-3.5">
+                <button
+                    type="button"
                     onClick={onClose}
-                    className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors font-bold text-xs group cursor-pointer py-1"
+                    className="inline-flex items-center gap-1.5 text-slate-700 hover:text-slate-950 font-bold text-sm min-h-[44px] -ml-1 px-1 cursor-pointer"
                 >
-                    <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                    Kembali
+                    <ChevronLeft className="w-5 h-5" />
+                    <span>Kembali ke Daftar Pesanan</span>
                 </button>
 
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
                     <DetailHeader
                         order={selectedOrder}
                         isPrinting={isPrinting}
@@ -128,7 +138,6 @@ export function OrderDetailViewMobile({
                     />
                 </div>
 
-                {/* Fabric Out of Stock Alert & Recommender */}
                 <AlternativeBahanAlert
                     order={selectedOrder}
                     currentBahan={currentBahan}
@@ -140,15 +149,6 @@ export function OrderDetailViewMobile({
                     handleSendRecommendations={handleSendRecommendations}
                 />
 
-                {/* Customer Design Reference & Video / Internal Notes */}
-                <DesignReferenceSection
-                    order={selectedOrder}
-                    currentBahan={currentBahan}
-                    onUpdateNotesAndVideo={handleUpdateNotesAndVideo}
-                    variant="mobile"
-                />
-
-                {/* Payment Verification Proof */}
                 <PaymentVerificationSection
                     order={selectedOrder}
                     isUploadingProof={isUploadingProof}
@@ -157,85 +157,125 @@ export function OrderDetailViewMobile({
                     variant="mobile"
                 />
 
-                {/* Mockup Result Section */}
-                <DesignMockupSection
-                    order={selectedOrder}
-                    handleApproveDesign={handleApproveDesign}
-                    handleRevisiDesign={handleRevisiDesign}
-                    variant="mobile"
-                />
+                {selectedOrder.status !== "MENUNGGU" && (
+                    <DesignMockupSection order={selectedOrder} variant="mobile" />
+                )}
 
-                {/* Layout Print Pattern Section */}
-                <LayoutProgressSection
-                    order={selectedOrder}
-                    handleApproveLayout={handleApproveLayout}
-                    handleRevisiLayout={handleRevisiLayout}
-                    variant="mobile"
-                />
+                {(selectedOrder.status === "LAYOUT" || selectedOrder.layoutUrl) && (
+                    <LayoutProgressSection order={selectedOrder} variant="mobile" />
+                )}
 
-                {/* Production Progress: Print & Finishing */}
-                <ProductionProofSection
-                    order={selectedOrder}
-                    isUploadingPrint={isUploadingPrint}
-                    handleUploadPrint={handleUploadPrint}
-                    isUploadingFinishing={isUploadingFinishing}
-                    handleUploadFinishing={handleUploadFinishing}
-                    variant="mobile"
-                />
+                <details open className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <summary className="list-none flex items-center justify-between px-4 min-h-[52px] cursor-pointer select-none">
+                        <span className="text-sm font-bold text-slate-900">
+                            Daftar Anggota ({selectedOrder.details?.length || 0})
+                        </span>
+                        <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="p-4 pt-2 border-t border-slate-100">
+                        <OrderMembersSection
+                            order={selectedOrder}
+                            variant="mobile"
+                            onToggleStatus={handleToggleMemberStatus}
+                            onAddMember={handleAddMember}
+                            onEditMember={handleEditMember}
+                            onDeleteMember={handleDeleteMember}
+                        />
+                    </div>
+                </details>
 
-                {/* Shipping Details */}
-                <ShippingInfoSection
-                    shippingMethod={selectedOrder.shippingMethod}
-                    shippingAddress={selectedOrder.shippingAddress}
-                    variant="mobile"
-                />
+                <details className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <summary className="list-none flex items-center justify-between px-4 min-h-[52px] cursor-pointer select-none">
+                        <span className="text-sm font-bold text-slate-900">Referensi Desain &amp; Catatan</span>
+                        <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="p-4 pt-2 border-t border-slate-100">
+                        <DesignReferenceSection
+                            order={selectedOrder}
+                            currentBahan={currentBahan}
+                            onUpdateNotesAndVideo={handleUpdateNotesAndVideo}
+                            variant="mobile"
+                        />
+                    </div>
+                </details>
 
-                {/* Dynamic Member Management: View, Add, Edit, Delete, Toggle Status Bahan Baju & Celana */}
-                <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs">
-                    <OrderMembersSection
-                        order={selectedOrder}
-                        variant="mobile"
-                        onToggleStatus={handleToggleMemberStatus}
-                        onAddMember={handleAddMember}
-                        onEditMember={handleEditMember}
-                        onDeleteMember={handleDeleteMember}
-                    />
-                </div>
+                <details className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <summary className="list-none flex items-center justify-between px-4 min-h-[52px] cursor-pointer select-none">
+                        <span className="text-sm font-bold text-slate-900">Bukti Produksi &amp; Pengiriman</span>
+                        <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="p-4 pt-2 border-t border-slate-100 space-y-4">
+                        <ProductionProofSection
+                            order={selectedOrder}
+                            isUploadingPrint={isUploadingPrint}
+                            handleUploadPrint={handleUploadPrint}
+                            isUploadingFinishing={isUploadingFinishing}
+                            handleUploadFinishing={handleUploadFinishing}
+                            variant="mobile"
+                        />
+                        <ShippingInfoSection
+                            shippingMethod={selectedOrder.shippingMethod}
+                            shippingAddress={selectedOrder.shippingAddress}
+                            variant="mobile"
+                        />
+                    </div>
+                </details>
             </div>
 
-            {/* Mobile Bottom Floating Action Bar if MENUNGGU */}
-            {selectedOrder.status === "MENUNGGU" && (
-                <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-slate-200 z-50 flex gap-2 shadow-lg">
-                    <Button 
-                        variant="outline"
-                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "DITOLAK")}
-                        className="flex-1 h-12 bg-red-50 text-red-600 rounded-xl text-xs font-black uppercase tracking-wider italic border border-red-200 cursor-pointer"
-                    >
-                        Tolak
-                    </Button>
-                    <Button 
-                        onClick={() => {
-                            setOrderToAssign(selectedOrder.rawId);
-                            setIsAssignModalOpen(true);
-                        }}
-                        className="flex-[2] h-12 bg-[#D25026] text-white rounded-xl text-xs font-black uppercase tracking-wider italic shadow-md shadow-[#D25026]/20 cursor-pointer border-none"
-                    >
-                        Terima & Desain
-                    </Button>
+            {isWaiting && (
+                <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-3 bg-white border-t border-slate-200 z-30 shadow-md">
+                    {confirmReject ? (
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setConfirmReject(false)}
+                                disabled={submittingAction !== null}
+                                className="flex-1 min-h-[48px] rounded-xl text-xs font-bold cursor-pointer"
+                            >
+                                Batal
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={() => runStatusAction("DITOLAK")}
+                                disabled={submittingAction !== null}
+                                className="flex-1 min-h-[48px] bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold cursor-pointer border-none"
+                            >
+                                {submittingAction === "DITOLAK" ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                    "Ya, Tolak Pesanan"
+                                )}
+                            </Button>
+                        </div>
+                    ) : (
+                        <div className="flex gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setConfirmReject(true)}
+                                disabled={submittingAction !== null}
+                                className="min-h-[48px] px-5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl text-xs font-bold border border-red-200 cursor-pointer"
+                            >
+                                Tolak
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={() => runStatusAction("DESAIN")}
+                                disabled={submittingAction !== null}
+                                className="flex-1 min-h-[48px] bg-[#D25026] hover:bg-[#B34320] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer border-none"
+                            >
+                                {submittingAction === "DESAIN" ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                    <Send className="w-4 h-4" />
+                                )}
+                                <span>Serahkan ke Tim Desain</span>
+                            </Button>
+                        </div>
+                    )}
                 </div>
             )}
-
-            {/* Handover Modal */}
-            <HandoverDesignerModal
-                isOpen={isAssignModalOpen}
-                onOpenChange={setIsAssignModalOpen}
-                designers={designers}
-                selectedDesignerId={selectedDesignerId}
-                setSelectedDesignerId={setSelectedDesignerId}
-                orderToAssign={orderToAssign}
-                order={selectedOrder}
-                handleUpdateStatus={handleUpdateStatus}
-            />
         </div>
     );
 }

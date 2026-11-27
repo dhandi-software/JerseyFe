@@ -61,20 +61,28 @@ export function CustomerDesignApprovalCard({
                     <span className="text-xs font-black uppercase tracking-widest text-slate-400 italic">
                         {statusPrefix}
                     </span>
-                    {status === "SENT" && (
-                        <span className="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
-                            Menunggu Persetujuan
-                        </span>
-                    )}
-                    {status === "APPROVED" && (
+                    {!interactive ? (
                         <span className="bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
-                            Disetujui
+                            {isDesign ? "Mockup Tersedia" : "Layout Tersedia"}
                         </span>
-                    )}
-                    {status === "REVISI" && (
-                        <span className="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-black italic">
-                            Revisi Diajukan
-                        </span>
+                    ) : (
+                        <>
+                            {status === "SENT" && (
+                                <span className="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
+                                    Menunggu Persetujuan
+                                </span>
+                            )}
+                            {status === "APPROVED" && (
+                                <span className="bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
+                                    Disetujui
+                                </span>
+                            )}
+                            {status === "REVISI" && (
+                                <span className="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-black italic">
+                                    Revisi Diajukan
+                                </span>
+                            )}
+                        </>
                     )}
                 </div>
 
@@ -216,20 +224,28 @@ export function CustomerDesignApprovalCard({
                         <span className="text-xs font-black uppercase tracking-widest text-slate-400 italic">
                             {statusPrefix}
                         </span>
-                        {status === "SENT" && (
-                            <span className="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-sm font-black italic">
-                                {interactive ? "Menunggu Persetujuan Anda" : "Menunggu Persetujuan"}
-                            </span>
-                        )}
-                        {status === "APPROVED" && (
+                        {!interactive ? (
                             <span className="bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-sm font-black italic">
-                                Disetujui
+                                {isDesign ? "Mockup Tersedia" : "Layout Tersedia"}
                             </span>
-                        )}
-                        {status === "REVISI" && (
-                            <span className="bg-red-500 text-white px-3.5 py-1.5 rounded-xl text-sm font-black italic">
-                                Revisi Diajukan
-                            </span>
+                        ) : (
+                            <>
+                                {status === "SENT" && (
+                                    <span className="bg-amber-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-sm font-black italic">
+                                        Menunggu Persetujuan Anda
+                                    </span>
+                                )}
+                                {status === "APPROVED" && (
+                                    <span className="bg-emerald-500 text-slate-950 px-3.5 py-1.5 rounded-xl text-sm font-black italic">
+                                        Disetujui
+                                    </span>
+                                )}
+                                {status === "REVISI" && (
+                                    <span className="bg-red-500 text-white px-3.5 py-1.5 rounded-xl text-sm font-black italic">
+                                        Revisi Diajukan
+                                    </span>
+                                )}
+                            </>
                         )}
                     </div>
 

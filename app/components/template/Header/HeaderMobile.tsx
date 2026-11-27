@@ -143,53 +143,53 @@ export default function HeaderMobile() {
                     />
 
                     {/* Drawer Content */}
-                    <div className="relative w-[85vw] max-w-[320px] bg-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-300">
+                    <div className="relative w-[85vw] max-w-[320px] bg-[#120E1E] border-r border-white/10 h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-300 text-white">
                         {/* Drawer Header */}
                         <div>
-                            <div className="p-4 border-b border-neutral-100 flex items-center justify-between">
-                                <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-lg bg-neutral-900 p-1 flex items-center justify-center">
+                            <div className="p-4 border-b border-white/10 flex items-center justify-between">
+                                <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2.5">
+                                    <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 p-1.5 flex items-center justify-center">
                                         <img src="/images/FCSV.png" alt="FCSV" className="h-5 w-auto object-contain" />
                                     </div>
                                     <div className="flex flex-col">
-                                        <span className="text-sm font-black text-neutral-900 uppercase tracking-tight leading-none">FCSV</span>
-                                        <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest mt-0.5">Apparel Indonesia</span>
+                                        <span className="text-base font-black text-white uppercase tracking-tight leading-none">FCSV</span>
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Apparel Indonesia</span>
                                     </div>
                                 </Link>
                                 <button
                                     type="button"
                                     aria-label="Tutup Menu"
                                     onClick={() => setIsMenuOpen(false)}
-                                    className="w-9 h-9 flex items-center justify-center text-neutral-500 hover:bg-neutral-100 rounded-xl transition-colors cursor-pointer"
+                                    className="w-9 h-9 flex items-center justify-center text-slate-300 hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
 
                             {/* User Profile Card */}
-                            <div className="p-4 bg-neutral-50/80 border-b border-neutral-100">
+                            <div className="p-4 bg-[#0A0812]/60 border-b border-white/10">
                                 {isAuthenticated && user ? (
                                     <Link
                                         to={getDashboardPathForRole(user.role)}
                                         onClick={() => setIsMenuOpen(false)}
-                                        className="flex items-center justify-between p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs"
+                                        className="flex items-center justify-between p-2.5 bg-white/5 rounded-xl border border-white/10"
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0">
-                                            <div className="w-9 h-9 rounded-full bg-neutral-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+                                            <div className="w-9 h-9 rounded-full bg-[#B4F000] text-slate-950 font-black text-sm flex items-center justify-center shrink-0">
                                                 {user.username?.charAt(0).toUpperCase() || "U"}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-xs font-bold text-neutral-900 truncate">{user.username}</p>
-                                                <p className="text-[10px] text-neutral-400 capitalize">{user.role || "Pelanggan"}</p>
+                                                <p className="text-sm font-bold text-white truncate">{user.username}</p>
+                                                <p className="text-xs text-slate-400 capitalize">{user.role || "Pelanggan"}</p>
                                             </div>
                                         </div>
-                                        <ChevronRight className="w-4 h-4 text-neutral-400" />
+                                        <ChevronRight className="w-4 h-4 text-slate-400" />
                                     </Link>
                                 ) : (
                                     <Link
                                         to="/login"
                                         onClick={() => setIsMenuOpen(false)}
-                                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-neutral-900 text-white rounded-xl text-xs font-bold shadow-sm active:scale-95 transition-all"
+                                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#B4F000] text-slate-950 rounded-xl text-sm font-extrabold active:scale-95 transition-all"
                                     >
                                         <LogIn className="w-4 h-4" />
                                         <span>Masuk / Daftar Akun</span>
@@ -208,17 +208,17 @@ export default function HeaderMobile() {
                                             to={item.href}
                                             onClick={() => setIsMenuOpen(false)}
                                             className={cn(
-                                                "w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-bold transition-all cursor-pointer",
+                                                "w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-sm font-bold transition-all cursor-pointer",
                                                 isActive
-                                                    ? "bg-[#D25026]/10 text-[#D25026] shadow-2xs font-extrabold"
-                                                    : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
+                                                    ? "bg-[#B4F000]/15 text-[#B4F000] font-extrabold border border-[#B4F000]/30"
+                                                    : "text-slate-200 hover:bg-white/5 hover:text-white"
                                             )}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-[#D25026]" : "text-neutral-400")} />
+                                                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-[#B4F000]" : "text-slate-400")} />
                                                 <span>{item.label}</span>
                                             </div>
-                                            {isActive && <div className="w-1.5 h-1.5 rounded-full bg-[#D25026]" />}
+                                            {isActive && <div className="w-1.5 h-1.5 rounded-full bg-[#B4F000]" />}
                                         </Link>
                                     );
                                 })}
@@ -226,11 +226,11 @@ export default function HeaderMobile() {
                         </div>
 
                         {/* Drawer Bottom Actions */}
-                        <div className="p-4 border-t border-neutral-100 bg-neutral-50/50 space-y-2">
+                        <div className="p-4 border-t border-white/10 bg-[#0A0812]/60 space-y-2.5">
                             <Link
                                 to="/customer/custom-jersey"
                                 onClick={() => setIsMenuOpen(false)}
-                                className="w-full h-11 bg-[#D25026] hover:bg-[#B3411A] text-white rounded-xl font-black text-xs uppercase italic tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+                                className="w-full h-11 bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
                             >
                                 <Shirt className="w-4 h-4" />
                                 <span>Pesan Custom Jersey</span>
@@ -240,9 +240,9 @@ export default function HeaderMobile() {
                                 href="https://wa.me/6285892720034?text=Halo%20FCSV,%20saya%20ingin%20konsultasi%20jersey"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-full h-10 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95"
+                                className="w-full h-10 bg-white/5 border border-white/15 hover:bg-white/10 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
                             >
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="w-3.5 h-3.5 text-[#B4F000]" />
                                 <span>Chat WhatsApp Admin</span>
                             </a>
                         </div>
@@ -252,30 +252,30 @@ export default function HeaderMobile() {
 
             {/* Mobile Search Overlay */}
             {isSearchOpen && (
-                <div className="fixed inset-0 z-[100] bg-white flex flex-col animate-in fade-in duration-200">
-                    <div className="p-4 border-b border-neutral-100 flex items-center gap-3">
+                <div className="fixed inset-0 z-[100] bg-[#0A0812] text-white flex flex-col animate-in fade-in duration-200">
+                    <div className="p-4 border-b border-white/10 flex items-center gap-3">
                         <form onSubmit={handleSearchSubmit} className="flex-1 relative">
-                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                                 autoFocus
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Cari bahan atau model jersey..."
-                                className="w-full pl-10 pr-4 py-2.5 bg-neutral-100 border border-neutral-200/60 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#D25026]/20 focus:border-[#D25026] text-neutral-900"
+                                className="w-full pl-10 pr-4 py-2.5 bg-[#120E1E] border border-white/15 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#B4F000]/30 focus:border-[#B4F000] text-white placeholder:text-slate-400"
                             />
                         </form>
                         <button
                             type="button"
                             onClick={() => setIsSearchOpen(false)}
-                            className="text-xs font-bold text-neutral-500 hover:text-neutral-900 px-2 py-2"
+                            className="text-sm font-bold text-slate-300 hover:text-white px-2 py-2"
                         >
                             Batal
                         </button>
                     </div>
 
                     <div className="p-4 space-y-4">
-                        <div className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
+                        <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
                             Pencarian Populer
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -287,7 +287,7 @@ export default function HeaderMobile() {
                                         navigate(`/category?q=${encodeURIComponent(tag)}`);
                                         setIsSearchOpen(false);
                                     }}
-                                    className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 rounded-lg text-xs font-medium text-neutral-700 transition-colors"
+                                    className="px-3.5 py-2 bg-[#120E1E] border border-white/10 hover:border-[#B4F000]/50 rounded-xl text-xs font-semibold text-slate-200 transition-colors"
                                 >
                                     {tag}
                                 </button>
@@ -299,22 +299,21 @@ export default function HeaderMobile() {
 
             {/* Mobile Wishlist Modal */}
             {isWishlistOpen && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200" onClick={() => setIsWishlistOpen(false)}>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200" onClick={() => setIsWishlistOpen(false)}>
                     <div
-                        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col"
+                        className="w-full sm:max-w-md bg-[#120E1E] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col text-white"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="px-5 py-4 border-b border-neutral-100 flex justify-between items-center bg-neutral-900 text-white">
-                            <span className="text-xs font-bold uppercase tracking-wider">Wishlist ({wishlistCount})</span>
-                            <button onClick={() => setIsWishlistOpen(false)} className="text-white/70 hover:text-white p-1" aria-label="Tutup Wishlist">
+                        <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#0A0812] text-white">
+                            <span className="text-sm font-bold uppercase tracking-wider">Wishlist ({wishlistCount})</span>
+                            <button onClick={() => setIsWishlistOpen(false)} className="text-slate-300 hover:text-white p-1" aria-label="Tutup Wishlist">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        <div className="p-4 overflow-y-auto divide-y divide-neutral-100 flex-1">
+                        <div className="p-4 overflow-y-auto divide-y divide-white/10 flex-1">
                             {wishlist.length > 0 ? (
                                 wishlist.map((item) => {
                                     const displayTitle = item.name || (item as any).title || "Produk Jersey";
-                                    const displayPrice = typeof item.price === "number" ? formatRupiah(item.price) : item.price;
                                     return (
                                         <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                                             <Link
@@ -322,12 +321,12 @@ export default function HeaderMobile() {
                                                 onClick={() => setIsWishlistOpen(false)}
                                                 className="flex items-center gap-3 flex-1 min-w-0"
                                             >
-                                                <div className="w-14 h-14 rounded-xl bg-neutral-100 overflow-hidden shrink-0 border border-neutral-100">
-                                                    <img src={item.image} alt={displayTitle} className="w-full h-full object-cover" />
+                                                <div className="w-14 h-14 rounded-xl bg-[#0B0814] p-0.5 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center">
+                                                    <img src={item.image} alt={displayTitle} className="w-full h-full object-contain" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="text-neutral-900 text-xs font-bold truncate leading-tight">{displayTitle}</div>
-                                                    <div className="text-[#D25026] text-xs font-bold mt-0.5">{displayPrice}</div>
+                                                    <div className="text-white text-sm font-bold truncate leading-tight">{displayTitle}</div>
+                                                    <div className="text-slate-400 text-xs font-medium mt-0.5">Lihat detail bahan</div>
                                                 </div>
                                             </Link>
                                             <button
@@ -336,7 +335,7 @@ export default function HeaderMobile() {
                                                     e.stopPropagation();
                                                     removeWishlistItem(item.id);
                                                 }}
-                                                className="w-11 h-11 flex items-center justify-center text-neutral-400 hover:text-red-500 rounded-lg transition-colors cursor-pointer shrink-0"
+                                                className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-rose-400 rounded-lg transition-colors cursor-pointer shrink-0"
                                                 title="Hapus dari Wishlist"
                                                 aria-label="Hapus dari Wishlist"
                                             >
@@ -346,7 +345,7 @@ export default function HeaderMobile() {
                                     );
                                 })
                             ) : (
-                                <div className="py-12 text-center text-neutral-400 text-xs">Wishlist Anda masih kosong</div>
+                                <div className="py-12 text-center text-slate-400 text-sm">Wishlist Anda masih kosong</div>
                             )}
                         </div>
                     </div>
@@ -355,48 +354,48 @@ export default function HeaderMobile() {
 
             {/* Mobile Cart Modal */}
             {isCartOpen && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200" onClick={() => setIsCartOpen(false)}>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200" onClick={() => setIsCartOpen(false)}>
                     <div
-                        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col"
+                        className="w-full sm:max-w-md bg-[#120E1E] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col text-white"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="px-5 py-4 border-b border-neutral-100 flex justify-between items-center bg-neutral-900 text-white">
+                        <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center bg-[#0A0812] text-white">
                             <div className="flex items-center gap-2">
-                                <ShoppingCart className="w-4 h-4 text-[#D25026]" />
-                                <span className="text-xs font-bold uppercase tracking-wider">Keranjang ({totalCount})</span>
+                                <ShoppingCart className="w-4 h-4 text-[#B4F000]" />
+                                <span className="text-sm font-bold uppercase tracking-wider">Keranjang ({totalCount})</span>
                             </div>
-                            <button onClick={() => setIsCartOpen(false)} className="text-white/70 hover:text-white p-1">
+                            <button onClick={() => setIsCartOpen(false)} className="text-slate-300 hover:text-white p-1">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        <div className="p-4 overflow-y-auto divide-y divide-neutral-100 flex-1">
+                        <div className="p-4 overflow-y-auto divide-y divide-white/10 flex-1">
                             {cart.length > 0 ? (
                                 cart.map((item) => (
                                     <div key={item.product.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                                        <div className="w-14 h-14 rounded-xl bg-neutral-100 overflow-hidden shrink-0 border border-neutral-100">
-                                            <img src={item.product.image} alt={item.product.title} className="w-full h-full object-cover" />
+                                        <div className="w-14 h-14 rounded-xl bg-[#0B0814] p-0.5 overflow-hidden shrink-0 border border-white/10 flex items-center justify-center">
+                                            <img src={item.product.image} alt={item.product.title} className="w-full h-full object-contain" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <div className="text-neutral-900 text-xs font-bold truncate leading-tight">{item.product.title}</div>
-                                            <div className="text-neutral-500 text-[11px] font-medium mt-0.5">
+                                            <div className="text-white text-sm font-bold truncate leading-tight">{item.product.title}</div>
+                                            <div className="text-slate-400 text-xs font-medium mt-0.5">
                                                 {item.quantity} x {formatRupiah(item.product.price)}
                                             </div>
                                         </div>
                                     </div>
                                 ))
                             ) : (
-                                <div className="py-12 text-center text-neutral-400 text-xs">Keranjang Anda masih kosong</div>
+                                <div className="py-12 text-center text-slate-400 text-sm">Keranjang Anda masih kosong</div>
                             )}
                         </div>
                         {cart.length > 0 && (
-                            <div className="p-4 bg-neutral-50 border-t border-neutral-100 space-y-3">
-                                <div className="flex justify-between items-center text-xs">
-                                    <span className="text-neutral-500">Subtotal</span>
-                                    <span className="font-black text-neutral-900 text-sm">{formatRupiah(subtotal)}</span>
+                            <div className="p-4 bg-[#0A0812] border-t border-white/10 space-y-3">
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-slate-400">Subtotal</span>
+                                    <span className="font-black text-[#B4F000] text-base">{formatRupiah(subtotal)}</span>
                                 </div>
-                                <Link to="/category" onClick={() => setIsCartOpen(false)}>
-                                    <Button className="w-full h-11 bg-neutral-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer">
-                                        LIHAT KERANJANG LENGKAP
+                                <Link to="/customer/custom-jersey" onClick={() => setIsCartOpen(false)}>
+                                    <Button className="w-full h-11 bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 text-sm font-extrabold rounded-xl cursor-pointer">
+                                        PROSES PEMESANAN
                                     </Button>
                                 </Link>
                             </div>

@@ -218,13 +218,10 @@ export function OrderDetailViewDesktop({
                                         Tolak Pesanan
                                     </Button>
                                     <Button 
-                                        onClick={() => {
-                                            setOrderToAssign(selectedOrder.rawId);
-                                            setIsAssignModalOpen(true);
-                                        }}
+                                        onClick={() => handleUpdateStatus(selectedOrder.rawId, "DESAIN")}
                                         className="px-10 py-5 h-auto bg-[#D25026] text-white rounded-[1.25rem] text-xs font-black uppercase tracking-wider hover:bg-[#B34320] transition-all shadow-lg shadow-[#D25026]/20 italic cursor-pointer border-none"
                                     >
-                                        Terima & Serahkan ke Tim Desain
+                                        Serahkan ke Tim Desain
                                     </Button>
                                 </>
                             )}

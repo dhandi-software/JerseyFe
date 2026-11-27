@@ -101,17 +101,7 @@ export function ProgressPesananMobile() {
                         fileUrl={selectedOrder.mockupUrl}
                         status={selectedOrder.designStatus}
                         feedback={selectedOrder.designFeedback}
-                        canUnapprove={
-                            selectedOrder.status === "DESAIN" || selectedOrder.status === "LAYOUT"
-                        }
-                        submittingAction={submittingAction}
-                        showRevisiForm={showRevisiForm}
-                        onToggleRevisiForm={setShowRevisiForm}
-                        feedbackInput={feedbackInput}
-                        onFeedbackInputChange={setFeedbackInput}
-                        onApprove={handleApprove}
-                        onUnapprove={handleUnapproveDesign}
-                        onSubmitRevisi={handleRevisi}
+                        interactive={false}
                     />
 
                     <CustomerDesignApprovalCard
@@ -120,15 +110,7 @@ export function ProgressPesananMobile() {
                         fileUrl={selectedOrder.layoutUrl}
                         status={selectedOrder.layoutStatus}
                         feedback={selectedOrder.layoutFeedback}
-                        canUnapprove={selectedOrder.status === "LAYOUT"}
-                        submittingAction={submittingAction}
-                        showRevisiForm={showLayoutRevisiForm}
-                        onToggleRevisiForm={setShowLayoutRevisiForm}
-                        feedbackInput={layoutFeedbackInput}
-                        onFeedbackInputChange={setLayoutFeedbackInput}
-                        onApprove={handleApproveLayout}
-                        onUnapprove={handleUnapproveLayout}
-                        onSubmitRevisi={handleRevisiLayout}
+                        interactive={false}
                     />
 
                     <CustomerProgressMediaAndInfoSection

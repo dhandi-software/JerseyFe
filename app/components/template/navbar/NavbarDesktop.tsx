@@ -33,19 +33,17 @@ export function NavbarDesktop() {
     ];
 
     return (
-        <nav className="w-full h-14 bg-[#0D0A18] border-b border-white/10 flex items-center justify-center font-sans z-50 relative">
-            <nav className="w-full h-14 bg-[#0D0A18] border-b border-white/10 flex items-center justify-center font-sans z-40 relative">
-                <div className="w-full px-6 lg:px-10 flex items-center justify-center gap-8 lg:gap-10 h-full">
-                    {navLinks.map((link) => (
-                        <div key={link.href} className="relative group/nav h-full flex items-center">
-                            <Link
-                                to={link.href}
-                                className={cn(
-                                    "relative h-full flex items-center gap-1.5 text-[15px] font-bold tracking-wide transition-colors hover:text-[#B4F000] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded",
-                                    "relative h-full flex items-center gap-1.5 text-base font-bold tracking-wide transition-colors hover:text-[#B4F000] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded",
-                                    isActive(link.href) ? "text-[#B4F000]" : "text-slate-100"
-                                )}
-                            >
+        <nav className="w-full h-14 bg-[#0D0A18] border-b border-white/10 flex items-center justify-center font-sans z-40 relative">
+            <div className="w-full px-6 lg:px-10 flex items-center justify-center gap-8 lg:gap-10 h-full">
+                {navLinks.map((link) => (
+                    <div key={link.href} className="relative group/nav h-full flex items-center">
+                        <Link
+                            to={link.href}
+                            className={cn(
+                                "relative h-full flex items-center gap-1.5 text-base font-bold tracking-wide transition-colors hover:text-[#B4F000] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded",
+                                isActive(link.href) ? "text-[#B4F000]" : "text-slate-100"
+                            )}
+                        >
                                 <span>{link.label}</span>
                                 {link.hasDropdown && (
                                     <ChevronDown className={cn(

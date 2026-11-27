@@ -8,7 +8,7 @@ import {
     getDashboardPathForRole,
     isDestinationAuthorizedForRole,
 } from "~/context/AuthContext";
-import { Eye, EyeOff, ShieldCheck, Mail, Lock, Info } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Mail, Lock, Info, ArrowLeft } from "lucide-react";
 import { cn } from "~/lib/utils";
 
 export function LoginMobile() {
@@ -67,6 +67,16 @@ export function LoginMobile() {
             <div className="absolute bottom-[-5%] right-[-10%] w-[60%] h-[30%] bg-cyan-200/40 rounded-full blur-[80px]"></div>
 
             <div className="relative z-10 w-full max-w-[400px] max-h-[94dvh] flex flex-col">
+                <div className="mb-3">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 active:text-indigo-600 transition-colors"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Kembali ke Beranda</span>
+                    </Link>
+                </div>
+
                 {/* Logo Area */}
                 <div className="mb-6 flex flex-col items-center shrink-0">
                     <div className="w-14 h-14 bg-[#0F172A] rounded-2xl flex items-center justify-center shadow-2xl mb-4 shadow-indigo-500/20">

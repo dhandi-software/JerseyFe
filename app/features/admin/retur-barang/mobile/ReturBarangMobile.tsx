@@ -56,16 +56,18 @@ export function ReturBarangMobile() {
             <div className="min-h-screen bg-slate-50 font-geist pb-24">
                 {toast && <Toast title={toast.title} variant={toast.variant} onClose={() => setToast(null)} />}
                 
-                <div className="bg-white px-6 py-6 border-b border-slate-200 sticky top-0 z-20 shadow-sm flex items-center gap-3">
-                    <button 
+                <div className="bg-white px-4 py-3.5 border-b border-slate-200 sticky top-14 md:top-0 z-20 flex items-center gap-3">
+                    <button
+                        type="button"
                         onClick={() => setSelectedOrder(null)}
-                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                        aria-label="Kembali ke daftar retur"
+                        className="w-11 h-11 -ml-1 hover:bg-slate-100 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
                     >
-                        <ChevronLeft className="w-5 h-5 text-slate-600" />
+                        <ChevronLeft className="w-5 h-5 text-slate-700" />
                     </button>
-                    <div>
-                        <h1 className="text-xl font-black text-slate-900 uppercase tracking-widest">Detail Kerusakan</h1>
-                        <p className="text-[11px] font-medium text-slate-500 mt-1">{selectedOrder.id}</p>
+                    <div className="min-w-0">
+                        <h2 className="text-base font-bold text-slate-900 truncate">Detail Kerusakan</h2>
+                        <p className="text-xs font-medium text-slate-500">{selectedOrder.id}</p>
                     </div>
                 </div>
 

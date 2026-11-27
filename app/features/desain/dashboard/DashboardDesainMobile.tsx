@@ -134,7 +134,7 @@ export function DashboardDesainMobile() {
                                 <button
                                     type="button"
                                     onClick={() => handleUpdateStatus(selectedOrder.rawId, "LAYOUT")}
-                                    disabled={selectedOrder.designStatus !== "APPROVED"}
+                                    disabled={!selectedOrder.mockupUrl}
                                     className="flex-1 min-h-[48px] bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <span>Selesai Desain &amp; Lanjut Layout</span>
@@ -156,7 +156,7 @@ export function DashboardDesainMobile() {
                             <button
                                 type="button"
                                 onClick={() => handleUpdateStatus(selectedOrder.rawId, "PRINT")}
-                                disabled={selectedOrder.layoutStatus !== "APPROVED"}
+                                disabled={!selectedOrder.layoutUrl}
                                 className="flex-1 min-h-[48px] bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                             >
                                 <span>Selesai Layout &amp; Lanjut Print</span>

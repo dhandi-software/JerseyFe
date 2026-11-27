@@ -1,15 +1,14 @@
-import { Menu } from "lucide-react";
-import { useSidebar } from "~/components/ui/sidebar";
+import { useNavigate } from "react-router";
+import { PlusCircle, ShoppingBag, ChevronDown } from "lucide-react";
 import { useDashboard } from "~/hooks";
 import {
     DashboardRecentCustomers,
     DashboardGrowthChart,
-    DashboardTopCities,
     DashboardNewOrders
 } from "./components";
 
 export function DashboardMobile() {
-    const { setOpenMobile } = useSidebar();
+    const navigate = useNavigate();
     const {
         isMounted,
         loading,
@@ -37,90 +36,100 @@ export function DashboardMobile() {
     } = useDashboard();
 
     return (
-        <div className="w-full min-h-screen bg-[#F5F5F3] font-['Inter'] flex flex-col gap-4 p-4 pb-20">
-            {/* Header */}
-            <div className="flex items-center gap-3 mb-2">
-                <button
-                    onClick={() => setOpenMobile(true)}
-                    className="p-2 -ml-2 rounded-xl hover:bg-slate-200/50 transition-colors"
-                >
-                    <Menu className="w-6 h-6 text-slate-900" />
-                </button>
-                <div className="text-slate-900 text-2xl font-black">Overview</div>
-            </div>
-
-            {/* Total Pendapatan Card */}
-            <div className="w-full bg-white rounded-2xl p-6 flex flex-col shadow-sm border border-transparent">
-                <div className="text-slate-900 text-xl font-semibold mb-2">Total Pendapatan</div>
-                <div className="text-slate-900 text-4xl font-bold">
-                    Rp {statsData.totalRevenue.toLocaleString('id-ID')}
+        <div className="w-full min-h-full bg-[#FAFAFA] flex flex-col gap-4 p-4">
+            <section className="w-full bg-slate-950 text-white rounded-2xl p-5 space-y-4">
+                <div>
+                    <p className="text-xs font-semibold text-slate-400">Total Pendapatan</p>
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight mt-1 break-words">
+                        {loading ? "Memuat..." : `Rp ${statsData.totalRevenue.toLocaleString("id-ID")}`}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                        {statsData.totalRevenue > 0 ? "Akumulasi omset tercatat" : "Belum ada data transaksi"}
+                    </p>
                 </div>
-                <div className="text-slate-500 text-sm mt-1">
-                    {statsData.totalRevenue > 0 ? "Akumulasi omset bruto" : "Belum ada data transaksi"}
-                </div>
-            </div>
 
-            {/* Total Customer Card */}
-            <div className="w-full bg-white rounded-2xl p-6 flex flex-col shadow-sm border border-transparent">
-                <div className="text-slate-900 text-xl font-semibold mb-2">Total Customer</div>
-                <div className="text-slate-900 text-5xl font-medium">
-                    {loading ? "..." : statsData.totalCustomer}
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/admin/buat-pesanan")}
+                        className="min-h-[44px] px-3 rounded-xl bg-[#D25026] text-white text-xs font-bold flex items-center justify-center gap-1.5 active:opacity-90 cursor-pointer"
+                    >
+                        <PlusCircle className="w-4 h-4 shrink-0" />
+                        <span>Buat Pesanan</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/admin/monitoring-pesanan")}
+                        className="min-h-[44px] px-3 rounded-xl bg-white/10 text-white border border-white/15 text-xs font-bold flex items-center justify-center gap-1.5 active:bg-white/15 cursor-pointer"
+                    >
+                        <ShoppingBag className="w-4 h-4 shrink-0" />
+                        <span>Cek Pesanan</span>
+                    </button>
                 </div>
-                <div className="text-slate-500 text-sm mt-1">Total customer aktif</div>
-            </div>
+            </section>
 
-            {/* Total Designer & Gudang Row */}
-            <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-2xl p-5 flex flex-col shadow-sm border border-transparent">
-                    <div className="text-slate-900 text-base font-semibold mb-2">Designer</div>
-                    <div className="text-slate-900 text-4xl font-medium">
+            <section className="grid grid-cols-3 gap-2.5">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/80 min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 truncate">Customer</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1">
+                        {loading ? "..." : statsData.totalCustomer}
+                    </p>
+                </div>
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/80 min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 truncate">Desainer</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1">
                         {loading ? "..." : statsData.totalStaff}
-                    </div>
+                    </p>
                 </div>
-                <div className="bg-white rounded-2xl p-5 flex flex-col shadow-sm border border-transparent">
-                    <div className="text-slate-900 text-base font-semibold mb-2">Gudang</div>
-                    <div className="text-slate-900 text-4xl font-medium">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/80 min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 truncate">Gudang</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1">
                         {loading ? "..." : statsData.totalAdmin}
-                    </div>
+                    </p>
                 </div>
-            </div>
+            </section>
 
-            {/* Growth Chart Section */}
-            <DashboardGrowthChart
-                timeView={timeView}
-                setTimeView={setTimeView}
-                selectedYear={selectedYear}
-                setSelectedYear={setSelectedYear}
-                selectedMonth={selectedMonth}
-                setSelectedMonth={setSelectedMonth}
-                showDropdown={showDropdown}
-                setShowDropdown={setShowDropdown}
-                showYearDropdown={showYearDropdown}
-                setShowYearDropdown={setShowYearDropdown}
-                showMonthDropdown={showMonthDropdown}
-                setShowMonthDropdown={setShowMonthDropdown}
-                dropdownRef={dropdownRef}
-                yearDropdownRef={yearDropdownRef}
-                monthDropdownRef={monthDropdownRef}
-                years={years}
-                filteredMonths={filteredMonths}
-                currentTotal={currentTotal}
-                activeData={activeData}
-                statsData={statsData}
-                loading={loading}
-                isMounted={isMounted}
-                chartScrollRef={chartScrollRef}
+            <DashboardNewOrders newOrders={statsData.newOrders} />
+
+            <details className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                <summary className="list-none flex items-center justify-between px-4 min-h-[52px] cursor-pointer select-none">
+                    <span className="text-sm font-bold text-slate-900">Grafik Pertumbuhan Omset</span>
+                    <ChevronDown className="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t border-slate-100">
+                    <DashboardGrowthChart
+                        timeView={timeView}
+                        setTimeView={setTimeView}
+                        selectedYear={selectedYear}
+                        setSelectedYear={setSelectedYear}
+                        selectedMonth={selectedMonth}
+                        setSelectedMonth={setSelectedMonth}
+                        showDropdown={showDropdown}
+                        setShowDropdown={setShowDropdown}
+                        showYearDropdown={showYearDropdown}
+                        setShowYearDropdown={setShowYearDropdown}
+                        showMonthDropdown={showMonthDropdown}
+                        setShowMonthDropdown={setShowMonthDropdown}
+                        dropdownRef={dropdownRef}
+                        yearDropdownRef={yearDropdownRef}
+                        monthDropdownRef={monthDropdownRef}
+                        years={years}
+                        filteredMonths={filteredMonths}
+                        currentTotal={currentTotal}
+                        activeData={activeData}
+                        statsData={statsData}
+                        loading={loading}
+                        isMounted={isMounted}
+                        chartScrollRef={chartScrollRef}
+                        isMobile={true}
+                    />
+                </div>
+            </details>
+
+            <DashboardRecentCustomers
+                recentCustomers={statsData.recentCustomers}
                 isMobile={true}
             />
-
-            {/* Customers Section */}
-            <DashboardRecentCustomers 
-                recentCustomers={statsData.recentCustomers} 
-                isMobile={true} 
-            />
-
-            {/* New Orders */}
-            <DashboardNewOrders newOrders={statsData.newOrders} />
         </div>
     );
 }

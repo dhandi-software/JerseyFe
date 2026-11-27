@@ -68,13 +68,18 @@ export function UserListMobile() {
                 </div>
             )}
 
-            <div className="bg-white px-5 py-6 sticky top-0 z-10 border-b border-gray-100 shadow-sm">
-                <div className="flex justify-between items-center mb-4">
-                    <h1 className="text-xl font-bold text-gray-900">User Management</h1>
+            <div className="bg-white px-4 py-4 sticky top-14 md:top-0 z-20 border-b border-slate-200/80">
+                <div className="flex justify-between items-center mb-3 gap-2">
+                    <h2 className="text-base font-bold text-slate-900">Daftar Akun</h2>
                     <Drawer open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                         <DrawerTrigger asChild>
-                            <button className="w-10 h-10 bg-[#D25026] text-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer">
-                                <Plus size={20} />
+                            <button
+                                type="button"
+                                aria-label="Tambah akun baru"
+                                className="min-h-[44px] px-3.5 bg-[#D25026] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:opacity-90 cursor-pointer"
+                            >
+                                <Plus size={16} />
+                                <span>Tambah</span>
                             </button>
                         </DrawerTrigger>
                         <DrawerContent className="h-[92vh]">
