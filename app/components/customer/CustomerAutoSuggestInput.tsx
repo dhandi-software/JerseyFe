@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { User, Phone, Search, Loader2, Award, Clock } from "lucide-react";
+import { Phone, Loader2, Award, Clock } from "lucide-react";
 import { cn, formatRupiah } from "~/lib/utils";
 import type { CustomerSuggestion } from "~/types/customerTracking";
 
@@ -121,13 +121,11 @@ export function CustomerAutoSuggestInput({
           required
         />
 
-        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-neutral-400 pointer-events-none">
-          {isLoading ? (
+        {isLoading && (
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center text-neutral-400 pointer-events-none">
             <Loader2 className="w-4 h-4 animate-spin text-[#D25026]" />
-          ) : (
-            <Search className="w-4 h-4" />
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {isInvalid && (

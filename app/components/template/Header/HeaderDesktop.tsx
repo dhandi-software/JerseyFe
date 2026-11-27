@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "react-router";
-import { Search, Heart, User, ShoppingCart, X } from "lucide-react";
+import { Search, Heart, User, ShoppingCart, X, Sun, Moon } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "~/components/ui/button";
 import { useCart } from "~/context/CartContext";
 import { useAuth, getDashboardPathForRole } from "~/context/AuthContext";
 import { useWishlist } from "~/hooks/useWishlist";
+import { useTheme } from "~/hooks/useTheme";
 import { cn, formatRupiah } from "~/lib/utils";
 
 export default function HeaderDesktop() {
@@ -12,6 +13,7 @@ export default function HeaderDesktop() {
     const { totalCount, cart, subtotal } = useCart();
     const { user, isAuthenticated } = useAuth();
     const { items: wishlist, removeItem: removeWishlistItem, wishlistCount } = useWishlist();
+    const { isDark, toggleTheme } = useTheme();
     const [isWishlistOpen, setIsWishlistOpen] = useState(false);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [headerSearch, setHeaderSearch] = useState("");
@@ -49,7 +51,10 @@ export default function HeaderDesktop() {
             <header className="relative z-[60] w-full h-20 bg-[#0A0812] border-b border-white/10 flex items-center justify-between px-6 lg:px-10 font-sans">
                 {/* Logo Section */}
                 <Link to="/" className="flex items-center gap-3 shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000] rounded-xl">
-                    <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105">
+                    <div
+                        data-logo-box="true"
+                        className="bg-white/5 border border-white/10 p-2 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
+                    >
                         <img src="/images/FCSV.png" alt="FCSV Apparel Indonesia" className="h-8 w-auto" />
                     </div>
                     <div className="flex flex-col">
@@ -77,6 +82,20 @@ export default function HeaderDesktop() {
 
                 {/* Icons Section */}
                 <div className="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={isDark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
+                        title={isDark ? "Mode Terang" : "Mode Gelap"}
+                        className="p-3 rounded-full transition-colors hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                    >
+                        {isDark ? (
+                            <Sun className="w-5 h-5 text-[#B4F000]" />
+                        ) : (
+                            <Moon className="w-5 h-5" />
+                        )}
+                    </button>
+
                     {/* Wishlist */}
                     <div ref={wishlistRef} className="relative">
                         <button

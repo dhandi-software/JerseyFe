@@ -26,7 +26,7 @@ export function NavigationFooterMobile({
     onNext
 }: NavigationFooterMobileProps) {
     return (
-        <div className="bg-white border-t border-slate-200 p-4 sticky bottom-16 md:bottom-0 z-30">
+        <div className="bg-white border-t border-slate-200 px-4 py-3 fixed bottom-16 inset-x-0 md:sticky md:bottom-0 z-30 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
             <div className="flex justify-between items-center mb-3 gap-2">
                 <div className="min-w-0">
                     <span className="text-xs font-semibold text-slate-500 block">

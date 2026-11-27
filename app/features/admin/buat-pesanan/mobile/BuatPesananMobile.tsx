@@ -98,7 +98,7 @@ export function BuatPesananMobile({ title }: { title: string }) {
     } = buatPesanan;
 
     return (
-        <div className="min-h-full bg-[#FAFAFA] flex flex-col">
+        <div className="min-h-full bg-[#FAFAFA] flex flex-col pb-36 md:pb-8">
             <div className="px-4 py-3.5 bg-white border-b border-slate-200/80 shrink-0">
                 <div className="flex items-center justify-between">
                     {[

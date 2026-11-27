@@ -49,9 +49,22 @@ export function HomeHeroBannerSection({
                 aria-label="Hero FCSV Apparel Indonesia"
                 className="w-full"
             >
-                {/* Clean, Banner-Free Mobile Hero */}
-                <div className="w-full bg-gradient-to-b from-[#161028] via-[#120E1E] to-[#0A0812] border-b border-white/10 px-4 pt-4 pb-5 space-y-3.5">
-                    <div className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-[#1B1330] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-purple-100">
+                <div
+                    data-keep-dark="true"
+                    className="relative w-full overflow-hidden bg-[#0A0812] border-b border-white/10 px-4 pt-4 pb-5"
+                >
+                    <img
+                        src="/images/banner_mobile.png"
+                        alt="Banner FCSV Apparel Indonesia"
+                        className="absolute inset-0 w-full h-full object-cover object-center opacity-30 select-none pointer-events-none"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-b from-[#0A0812]/75 via-[#0A0812]/60 to-[#0A0812]/90 pointer-events-none"
+                    />
+
+                    <div className="relative z-10 space-y-3.5">
+                    <div className="inline-flex items-center gap-2 rounded-xl border border-purple-400/30 bg-[#1B1330]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-purple-100">
                         <img
                             src="/images/FCSV.png"
                             alt="Logo FCSV Apparel Indonesia"
@@ -135,6 +148,7 @@ export function HomeHeroBannerSection({
                             </button>
                         </div>
                     </form>
+                    </div>
                 </div>
 
                 {/* Clean Horizontal Scroll Value Pillars for Mobile */}
@@ -168,8 +182,10 @@ export function HomeHeroBannerSection({
             aria-label="Hero FCSV Apparel Indonesia"
             className="w-full"
         >
-            {/* Full-bleed edge-to-edge Hero Banner — unified container with seamless blend */}
-            <div className="relative w-full overflow-hidden bg-[#0A0812] border-b border-white/10">
+            <div
+                data-keep-dark="true"
+                className="relative w-full overflow-hidden bg-[#0A0812] border-b border-white/10"
+            >
                 <img
                     src="/images/banner_fcsv.png"
                     alt="Koleksi Custom Jersey FCSV Apparel Indonesia"

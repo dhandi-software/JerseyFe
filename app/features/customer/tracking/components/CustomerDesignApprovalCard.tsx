@@ -49,65 +49,70 @@ export function CustomerDesignApprovalCard({
 
     if (variant === "mobile") {
         return (
-            <div className={`bg-slate-900 text-white p-6 rounded-[2rem] border border-slate-800 shadow-xl space-y-6 ${className}`}>
-                <h3 className="text-base font-black uppercase tracking-widest text-[#D25026] italic">
-                    {title}
-                </h3>
-                <p className="text-sm text-slate-300 font-medium italic leading-relaxed">
-                    {description}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-400 italic">
-                        {statusPrefix}
-                    </span>
-                    {!interactive ? (
-                        <span className="bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
+            <div className={`bg-[#14141B] text-white p-4 rounded-2xl border border-white/10 space-y-3.5 ${className}`}>
+                <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-white">
+                            {title}
+                        </h3>
+                        <p className="text-xs text-slate-400 leading-relaxed mt-0.5">
+                            {description}
+                        </p>
+                    </div>
+                    {!interactive && (
+                        <span className="shrink-0 bg-[#B4F000]/15 text-[#B4F000] border border-[#B4F000]/30 px-2.5 py-1 rounded-md text-[11px] font-bold">
                             {isDesign ? "Mockup Tersedia" : "Layout Tersedia"}
                         </span>
-                    ) : (
-                        <>
-                            {status === "SENT" && (
-                                <span className="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
-                                    Menunggu Persetujuan
-                                </span>
-                            )}
-                            {status === "APPROVED" && (
-                                <span className="bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg text-xs font-black italic">
-                                    Disetujui
-                                </span>
-                            )}
-                            {status === "REVISI" && (
-                                <span className="bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-black italic">
-                                    Revisi Diajukan
-                                </span>
-                            )}
-                        </>
                     )}
                 </div>
 
-                <div className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-sm p-2">
+                {interactive && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-400">
+                            {statusPrefix}
+                        </span>
+                        {status === "SENT" && (
+                            <span className="bg-amber-500 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold">
+                                Menunggu Persetujuan
+                            </span>
+                        )}
+                        {status === "APPROVED" && (
+                            <span className="bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold">
+                                Disetujui
+                            </span>
+                        )}
+                        {status === "REVISI" && (
+                            <span className="bg-red-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold">
+                                Revisi Diajukan
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                <div className="bg-[#0A0812] rounded-xl overflow-hidden border border-white/10 p-2.5">
                     {isPdf ? (
-                        <div className="flex flex-col items-center justify-center p-6 bg-slate-50 gap-3 rounded-xl">
-                            <FileText size={32} className="text-red-500" />
-                            <p className="text-xs font-black text-slate-900 uppercase italic">
+                        <div className="flex flex-col items-center justify-center p-5 gap-3 rounded-lg">
+                            <FileText size={30} className="text-rose-400" />
+                            <p className="text-xs font-bold text-white">
                                 {isDesign ? "Mockup PDF" : "Layout PDF"}
                             </p>
                             <a
                                 href={resolvedUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-4 py-2.5 bg-red-500 text-white rounded-lg text-xs font-black uppercase tracking-widest hover:bg-red-600 transition-all flex items-center gap-1.5 italic"
+                                className="min-h-[40px] px-4 bg-[#B4F000] text-slate-950 rounded-lg text-xs font-extrabold flex items-center gap-1.5"
                             >
                                 <Eye size={14} /> Buka PDF
                             </a>
                         </div>
                     ) : (
-                        <img
-                            src={resolvedUrl}
-                            alt={title}
-                            className="w-full h-auto max-h-[220px] object-contain mx-auto rounded-xl"
-                        />
+                        <a href={resolvedUrl} target="_blank" rel="noopener noreferrer" className="block">
+                            <img
+                                src={resolvedUrl}
+                                alt={title}
+                                className="w-full h-auto max-h-[260px] object-contain mx-auto rounded-lg"
+                            />
+                        </a>
                     )}
                 </div>
 

@@ -17,22 +17,22 @@ export function CustomerProductionNotesVideoSection({
 
     if (isMobile) {
         return (
-            <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm space-y-4">
+            <div className="bg-[#14141B] p-4 rounded-2xl border border-white/10 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 flex items-center gap-2 italic">
-                        <Video className="text-[#D25026]" size={16} /> Catatan & Video Produksi Admin
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                        <Video className="text-[#B4F000]" size={16} /> Catatan &amp; Video Produksi
                     </h3>
-                    <span className="px-3 py-1 rounded-full bg-[#D25026]/10 border border-[#D25026]/20 text-xs font-black font-mono text-[#D25026] uppercase">
+                    <span className="px-2.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-xs font-mono font-bold text-slate-300">
                         {order.orderId}
                     </span>
                 </div>
 
                 {hasNote && (
-                    <div className="bg-orange-50/60 border border-orange-200/70 rounded-xl p-4 space-y-2">
-                        <p className="text-xs font-black text-[#D25026] uppercase tracking-widest italic flex items-center gap-1.5">
-                            <MessageSquareText size={14} /> Pesan dari Admin Produksi:
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-1.5">
+                        <p className="text-xs font-bold text-[#B4F000] flex items-center gap-1.5">
+                            <MessageSquareText size={14} /> Pesan dari Admin Produksi
                         </p>
-                        <div className="text-sm text-slate-800 font-medium leading-relaxed whitespace-pre-wrap">
+                        <div className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
                             {noteParts.map((part, idx) =>
                                 part.isLink ? (
                                     <a
@@ -40,7 +40,7 @@ export function CustomerProductionNotesVideoSection({
                                         href={part.text}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="text-[#D25026] hover:underline font-bold inline-flex items-center gap-1 break-all"
+                                        className="text-[#B4F000] hover:underline font-bold inline-flex items-center gap-1 break-all"
                                     >
                                         {part.text}
                                         <ExternalLink size={12} className="inline shrink-0" />
@@ -55,11 +55,11 @@ export function CustomerProductionNotesVideoSection({
 
                 {hasVideo && (
                     <div className="space-y-3">
-                        <p className="text-xs font-black text-slate-500 uppercase tracking-widest italic">
-                            Dokumentasi Video Produksi ({order.orderId}):
+                        <p className="text-xs font-semibold text-slate-400">
+                            Dokumentasi Video Produksi ({order.orderId})
                         </p>
                         {embedUrl ? (
-                            <div className="w-full aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm">
+                            <div className="w-full aspect-video rounded-xl overflow-hidden border border-white/10 bg-[#0A0812]">
                                 <iframe
                                     src={embedUrl}
                                     title={`Video Produksi ${order.orderId}`}
@@ -74,7 +74,7 @@ export function CustomerProductionNotesVideoSection({
                             href={order.videoUrl || "#"}
                             target="_blank"
                             rel="noreferrer"
-                            className="w-full min-h-11 bg-slate-900 hover:bg-[#D25026] text-white px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest italic flex items-center justify-center gap-2 transition-colors shadow-sm"
+                            className="w-full min-h-[44px] bg-[#B4F000] active:bg-[#C6FF1A] text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-colors"
                         >
                             <Video size={15} />
                             Buka Tautan Video Produksi

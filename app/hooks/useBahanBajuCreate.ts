@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { adminApi } from "~/api/admin";
 import { useAuth } from "~/hooks/useAuth";
 import { resolveBahanRouteContext } from "~/hooks/useBahanBaju";
-import type { BahanBajuToast } from "~/types/bahanBaju";
+import type {
+    BahanBajuToast,
+    BahanBajuCreateValidationErrors,
+} from "~/types/bahanBaju";
 
 export function useBahanBajuCreate() {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
+    const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const {
         isGudang,
@@ -20,6 +24,8 @@ export function useBahanBajuCreate() {
     } = resolveBahanRouteContext(location.pathname, user);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState<BahanBajuToast | null>(null);
+    const [validationErrors, setValidationErrors] =
+        useState<BahanBajuCreateValidationErrors>({});
 
     const [nama, setNama] = useState("");
     const [deskripsi, setDeskripsi] = useState("");
@@ -34,9 +40,26 @@ export function useBahanBajuCreate() {
 
     const parsedKuantitas = parseFloat(String(kuantitasKg).replace(",", ".")) || 0;
     const parsedRasio = parseFloat(String(rasioKonversi).replace(",", ".")) || 2.5;
-    
+
     const [image, setImage] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (redirectTimerRef.current) {
+                clearTimeout(redirectTimerRef.current);
+            }
+        };
+    }, []);
+
+    const clearFieldError = (field: keyof BahanBajuCreateValidationErrors) => {
+        setValidationErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -48,6 +71,7 @@ export function useBahanBajuCreate() {
             };
             reader.readAsDataURL(file);
         }
+        e.target.value = "";
     };
 
     const handleBuktiNotaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,6 +79,7 @@ export function useBahanBajuCreate() {
         if (file) {
             setBuktiNota(file);
             setBuktiNotaType(file.type);
+            clearFieldError("buktiNota");
             if (file.type.startsWith("image/")) {
                 const reader = new FileReader();
                 reader.onloadend = () => {
@@ -65,6 +90,7 @@ export function useBahanBajuCreate() {
                 setBuktiNotaPreview(null);
             }
         }
+        e.target.value = "";
     };
 
     const handleRemoveBuktiNota = () => {
@@ -79,18 +105,35 @@ export function useBahanBajuCreate() {
     };
 
     const formatThousands = (value: number | string) => {
-        if (!value) return "";
+        if (!value && value !== 0) return "";
+        if (value === 0) return "0";
         const num = typeof value === "string" ? value.replace(/[^0-9]/g, "") : value.toString();
+        if (!num) return "";
         return new Intl.NumberFormat("id-ID").format(Number(num));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
+
+        const errors: BahanBajuCreateValidationErrors = {};
+        if (!nama.trim()) errors.nama = "Nama bahan wajib diisi.";
+        if (harga === "" || Number(harga) <= 0) errors.harga = "Harga jual harus lebih dari Rp 0.";
+        if (hargaBeli === "" || Number(hargaBeli) < 0) errors.hargaBeli = "Harga beli wajib diisi.";
+        if (!buktiNota) errors.buktiNota = "Bukti nota pembelian wajib diunggah.";
+
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors);
+            setToast({ title: "Lengkapi data bahan yang wajib diisi.", variant: "destructive" });
+            return;
+        }
+
+        setValidationErrors({});
         setIsSubmitting(true);
         try {
             const formData = new FormData();
-            formData.append("nama", nama);
-            formData.append("deskripsi", deskripsi);
+            formData.append("nama", nama.trim());
+            formData.append("deskripsi", deskripsi.trim());
             formData.append("kuantitasKg", String(parsedKuantitas));
             formData.append("rasioKonversi", String(parsedRasio));
             formData.append("status", status);
@@ -106,7 +149,7 @@ export function useBahanBajuCreate() {
 
             await adminApi.createBahanBaju(formData);
             setToast({ title: "Bahan baju berhasil ditambahkan!", variant: "success" });
-            setTimeout(() => navigate(backPath), 1500);
+            redirectTimerRef.current = setTimeout(() => navigate(backPath), 1200);
         } catch (error) {
             console.error(error);
             setToast({ title: "Gagal menyimpan data", variant: "destructive" });
@@ -125,6 +168,8 @@ export function useBahanBajuCreate() {
         isSubmitting,
         toast,
         setToast,
+        validationErrors,
+        clearFieldError,
         nama,
         setNama,
         deskripsi,
@@ -152,6 +197,6 @@ export function useBahanBajuCreate() {
         parsedRasio,
         formatThousands,
         handleSubmit,
-        navigate
+        navigate,
     };
 }

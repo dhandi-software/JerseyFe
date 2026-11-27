@@ -1,4 +1,4 @@
-import { MessageCircle, Truck } from "lucide-react";
+import { MessageCircle, Truck, Headphones, ChevronRight } from "lucide-react";
 import { useCustomerSupportBanner } from "~/hooks";
 import type { CustomerSupportBannerProps } from "~/types";
 
@@ -11,22 +11,25 @@ export function CustomerSupportBanner({
 
     if (isMobile) {
         return (
-            <div className="bg-[#120E1E] border border-purple-400/30 p-6 rounded-3xl text-white space-y-4">
-                <div className="w-full min-w-0">
-                    <h4 className="text-base font-black uppercase italic tracking-tight mb-1.5 text-[#B4F000]">
+            <div className="bg-[#14141B] border border-white/10 p-4 rounded-2xl text-white flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-[#B4F000]">
+                    <Headphones size={18} />
+                </div>
+                <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-bold text-white leading-tight">
                         Butuh Bantuan?
                     </h4>
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                        Jika Anda memiliki pertanyaan mengenai status pesanan Anda, silakan hubungi tim dukungan kami melalui WhatsApp.
+                    <p className="text-xs text-slate-400 leading-snug mt-0.5">
+                        Hubungi admin jika ada kendala pesanan.
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={handleOpenSupport}
-                    className="w-full min-h-12 bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 py-3.5 rounded-xl text-sm font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer"
+                    className="shrink-0 min-h-[40px] px-3.5 rounded-xl border border-white/15 bg-white/5 active:bg-white/10 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
                 >
-                    <MessageCircle size={16} />
-                    Hubungi Support (+62 858-9272-0034)
+                    <span>Hubungi</span>
+                    <ChevronRight size={14} />
                 </button>
             </div>
         );

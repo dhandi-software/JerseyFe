@@ -45,7 +45,7 @@ export function TrackingPesananMobile() {
     } = useTrackingPesanan();
 
     return (
-        <div className="min-h-screen bg-[#0A0812] text-white font-sans pb-20 w-full overflow-x-hidden">
+        <div className="min-h-screen bg-[#0B0B0F] text-white font-sans pb-16 w-full overflow-x-hidden">
             <TrackingHeroHeader
                 orderId={orderId}
                 onOrderIdChange={setOrderId}

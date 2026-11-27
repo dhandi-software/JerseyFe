@@ -2,6 +2,7 @@
 @import "./css/theme.css";
 @import "./css/light.css";
 @import "./css/dark.css";
+@import "./css/storefront-light.css";
 
 /* FORCE CUSTOM SCROLLBAR GLOBALLY */
 /* Standard (Firefox) */

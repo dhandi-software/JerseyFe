@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { adminApi } from "~/api/admin";
+import { UPLOADS_URL } from "~/api/client";
 import { useAuth } from "~/hooks/useAuth";
 import { usePagination } from "~/hooks/usePagination";
 import type {
@@ -12,13 +13,20 @@ import type {
     BahanBajuSortDirection,
     BahanBajuRouteContext,
     BahanBajuSummaryMetrics,
+    BahanBajuActorUser,
 } from "~/types/bahanBaju";
 
 const BAHAN_PAGE_SIZE = 10;
 
+export function resolveBahanAssetUrl(path?: string | null): string | null {
+    if (!path) return null;
+    if (path.startsWith("http://") || path.startsWith("https://")) return path;
+    return `${UPLOADS_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
 export function resolveBahanRouteContext(
     pathname: string,
-    user?: any,
+    user?: BahanBajuActorUser | null,
 ): BahanBajuRouteContext {
     const isGudang = pathname.startsWith("/gudang");
     const isDesain = pathname.startsWith("/desain");
@@ -98,11 +106,20 @@ export function useBahanBaju() {
         setLoading(true);
         setError(null);
         try {
-            const resBahan = await adminApi.getBahanBaju();
-            if (resBahan.status === "success") setBahanList(resBahan.data);
+            const [bahanResult, historyResult] = await Promise.allSettled([
+                adminApi.getBahanBaju(),
+                adminApi.getBahanBajuHistory(),
+            ]);
 
-            const resHistory = await adminApi.getBahanBajuHistory();
-            if (resHistory.status === "success") setHistoryList(resHistory.data);
+            if (bahanResult.status === "fulfilled" && bahanResult.value?.status === "success") {
+                setBahanList(bahanResult.value.data);
+            } else {
+                setError("Gagal memuat data bahan baju. Periksa koneksi lalu coba lagi.");
+            }
+
+            if (historyResult.status === "fulfilled" && historyResult.value?.status === "success") {
+                setHistoryList(historyResult.value.data);
+            }
         } catch (err) {
             console.error("Error fetching data:", err);
             setError("Gagal memuat data bahan baju. Periksa koneksi lalu coba lagi.");

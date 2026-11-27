@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { Check, Copy, Printer, Loader2, Shirt, Truck } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { resolveCustomerUploadUrl } from "~/hooks";
 import type { CustomerOrderStepperProps, CustomerTrackedOrder, TrackingStage } from "~/types";
 
 function getMissingDeliverableBadge(
@@ -32,101 +35,217 @@ export function CustomerOrderStepper({
     mobileHeaderMode = "orderId",
     children,
 }: CustomerOrderStepperProps) {
-    if (variant === "mobile") {
-        return (
-            <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50">
-                <div className="flex justify-between items-start gap-3 mb-10">
-                    {mobileHeaderMode === "productTitle" ? (
-                        <div>
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest italic mb-1">
-                                Produk
-                            </p>
-                            <h2 className="text-base font-black text-slate-900 uppercase italic">
-                                {order.details?.[0]?.productTitle || "Custom Jersey"}
-                            </h2>
-                        </div>
-                    ) : (
-                        <div>
-                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest italic mb-1">
-                                Order ID
-                            </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-xl font-black text-slate-900 font-mono tracking-tighter">
-                                    {order.orderId}
-                                </h2>
-                                {order.queueNumber && (
-                                    <span className="bg-[#D25026]/10 text-[#D25026] px-2.5 py-1 rounded-md text-xs font-black uppercase italic border border-[#D25026]/20">
-                                        Antrean: {order.queueNumber}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+    const [copied, setCopied] = useState(false);
 
-                    <div className="text-right shrink-0">
-                        <div className="px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border bg-[#D25026] text-slate-900 border-[#D25026]/20">
-                            {displayStatus}
+    const handleCopyOrderId = async () => {
+        if (!order?.orderId || typeof navigator === "undefined") return;
+        try {
+            await navigator.clipboard.writeText(order.orderId);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // Clipboard unavailable on non-HTTPS context
+        }
+    };
+
+    if (variant === "mobile") {
+        const previewImage = order.mockupUrl || order.designUrl;
+        const resolvedThumb = previewImage && !previewImage.toLowerCase().endsWith(".pdf")
+            ? resolveCustomerUploadUrl(previewImage)
+            : null;
+        const totalQty = order.details?.length || 0;
+        const productTitle = order.details?.[0]?.productTitle || "Custom Jersey FCSV";
+
+        return (
+            <div className="space-y-3.5">
+                <div className="bg-[#14141B] p-4 rounded-2xl border border-white/10 flex items-center gap-3.5">
+                    <div className="w-16 h-16 rounded-xl bg-[#0B0B0F] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                        {resolvedThumb ? (
+                            <img
+                                src={resolvedThumb}
+                                alt={productTitle}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <Shirt className="w-7 h-7 text-slate-400" />
+                        )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                        <p className="text-[11px] font-semibold text-slate-400 font-mono truncate">
+                            Pesanan #{order.orderId}
+                        </p>
+                        <h2 className="text-base font-bold text-white leading-snug truncate">
+                            {mobileHeaderMode === "productTitle" ? productTitle : productTitle}
+                        </h2>
+                        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                            <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-200 text-[11px] font-semibold">
+                                {totalQty} Item
+                            </span>
+                            {order.queueNumber && (
+                                <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-200 text-[11px] font-semibold">
+                                    {order.queueNumber}
+                                </span>
+                            )}
+                            <span className="px-2.5 py-0.5 rounded-md bg-[#B4F000] text-slate-950 text-[11px] font-extrabold">
+                                {displayStatus}
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="space-y-6">
-                    {stages.map((stage, idx) => {
-                        const isCompleted = idx <= currentStageIndex;
-                        const isActive = idx === currentStageIndex;
-                        const Icon = stage.icon;
+                <div className="bg-[#14141B] px-3.5 py-4 rounded-2xl border border-white/10">
+                    <div className="overflow-x-auto scrollbar-hide">
+                        <div className="flex items-start justify-between min-w-[300px] gap-1">
+                            {stages.map((stage, idx) => {
+                                const isCompleted = idx < currentStageIndex;
+                                const isActive = idx === currentStageIndex;
+                                const Icon = stage.icon;
 
-                        return (
-                            <div key={stage.id} className="flex gap-4 group">
-                                <div className="flex flex-col items-center">
-                                    <div
-                                        className={cn(
-                                            "w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-500 border-2 relative z-10",
-                                            isCompleted
-                                                ? "bg-[#D25026] border-white text-slate-900 shadow-lg shadow-[#D25026]/20"
-                                                : "bg-white border-slate-100 text-slate-300"
+                                return (
+                                    <div key={stage.id} className="flex-1 flex flex-col items-center relative min-w-[54px]">
+                                        {idx !== stages.length - 1 && (
+                                            <div
+                                                className={cn(
+                                                    "absolute top-4 left-1/2 w-full h-[2px] z-0",
+                                                    idx < currentStageIndex ? "bg-[#B4F000]" : "bg-white/10"
+                                                )}
+                                            />
                                         )}
-                                    >
-                                        <Icon size={20} className={cn(isActive && "animate-pulse")} />
-                                    </div>
-                                    {idx !== stages.length - 1 && (
                                         <div
                                             className={cn(
-                                                "w-0.5 h-10 -my-1",
-                                                isCompleted ? "bg-[#D25026]" : "bg-slate-100"
+                                                "relative z-10 w-8 h-8 rounded-full flex items-center justify-center transition-colors",
+                                                isActive
+                                                    ? "bg-[#B4F000] text-slate-950"
+                                                    : isCompleted
+                                                        ? "bg-[#B4F000]/20 text-[#B4F000] border border-[#B4F000]/50"
+                                                        : "bg-[#1E1E28] text-slate-500 border border-white/10"
                                             )}
-                                        />
-                                    )}
-                                </div>
-                                <div className="pt-1">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <p
+                                        >
+                                            {isCompleted ? <Check size={14} strokeWidth={3} /> : <Icon size={14} />}
+                                        </div>
+                                        <span
                                             className={cn(
-                                                "text-sm font-black uppercase tracking-wider italic",
-                                                isCompleted ? "text-slate-900" : "text-slate-400"
+                                                "mt-2 text-[10px] text-center leading-tight font-semibold px-0.5",
+                                                isActive
+                                                    ? "text-[#B4F000] font-bold"
+                                                    : isCompleted
+                                                        ? "text-white"
+                                                        : "text-slate-500"
                                             )}
                                         >
                                             {stage.label}
-                                        </p>
-                                        {getMissingDeliverableBadge(stage.id, order, currentStageIndex, stages) && (
-                                            <span 
-                                                className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-red-100 text-red-700 border border-red-200 shadow-2xs"
-                                                title={`Foto ${stage.label} Belum Di-upload`}
-                                            >
-                                                Belum di-upload
-                                            </span>
-                                        )}
+                                        </span>
                                     </div>
-                                    <p className="text-xs font-medium text-slate-500 mt-0.5 leading-snug italic">
-                                        {stage.desc}
-                                    </p>
-                                </div>
-                            </div>
-                        );
-                    })}
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
 
-                {children}
+                <div className="bg-[#14141B] px-4 py-3.5 rounded-2xl border border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-slate-200">
+                            <Truck size={18} />
+                        </div>
+                        <div className="min-w-0 flex-1 grid grid-cols-2 gap-2.5">
+                            <div className="min-w-0">
+                                <p className="text-[10px] text-slate-400 font-medium">Pengiriman</p>
+                                <p className="text-xs font-bold text-white truncate">
+                                    {order.shippingMethod === "COD" ? "COD" : "Ambil di Toko"}
+                                </p>
+                            </div>
+                            <div className="min-w-0 border-l border-white/10 pl-2.5">
+                                <p className="text-[10px] text-slate-400 font-medium">ID Pesanan</p>
+                                <p className="text-xs font-bold font-mono text-white truncate">
+                                    {order.orderId}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={handleCopyOrderId}
+                        className="shrink-0 min-h-[36px] px-3 rounded-lg border border-white/15 bg-white/5 active:bg-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                        {copied ? <Check size={13} className="text-[#B4F000]" /> : <Copy size={13} />}
+                        <span>{copied ? "Tersalin" : "Salin"}</span>
+                    </button>
+                </div>
+
+                <div className="bg-[#14141B] p-4 rounded-2xl border border-white/10">
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                        <h3 className="text-sm font-bold text-white">Detail Progres Produksi</h3>
+                        <span className="text-xs font-semibold text-slate-400">
+                            Tahap {Math.min(currentStageIndex + 1, stages.length)}/{stages.length}
+                        </span>
+                    </div>
+
+                    <div className="space-y-1">
+                        {stages.map((stage, idx) => {
+                            const isCompleted = idx < currentStageIndex;
+                            const isActive = idx === currentStageIndex;
+                            const Icon = stage.icon;
+                            const missingLabel = getMissingDeliverableBadge(stage.id, order, currentStageIndex, stages);
+
+                            return (
+                                <div key={stage.id} className="flex gap-3.5">
+                                    <div className="flex flex-col items-center">
+                                        <div
+                                            className={cn(
+                                                "w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                                                isActive
+                                                    ? "bg-[#B4F000] text-slate-950"
+                                                    : isCompleted
+                                                        ? "bg-[#B4F000]/15 text-[#B4F000] border border-[#B4F000]/40"
+                                                        : "bg-[#1E1E28] text-slate-500 border border-white/10"
+                                            )}
+                                        >
+                                            {isCompleted ? <Check size={15} strokeWidth={2.5} /> : <Icon size={15} />}
+                                        </div>
+                                        {idx !== stages.length - 1 && (
+                                            <div
+                                                className={cn(
+                                                    "w-[2px] h-7 my-1 rounded-full",
+                                                    isCompleted ? "bg-[#B4F000]/40" : "bg-white/10"
+                                                )}
+                                            />
+                                        )}
+                                    </div>
+                                    <div className="pt-0.5 pb-2 min-w-0 flex-1">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <p
+                                                className={cn(
+                                                    "text-sm font-bold leading-tight",
+                                                    isActive
+                                                        ? "text-[#B4F000]"
+                                                        : isCompleted
+                                                            ? "text-white"
+                                                            : "text-slate-400"
+                                                )}
+                                            >
+                                                {stage.label}
+                                            </p>
+                                            {missingLabel && (
+                                                <span
+                                                    className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10"
+                                                    title={`Foto ${stage.label} Belum Di-upload`}
+                                                >
+                                                    {missingLabel}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                                            {stage.desc}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {children}
+                </div>
             </div>
         );
     }

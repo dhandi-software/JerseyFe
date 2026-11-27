@@ -1,18 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { cn } from "~/lib/utils";
+import type {
+    BahanStatus,
+    StatusOptionConfig,
+    BahanStatusSelectProps,
+} from "~/types/bahanBaju";
 
-export type BahanStatus = "Tersedia" | "Menipis" | "Habis";
-
-export interface StatusOptionConfig {
-    value: BahanStatus;
-    label: string;
-    sublabel: string;
-    description: string;
-    dotColor: string;
-    badgeBg: string;
-    badgeText: string;
-}
+export type { BahanStatus, StatusOptionConfig };
 
 export const BAHAN_STATUS_CONFIGS: StatusOptionConfig[] = [
     {
@@ -43,14 +38,6 @@ export const BAHAN_STATUS_CONFIGS: StatusOptionConfig[] = [
         badgeText: "Tidak Dapat Dipesan",
     },
 ];
-
-interface BahanStatusSelectProps {
-    value: string;
-    onChange: (value: string) => void;
-    id?: string;
-    disabled?: boolean;
-    className?: string;
-}
 
 export function BahanStatusSelect({
     value,

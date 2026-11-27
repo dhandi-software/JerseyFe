@@ -1,17 +1,18 @@
 import { Link, useLocation, useNavigate } from "react-router";
-import { ShoppingCart, Menu, Search, Heart, User, X, Home, Shirt, Compass, Info, HelpCircle, PhoneCall, ChevronRight, LogIn, ExternalLink } from "lucide-react";
+import { ShoppingCart, Menu, Search, Heart, X, Home, Shirt, Compass, HelpCircle, PhoneCall, ChevronRight, LogIn, ExternalLink, Sun, Moon } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { useState, useEffect } from "react";
-import { products } from "~/data/catalog";
 import { useCart } from "~/context/CartContext";
 import { useAuth, getDashboardPathForRole } from "~/context/AuthContext";
 import { useWishlist } from "~/hooks/useWishlist";
+import { useTheme } from "~/hooks/useTheme";
 
 export default function HeaderMobile() {
     const { totalCount, cart, subtotal } = useCart();
     const { user, isAuthenticated } = useAuth();
     const { items: wishlist, removeItem: removeWishlistItem, wishlistCount } = useWishlist();
+    const { isDark, toggleTheme } = useTheme();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -79,7 +80,10 @@ export default function HeaderMobile() {
                     </button>
 
                     <Link to="/" className="flex items-center gap-2 py-1">
-                        <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/10 p-1 flex items-center justify-center shrink-0">
+                        <div
+                            data-logo-box="true"
+                            className="w-8 h-8 rounded-lg bg-white/10 border border-white/10 p-1 flex items-center justify-center shrink-0"
+                        >
                             <img
                                 src="/images/FCSV.png"
                                 alt="FCSV"
@@ -92,8 +96,22 @@ export default function HeaderMobile() {
                     </Link>
                 </div>
 
-                {/* Right: Search, Wishlist, Cart */}
-                <div className="flex items-center gap-1">
+                {/* Right: Theme, Search, Wishlist, Cart */}
+                <div className="flex items-center gap-0.5">
+                    <button
+                        type="button"
+                        aria-label={isDark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
+                        title={isDark ? "Mode Terang" : "Mode Gelap"}
+                        onClick={toggleTheme}
+                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
+                    >
+                        {isDark ? (
+                            <Sun className="w-5 h-5 text-[#B4F000]" />
+                        ) : (
+                            <Moon className="w-5 h-5 text-slate-700" />
+                        )}
+                    </button>
+
                     <button
                         type="button"
                         aria-label="Cari Jersey"
@@ -148,7 +166,10 @@ export default function HeaderMobile() {
                         <div>
                             <div className="p-4 border-b border-white/10 flex items-center justify-between">
                                 <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2.5">
-                                    <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 p-1.5 flex items-center justify-center">
+                                    <div
+                                        data-logo-box="true"
+                                        className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 p-1.5 flex items-center justify-center"
+                                    >
                                         <img src="/images/FCSV.png" alt="FCSV" className="h-5 w-auto object-contain" />
                                     </div>
                                     <div className="flex flex-col">
@@ -227,6 +248,24 @@ export default function HeaderMobile() {
 
                         {/* Drawer Bottom Actions */}
                         <div className="p-4 border-t border-white/10 bg-[#0A0812]/60 space-y-2.5">
+                            <button
+                                type="button"
+                                onClick={toggleTheme}
+                                className="w-full min-h-[44px] px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-between gap-2 cursor-pointer"
+                            >
+                                <span className="inline-flex items-center gap-2">
+                                    {isDark ? (
+                                        <Sun className="w-4 h-4 text-[#B4F000]" />
+                                    ) : (
+                                        <Moon className="w-4 h-4 text-slate-700" />
+                                    )}
+                                    <span>Mode Tampilan</span>
+                                </span>
+                                <span className="px-2 py-0.5 rounded-md bg-[#B4F000]/15 text-[#B4F000] text-[11px] font-extrabold">
+                                    {isDark ? "Gelap" : "Terang"}
+                                </span>
+                            </button>
+
                             <Link
                                 to="/customer/custom-jersey"
                                 onClick={() => setIsMenuOpen(false)}

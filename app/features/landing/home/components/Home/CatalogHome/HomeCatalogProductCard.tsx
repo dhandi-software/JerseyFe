@@ -12,23 +12,38 @@ export function HomeCatalogProductCard({
     const isMobile = variant === "mobile";
 
     return (
-        <article className="relative h-full bg-[#120E1E] rounded-2xl border border-white/10 hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-950/40 transition-all duration-200 flex flex-col justify-between overflow-hidden group">
-            {/* Top Badges + Wishlist */}
+        <article
+            className={cn(
+                "relative h-full rounded-2xl border border-white/10 transition-all duration-200 flex flex-col justify-between overflow-hidden group",
+                isMobile
+                    ? "bg-[#14141B]"
+                    : "bg-[#120E1E] hover:border-purple-400/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-950/40",
+            )}
+        >
             <div className="flex items-start justify-between gap-2 px-4 pt-3.5">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                     <span
                         className={cn(
-                            "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/30 font-bold text-purple-100",
-                            isMobile ? "text-[11px]" : "text-[13px]",
+                            "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold border",
+                            isMobile
+                                ? "text-[11px] bg-[#0B0B0F] border-white/10 text-slate-200"
+                                : "text-[13px] rounded-full bg-purple-600/30 border-purple-400/30 text-purple-100",
                         )}
                     >
-                        <ShieldCheck className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+                        <ShieldCheck
+                            className={cn(
+                                "w-3.5 h-3.5 shrink-0",
+                                isMobile ? "text-[#B4F000]" : "text-purple-300",
+                            )}
+                        />
                         <span>{item.brand}</span>
                     </span>
                     <span
                         className={cn(
-                            "inline-flex items-center px-2.5 py-1 rounded-full bg-[#B4F000] text-slate-950 font-extrabold",
-                            isMobile ? "text-[11px]" : "text-[13px]",
+                            "inline-flex items-center px-2.5 py-1 font-bold",
+                            isMobile
+                                ? "text-[11px] rounded-lg bg-[#0B0B0F] border border-white/10 text-slate-300"
+                                : "text-[13px] rounded-full bg-[#B4F000] text-slate-950 font-extrabold",
                         )}
                     >
                         {item.category}
@@ -44,10 +59,13 @@ export function HomeCatalogProductCard({
                             : "Simpan ke Wishlist"
                     }
                     className={cn(
-                        "w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                        "rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                        isMobile ? "w-9 h-9" : "w-8 h-8 sm:w-9 sm:h-9",
                         isWishlisted
                             ? "bg-rose-500/20 text-rose-400"
-                            : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-rose-400",
+                            : isMobile
+                              ? "bg-[#0B0B0F] border border-white/10 text-slate-300 active:text-rose-400"
+                              : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-rose-400",
                     )}
                 >
                     <Heart
@@ -59,12 +77,14 @@ export function HomeCatalogProductCard({
                 </button>
             </div>
 
-            {/* Consistent 4:3 Jersey Image — object-contain so no part of the product image is ever cropped */}
             <div className="px-4 pt-3">
                 <Link
                     to={`/product/${item.id}`}
                     aria-label={`Lihat detail ${item.title}`}
-                    className="relative w-full aspect-[4/3] rounded-xl bg-[#0B0814] border border-white/10 p-2 flex items-center justify-center overflow-hidden group/img focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]"
+                    className={cn(
+                        "relative w-full aspect-[4/3] rounded-xl border border-white/10 p-2 flex items-center justify-center overflow-hidden group/img focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                        isMobile ? "bg-[#0B0B0F]" : "bg-[#0B0814]",
+                    )}
                 >
                     <img
                         src={item.image}
@@ -140,10 +160,10 @@ export function HomeCatalogProductCard({
                         <Link
                             to={`/product/${item.id}`}
                             className={cn(
-                                "px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
+                                "px-3 rounded-xl border font-bold flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
                                 isMobile
-                                    ? "min-h-[40px] text-xs"
-                                    : "min-h-[46px] text-[15px]",
+                                    ? "min-h-[44px] text-xs border-white/10 bg-[#0B0B0F] text-white active:bg-white/5"
+                                    : "min-h-[46px] text-[15px] border-white/15 bg-white/5 hover:bg-white/10 text-white",
                             )}
                         >
                             <Eye
@@ -162,7 +182,7 @@ export function HomeCatalogProductCard({
                                 className={cn(
                                     "px-3 rounded-xl bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 font-extrabold flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4F000]",
                                     isMobile
-                                        ? "min-h-[40px] text-xs"
+                                        ? "min-h-[44px] text-xs"
                                         : "min-h-[46px] text-[15px]",
                                 )}
                             >
@@ -175,7 +195,7 @@ export function HomeCatalogProductCard({
                                 className={cn(
                                     "px-3 rounded-xl bg-white/10 text-slate-400 font-bold flex items-center justify-center text-center cursor-not-allowed",
                                     isMobile
-                                        ? "min-h-[40px] text-xs"
+                                        ? "min-h-[44px] text-xs"
                                         : "min-h-[46px] text-[15px]",
                                 )}
                             >

@@ -109,6 +109,39 @@ export interface BahanStatsGridProps {
     compact?: boolean;
 }
 
+export type BahanStatus = "Tersedia" | "Menipis" | "Habis";
+
+export interface StatusOptionConfig {
+    value: BahanStatus;
+    label: string;
+    sublabel: string;
+    description: string;
+    dotColor: string;
+    badgeBg: string;
+    badgeText: string;
+}
+
+export interface BahanStatusSelectProps {
+    value: string;
+    onChange: (value: string) => void;
+    id?: string;
+    disabled?: boolean;
+    className?: string;
+}
+
+export interface BahanBajuActorUser {
+    role?: string;
+    username?: string;
+    staff?: { nama?: string };
+}
+
+export interface BahanBajuCreateValidationErrors {
+    nama?: string;
+    harga?: string;
+    hargaBeli?: string;
+    buktiNota?: string;
+}
+
 export interface BahanBajuPaginationProps {
     currentPage: number;
     totalPages: number;

@@ -1,0 +1,294 @@
+/* Storefront Light Mode Theme (scoped strictly to data-storefront-theme="light") */
+
+[data-storefront-theme="light"] {
+    color-scheme: light;
+}
+
+/* Primary Canvas Backgrounds */
+[data-storefront-theme="light"]
+    :is(
+        .bg-\[\#0B0B0F\],
+        .bg-\[\#0A0812\],
+        .bg-\[\#0D0A18\],
+        .bg-\[\#0E0A18\],
+        .bg-\[\#0B0814\],
+        .bg-\[\#0A0812\]\/80,
+        .bg-\[\#0B0814\]\/80
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *, [data-logo-box="true"]) {
+    background-color: #f6f7f9 !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.bg-\[\#0B0B0F\]\/95, .bg-\[\#120E1E\]\/95, .bg-\[\#14141B\]\/90):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+[data-storefront-theme="light"]
+    .bg-\[\#0A0812\]\/60:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: #f1f5f9 !important;
+}
+
+/* Header & Navbar Bars */
+[data-storefront-theme="light"] header.bg-\[\#0A0812\],
+[data-storefront-theme="light"] nav.bg-\[\#0D0A18\] {
+    background-color: #ffffff !important;
+}
+
+/* Card & Elevated Surfaces + Dark Gradients */
+[data-storefront-theme="light"]
+    :is(
+        .bg-\[\#14141B\],
+        .bg-\[\#120E1E\],
+        .bg-\[\#151124\],
+        .bg-\[\#161224\],
+        .bg-\[\#171226\],
+        .bg-\[\#171226\]\/90,
+        .bg-\[\#110D1B\],
+        .bg-\[\#191C1E\],
+        .bg-\[\#191C1F\],
+        .bg-\[\#240B36\],
+        .from-\[\#140E24\],
+        .from-\[\#1A1230\],
+        .from-\[\#240B36\]
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* Active Category / Highlighted Dark Cards -> Soft Sporty Lime Tint */
+[data-storefront-theme="light"]
+    :is(.bg-\[\#1A132C\], .bg-\[\#1B1330\]\/90):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    background-color: #f4fce3 !important;
+    background-image: none !important;
+}
+
+/* Inset / Nested Dark Cards (Process steps, Tracking rows, Inputs, Pills, Image boxes) */
+[data-storefront-theme="light"]
+    :is(.bg-\[\#1C162E\], .bg-\[\#1E1E28\]):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *,
+        [data-logo-box="true"]
+    ) {
+    background-color: #f8fafc !important;
+    background-image: none !important;
+}
+
+[data-storefront-theme="light"]
+    :is(
+        .bg-\[\#14141B\],
+        .bg-\[\#120E1E\],
+        .bg-\[\#151124\],
+        .bg-\[\#1C162E\],
+        .from-\[\#140E24\],
+        .from-\[\#1A1230\]
+    )
+    :is(
+        .bg-\[\#0B0B0F\],
+        .bg-\[\#0A0812\],
+        .bg-\[\#0B0814\],
+        .bg-\[\#171226\],
+        .bg-white\/5,
+        .bg-white\/10
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *, [data-logo-box="true"]) {
+    background-color: #f1f5f9 !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.bg-white\/5, .bg-white\/10):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *,
+        [data-logo-box="true"]
+    ) {
+    background-color: #f1f5f9 !important;
+}
+
+/* Keep White FCSV Logo Crisp on Light Mode */
+[data-storefront-theme="light"] [data-logo-box="true"] {
+    background-color: #0f172a !important;
+    border-color: #0f172a !important;
+}
+
+/* Borders & Dividers */
+[data-storefront-theme="light"]
+    :is(
+        .border-white\/5,
+        .border-white\/10,
+        .border-white\/15,
+        .border-white\/20,
+        .border-purple-400\/30,
+        .border-purple-400\/25,
+        .border-purple-400\/40
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *, [data-logo-box="true"]) {
+    border-color: #e2e8f0 !important;
+}
+
+[data-storefront-theme="light"]
+    .divide-white\/10:not([data-keep-dark="true"], [data-keep-dark="true"] *)
+    > :not(:last-child) {
+    border-color: #e2e8f0 !important;
+}
+
+/* Typography */
+[data-storefront-theme="light"]
+    .text-white:not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *,
+        .bg-rose-500,
+        .bg-slate-900,
+        .bg-zinc-900
+    ) {
+    color: #0f172a !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.text-slate-100, .text-slate-200):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    color: #1e293b !important;
+}
+
+[data-storefront-theme="light"]
+    .text-slate-300:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    color: #475569 !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.text-slate-400, .text-slate-500):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    color: #64748b !important;
+}
+
+/* Accessible Lime Accent on Light Surfaces (WCAG AA > 5:1) */
+[data-storefront-theme="light"]
+    .text-\[\#B4F000\]:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    color: #4d7c0f !important;
+}
+
+[data-storefront-theme="light"]
+    :is(
+        .border-\[\#B4F000\],
+        .border-\[\#B4F000\]\/30,
+        .border-\[\#B4F000\]\/40,
+        .border-\[\#B4F000\]\/50,
+        .border-\[\#B4F000\]\/60
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    border-color: #65a30d !important;
+}
+
+[data-storefront-theme="light"]
+    :is(
+        .bg-\[\#B4F000\]\/10,
+        .bg-\[\#B4F000\]\/15,
+        .bg-\[\#B4F000\]\/20,
+        .bg-\[\#B4F000\]\/25
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: rgba(101, 163, 13, 0.14) !important;
+}
+
+/* Primary Lime CTA Buttons stay signature FCSV Lime with dark text */
+[data-storefront-theme="light"] .bg-\[\#B4F000\] {
+    background-color: #b4f000 !important;
+    color: #0f172a !important;
+}
+
+/* Purple & Status Tints in Light Mode */
+[data-storefront-theme="light"]
+    :is(
+        .bg-purple-500\/15,
+        .bg-purple-500\/20,
+        .bg-purple-500\/30,
+        .bg-purple-600\/20,
+        .bg-purple-600\/25,
+        .bg-purple-600\/30,
+        .bg-purple-600\/40
+    ):not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: #f1f5f9 !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.text-purple-100, .text-purple-200, .text-purple-300):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    color: #334155 !important;
+}
+
+[data-storefront-theme="light"]
+    .bg-emerald-500\/15:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: #ecfdf5 !important;
+}
+
+[data-storefront-theme="light"]
+    .text-emerald-300:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    color: #047857 !important;
+}
+
+[data-storefront-theme="light"]
+    .border-emerald-500\/30:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    border-color: #a7f3d0 !important;
+}
+
+[data-storefront-theme="light"]
+    .bg-amber-500\/15:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    background-color: #fffbeb !important;
+}
+
+[data-storefront-theme="light"]
+    .text-amber-300:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    color: #b45309 !important;
+}
+
+[data-storefront-theme="light"]
+    .border-amber-500\/30:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    border-color: #fde68a !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.bg-rose-500\/15, .bg-rose-500\/20):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    background-color: #fff1f2 !important;
+}
+
+[data-storefront-theme="light"]
+    :is(.text-rose-300, .text-rose-400):not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    color: #be123c !important;
+}
+
+[data-storefront-theme="light"]
+    .border-rose-500\/30:not([data-keep-dark="true"], [data-keep-dark="true"] *) {
+    border-color: #fecdd3 !important;
+}
+
+/* Hover States on Light Surfaces */
+[data-storefront-theme="light"]
+    :is(.hover\:bg-white\/5, .hover\:bg-white\/10):hover:not(
+        [data-keep-dark="true"],
+        [data-keep-dark="true"] *
+    ) {
+    background-color: #e2e8f0 !important;
+}
+
+/* Inputs & Textareas */
+[data-storefront-theme="light"]
+    :is(input, textarea, select):not([data-keep-dark="true"] *) {
+    color: #0f172a !important;
+}
+
+[data-storefront-theme="light"] :is(input, textarea)::placeholder {
+    color: #94a3b8 !important;
+}

@@ -18,52 +18,41 @@ export function TrackingHeroHeader({
 }: TrackingHeroHeaderProps) {
     if (variant === "mobile") {
         return (
-            <div className="bg-gradient-to-b from-[#140E24] via-[#120E1E] to-[#0A0812] border-b border-white/10 pt-6 pb-6 px-4 relative overflow-hidden w-full">
-                <div className="relative z-10 space-y-3.5 w-full">
-                    <div className="inline-block bg-[#B4F000] text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-                        LACAK PESANAN FCSV
+            <div className="bg-[#14141B] border-b border-white/10 pt-5 pb-5 px-4 w-full">
+                <div className="space-y-3 w-full">
+                    <div className="space-y-1">
+                        <h1 className="text-xl font-bold text-white tracking-tight leading-snug">
+                            Lacak Pesanan
+                        </h1>
+                        <p className="text-xs text-slate-400 leading-relaxed">
+                            Masukkan Tracking ID dari nota atau chat admin untuk melihat progres terbaru.
+                        </p>
                     </div>
-                    <h1 className="text-2xl font-black text-white tracking-tight leading-tight">
-                        Pantau Progres Jersey Custom Anda
-                    </h1>
-                    <p className="text-sm text-slate-300 font-medium leading-relaxed">
-                        Lacak status pembuatan jersey custom FCSV secara real-time dengan memasukkan Tracking ID.
-                    </p>
 
-                    <form onSubmit={onSearch} className="w-full pt-1">
-                        <div className="bg-[#0A0812] rounded-2xl border border-white/15 p-1.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-[#B4F000]/40 focus-within:border-[#B4F000] transition-all">
+                    <form onSubmit={onSearch} className="w-full pt-0.5">
+                        <div className="bg-[#0B0B0F] rounded-xl border border-white/15 p-1.5 flex items-center gap-1.5 focus-within:border-[#B4F000] transition-colors">
                             <Search className="w-4 h-4 text-slate-400 ml-2 shrink-0" />
                             <input
                                 type="text"
                                 value={orderId}
                                 onChange={(e) => onOrderIdChange(e.target.value.toUpperCase())}
-                                placeholder="Masukkan Tracking ID (JK-XXXXXX)"
-                                className="flex-1 bg-transparent border-none text-white text-sm font-bold placeholder:text-slate-500 focus:outline-none focus:ring-0 px-1 uppercase tracking-wider"
+                                placeholder="Tracking ID (JK-XXXXXX)"
+                                className="flex-1 min-w-0 bg-transparent border-none text-white text-sm font-bold placeholder:text-slate-500 placeholder:font-medium focus:outline-none focus:ring-0 px-1 uppercase tracking-wider"
                             />
                             <button
                                 type="submit"
                                 disabled={loading}
-                                aria-label="Lacak"
-                                className="h-10 px-4 bg-[#B4F000] hover:bg-[#C6FF1A] text-slate-950 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center shrink-0 active:scale-95 cursor-pointer transition-all disabled:opacity-70"
+                                aria-label="Lacak pesanan"
+                                className="min-h-[40px] px-4 bg-[#B4F000] active:bg-[#C6FF1A] text-slate-950 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 cursor-pointer transition-colors disabled:opacity-60"
                             >
                                 {loading ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
                                 ) : (
-                                    <span>LACAK</span>
+                                    <span>Lacak</span>
                                 )}
                             </button>
                         </div>
                     </form>
-
-                    <div className="pt-2 w-full">
-                        <div className="w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0B0814] p-2 flex items-center justify-center">
-                            <img
-                                src="/images/FCSV_Jersey.webp"
-                                alt="FCSV Customer Support & Tracking"
-                                className="w-full h-44 object-contain"
-                            />
-                        </div>
-                    </div>
                 </div>
             </div>
         );

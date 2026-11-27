@@ -21,6 +21,8 @@ export function BahanBajuCreateMobile() {
         isSubmitting,
         toast,
         setToast,
+        validationErrors,
+        clearFieldError,
         nama,
         setNama,
         deskripsi,
@@ -45,13 +47,15 @@ export function BahanBajuCreateMobile() {
     } = useBahanBajuCreate();
 
     return (
-        <div className="w-full min-h-screen bg-[#F8FAFC] font-sans p-4 pb-10 space-y-4">
+        <div className="w-full min-h-full bg-[#FAFAFA] p-4 pb-24 space-y-4">
             {toast && (
-                <Toast
-                    title={toast.title}
-                    variant={toast.variant}
-                    onClose={() => setToast(null)}
-                />
+                <div className="fixed top-16 left-4 right-4 z-[9999]">
+                    <Toast
+                        title={toast.title}
+                        variant={toast.variant}
+                        onClose={() => setToast(null)}
+                    />
+                </div>
             )}
 
             <header className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
@@ -95,13 +99,21 @@ export function BahanBajuCreateMobile() {
                                 Nama Bahan Kain <span className="text-red-500">*</span>
                             </label>
                             <input
-                                required
                                 type="text"
                                 value={nama}
-                                onChange={(e) => setNama(e.target.value)}
+                                onChange={(e) => {
+                                    setNama(e.target.value);
+                                    clearFieldError("nama");
+                                }}
                                 placeholder="Contoh: Dryfit Milano Premium"
-                                className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                                className={cn(
+                                    "w-full min-h-[44px] px-3.5 bg-white border rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/25 focus:border-[#D25026]",
+                                    validationErrors.nama ? "border-red-500 bg-red-50/30" : "border-slate-300",
+                                )}
                             />
+                            {validationErrors.nama && (
+                                <p className="text-xs font-semibold text-red-600">{validationErrors.nama}</p>
+                            )}
                         </div>
 
                         <div className="space-y-1">
@@ -124,17 +136,24 @@ export function BahanBajuCreateMobile() {
                                     Rp
                                 </span>
                                 <input
-                                    required
                                     type="text"
+                                    inputMode="numeric"
                                     value={formatThousands(harga)}
                                     onChange={(e) => {
                                         const val = e.target.value.replace(/[^0-9]/g, "");
                                         setHarga(val === "" ? "" : Number(val));
+                                        clearFieldError("harga");
                                     }}
                                     placeholder="150.000"
-                                    className="w-full h-11 pl-9 pr-3.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                                    className={cn(
+                                        "w-full min-h-[44px] pl-9 pr-3.5 bg-white border rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/25 focus:border-[#D25026]",
+                                        validationErrors.harga ? "border-red-500 bg-red-50/30" : "border-slate-300",
+                                    )}
                                 />
                             </div>
+                            {validationErrors.harga && (
+                                <p className="text-xs font-semibold text-red-600">{validationErrors.harga}</p>
+                            )}
                         </div>
 
                         <div className="space-y-1">
@@ -172,17 +191,24 @@ export function BahanBajuCreateMobile() {
                                     Rp
                                 </span>
                                 <input
-                                    required
                                     type="text"
+                                    inputMode="numeric"
                                     value={formatThousands(hargaBeli)}
                                     onChange={(e) => {
                                         const val = e.target.value.replace(/[^0-9]/g, "");
                                         setHargaBeli(val === "" ? "" : Number(val));
+                                        clearFieldError("hargaBeli");
                                     }}
                                     placeholder="100.000"
-                                    className="w-full h-11 pl-9 pr-3.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                                    className={cn(
+                                        "w-full min-h-[44px] pl-9 pr-3.5 bg-white border rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D25026]/25 focus:border-[#D25026]",
+                                        validationErrors.hargaBeli ? "border-red-500 bg-red-50/30" : "border-slate-300",
+                                    )}
                                 />
                             </div>
+                            {validationErrors.hargaBeli && (
+                                <p className="text-xs font-semibold text-red-600">{validationErrors.hargaBeli}</p>
+                            )}
                         </div>
 
                         <div className="space-y-1.5">
@@ -248,7 +274,6 @@ export function BahanBajuCreateMobile() {
                                     </div>
                                 )}
                                 <input
-                                    required={!buktiNota}
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={handleBuktiNotaChange}
@@ -256,6 +281,9 @@ export function BahanBajuCreateMobile() {
                                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                 />
                             </div>
+                            {validationErrors.buktiNota && (
+                                <p className="text-xs font-semibold text-red-600">{validationErrors.buktiNota}</p>
+                            )}
                         </div>
                     </div>
                 </section>
