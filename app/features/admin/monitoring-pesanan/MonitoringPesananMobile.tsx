@@ -419,8 +419,8 @@ export function MonitoringPesananMobile() {
                                                     const memberList = order.details.filter((m: any) => {
                                                         if (!subQ) return true;
                                                         return (m.playerName && m.playerName.toLowerCase().includes(subQ)) ||
-                                                               (m.playerNumber && m.playerNumber.toString().toLowerCase().includes(subQ)) ||
-                                                               (m.playerSize && m.playerSize.toLowerCase().includes(subQ));
+                                                            (m.playerNumber && m.playerNumber.toString().toLowerCase().includes(subQ)) ||
+                                                            (m.playerSize && m.playerSize.toLowerCase().includes(subQ));
                                                     });
 
                                                     if (memberList.length === 0) {

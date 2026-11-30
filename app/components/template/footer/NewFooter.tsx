@@ -42,7 +42,7 @@ export default function NewFooter({ isMobile = false }: { isMobile?: boolean }) 
                 <polygon points="180,180 300,45 300,115 242,180" fill="#B4F000" fillOpacity="0.75" />
             </svg>
 
-            <div className={isMobile ? "relative z-10 w-full px-4 py-8 space-y-6" : "relative z-10 w-full px-6 lg:px-10 py-12 space-y-10"}>
+            <div className={isMobile ? "relative z-10 w-full px-4 pt-8 pb-24 space-y-6" : "relative z-10 w-full px-6 lg:px-10 py-12 space-y-10"}>
                 <div
                     className={
                         isMobile

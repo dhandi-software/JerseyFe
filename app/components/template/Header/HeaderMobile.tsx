@@ -66,88 +66,123 @@ export default function HeaderMobile() {
 
     return (
         <>
-            {/* Top Navigation Bar */}
-            <header className="w-full h-15 bg-[#0A0812] border-b border-white/10 px-3 flex items-center justify-between font-sans">
-                {/* Left: Hamburger & Brand */}
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        aria-label="Buka Menu Navigasi"
-                        onClick={() => setIsMenuOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
-                    >
-                        <Menu className="w-5 h-5" />
-                    </button>
-
-                    <Link to="/" className="flex items-center gap-2 py-1">
+            {/* App-Style 2-Row Mobile Header */}
+            <header className="w-full bg-[#0A0812] border-b border-white/10 font-sans">
+                {/* Row 1: Brand + Theme + Wishlist + Cart + Masuk/Akun + Menu */}
+                <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+                    <Link to="/" className="flex items-center gap-2 shrink-0">
                         <div
                             data-logo-box="true"
-                            className="w-8 h-8 rounded-lg bg-white/10 border border-white/10 p-1 flex items-center justify-center shrink-0"
+                            className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0"
                         >
                             <img
                                 src="/images/FCSV.png"
                                 alt="FCSV"
-                                className="h-5 w-auto object-contain"
+                                className="h-full w-auto object-contain"
                             />
                         </div>
-                        <span className="text-base font-black text-white tracking-tight uppercase leading-none">
+                        <span className="text-lg font-black text-white tracking-tight uppercase leading-none">
                             FCSV
                         </span>
                     </Link>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                            type="button"
+                            aria-label={isDark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
+                            title={isDark ? "Mode Terang" : "Mode Gelap"}
+                            onClick={toggleTheme}
+                            className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-full transition-colors active:scale-95 cursor-pointer"
+                        >
+                            {isDark ? (
+                                <Sun className="w-4 h-4 text-[#B4F000]" />
+                            ) : (
+                                <Moon className="w-4 h-4 text-slate-700" />
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Wishlist"
+                            onClick={() => setIsWishlistOpen(true)}
+                            className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-full transition-colors relative active:scale-95 cursor-pointer"
+                        >
+                            <Heart className={cn("w-5 h-5 transition-colors", wishlist.length > 0 && "text-rose-400 fill-rose-400")} />
+                            {wishlist.length > 0 && (
+                                <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center text-[9px] font-black">
+                                    {wishlist.length}
+                                </span>
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Keranjang Belanja"
+                            onClick={() => setIsCartOpen(true)}
+                            className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-full transition-colors relative active:scale-95 cursor-pointer"
+                        >
+                            <ShoppingCart className="w-5 h-5" />
+                            {totalCount > 0 && (
+                                <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-[#B4F000] text-slate-950 rounded-full flex items-center justify-center text-[9px] font-black">
+                                    {totalCount}
+                                </span>
+                            )}
+                        </button>
+
+                        {isAuthenticated && user ? (
+                            <Link
+                                to={getDashboardPathForRole(user.role)}
+                                className="h-8 px-3 rounded-full bg-[#B4F000] text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 max-w-[88px]"
+                            >
+                                <User className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{user.username || "Akun"}</span>
+                            </Link>
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="h-8 px-3.5 rounded-full bg-[#B4F000] text-slate-950 text-xs font-extrabold inline-flex items-center justify-center"
+                            >
+                                Masuk
+                            </Link>
+                        )}
+
+                        <button
+                            type="button"
+                            aria-label="Buka Menu Navigasi"
+                            onClick={() => setIsMenuOpen(true)}
+                            className="w-9 h-9 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-full transition-colors active:scale-95 cursor-pointer"
+                        >
+                            <Menu className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
 
-                {/* Right: Theme, Search, Wishlist, Cart */}
-                <div className="flex items-center gap-0.5">
-                    <button
-                        type="button"
-                        aria-label={isDark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap"}
-                        title={isDark ? "Mode Terang" : "Mode Gelap"}
-                        onClick={toggleTheme}
-                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
+                {/* Row 2: Always-Visible Rounded Pill Search Bar */}
+                <div className="px-4 pb-3">
+                    <form
+                        onSubmit={handleSearchSubmit}
+                        className="flex items-center w-full h-10 bg-[#161224] border border-white/15 rounded-full px-3.5 gap-2 focus-within:border-[#B4F000] transition-colors"
                     >
-                        {isDark ? (
-                            <Sun className="w-5 h-5 text-[#B4F000]" />
-                        ) : (
-                            <Moon className="w-5 h-5 text-slate-700" />
+                        <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            aria-label="Cari bahan atau model jersey"
+                            placeholder='Cari bahan, misal "Dryfit"...'
+                            className="flex-1 min-w-0 bg-transparent text-white placeholder-slate-400 text-xs font-medium focus:outline-none"
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchQuery("")}
+                                aria-label="Hapus pencarian"
+                                className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
                         )}
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-label="Cari Jersey"
-                        onClick={() => setIsSearchOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors active:scale-95 cursor-pointer"
-                    >
-                        <Search className="w-5 h-5" />
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-label="Wishlist"
-                        onClick={() => setIsWishlistOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
-                    >
-                        <Heart className={cn("w-5 h-5 transition-colors", wishlist.length > 0 && "text-rose-400 fill-rose-400")} />
-                        {wishlist.length > 0 && (
-                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center text-[9px] font-black">
-                                {wishlist.length}
-                            </span>
-                        )}
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-label="Keranjang Belanja"
-                        onClick={() => setIsCartOpen(true)}
-                        className="w-10 h-10 flex items-center justify-center text-slate-200 hover:bg-white/10 rounded-xl transition-colors relative active:scale-95 cursor-pointer"
-                    >
-                        <ShoppingCart className="w-5 h-5" />
-                        {totalCount > 0 && (
-                            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#B4F000] text-slate-950 rounded-full flex items-center justify-center text-[9px] font-black">
-                                {totalCount}
-                            </span>
-                        )}
-                    </button>
+                    </form>
                 </div>
             </header>
 
